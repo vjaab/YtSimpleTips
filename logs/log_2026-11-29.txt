@@ -1,0 +1,14 @@
+[11:10:16] === STARTING TAMIL SHORTS PIPELINE — SIMPLE TIPS BY VJ ===
+[11:10:16] 🎞️ Shorts format: தெரியுமா? / Did You Know (stock footage)
+[11:10:16] Output folder cleaned: /home/runner/work/YtSimpleTips/YtSimpleTips/output
+[11:10:16] STEP 1: Strategy Check -> Day: Sun, Slot: Slot C (Evening), Category: 📱 Digital Safety, Phone Secrets & Scam Alerts
+[11:10:16] STEP 2: Fetching facts using Search Grounding for '📱 Digital Safety, Phone Secrets & Scam Alerts'...
+[11:23:00] STEP 3 (Attempt 1/10): Multi-Agent Tanglish Script Generation...
+[11:30:54] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[11:30:54] 📊 Script length check passed: 84 words → ~38.2s estimated (bounds [25s - 55s])
+[11:30:54] Selected Fact: AI Acoustic Keyloggers Can Steal Passwords Just by Hearing You Type
+[11:30:54] Source URL: https://arxiv.org/abs/2308.01074
+[11:30:54] STEP 4: Generating Tamil cloned voiceover via ElevenLabs...
+[11:30:54] 🎙️ Synthesizing voiceover with ElevenLabs Voice ID: 9ebDuCWUuBE6opsuSrhG
+[11:30:54] 🚨 [FATAL] ElevenLabs voice generation failed: ElevenLabs API error: 401 - {"detail":{"type":"payment_required","code":"payment_issue","message":"Your subscription has a failed or incomplete payment. Complete the latest invoice to continue usage.","status":"payment_issue","request_id":"d15669eeba4ff7bd4db9ea6a7227002c"}}
+[11:30:54] 🛑 Aborting shorts generation pipeline immediately. ElevenLabs voice cloning is required and no fallback is permitted.
