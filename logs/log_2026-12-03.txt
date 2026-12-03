@@ -1,0 +1,14 @@
+[01:13:31] === STARTING TAMIL SHORTS PIPELINE — SIMPLE TIPS BY VJ ===
+[01:13:31] 🎞️ Shorts format: தெரியுமா? / Did You Know (stock footage)
+[01:13:31] Output folder cleaned: /home/runner/work/YtSimpleTips/YtSimpleTips/output
+[01:13:31] STEP 1: Strategy Check -> Day: Thu, Slot: Slot A (Morning), Category: 🧬 Human Body & Dark Psychology
+[01:13:31] STEP 2: Fetching facts using Search Grounding for '🧬 Human Body & Dark Psychology'...
+[01:15:17] STEP 3 (Attempt 1/10): Multi-Agent Tanglish Script Generation...
+[01:21:17] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[01:21:17] 📊 Script length check passed: 88 words → ~40.6s estimated (bounds [25s - 55s])
+[01:21:17] Selected Fact: Why You Forget Why You Entered a Room: The 'Doorway Effect'
+[01:21:17] Source URL: https://www.scientificamerican.com/article/why-walking-through-a-doorway-makes-you-forget/
+[01:21:17] STEP 4: Generating Tamil cloned voiceover via ElevenLabs...
+[01:21:17] 🎙️ Synthesizing voiceover with ElevenLabs Voice ID: 9ebDuCWUuBE6opsuSrhG
+[01:21:18] 🚨 [FATAL] ElevenLabs voice generation failed: ElevenLabs API error: 401 - {"detail":{"type":"payment_required","code":"payment_issue","message":"Your subscription has a failed or incomplete payment. Complete the latest invoice to continue usage.","status":"payment_issue","request_id":"7a237390c49194a93e20dae233d6d05f"}}
+[01:21:18] 🛑 Aborting shorts generation pipeline immediately. ElevenLabs voice cloning is required and no fallback is permitted.
