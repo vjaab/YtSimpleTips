@@ -12,3 +12,17 @@
 [01:21:17] 🎙️ Synthesizing voiceover with ElevenLabs Voice ID: 9ebDuCWUuBE6opsuSrhG
 [01:21:18] 🚨 [FATAL] ElevenLabs voice generation failed: ElevenLabs API error: 401 - {"detail":{"type":"payment_required","code":"payment_issue","message":"Your subscription has a failed or incomplete payment. Complete the latest invoice to continue usage.","status":"payment_issue","request_id":"7a237390c49194a93e20dae233d6d05f"}}
 [01:21:18] 🛑 Aborting shorts generation pipeline immediately. ElevenLabs voice cloning is required and no fallback is permitted.
+[09:09:51] === STARTING TAMIL SHORTS PIPELINE — SIMPLE TIPS BY VJ ===
+[09:09:51] 🎞️ Shorts format: தெரியுமா? / Did You Know (stock footage)
+[09:09:51] Output folder cleaned: /home/runner/work/YtSimpleTips/YtSimpleTips/output
+[09:09:51] STEP 1: Strategy Check -> Day: Thu, Slot: Slot B (Afternoon), Category: 🌍 Mysterious History & Culture Secrets
+[09:09:51] STEP 2: Fetching facts using Search Grounding for '🌍 Mysterious History & Culture Secrets'...
+[09:13:23] STEP 3 (Attempt 1/10): Multi-Agent Tanglish Script Generation...
+[09:22:16] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[09:22:16] 📊 Script length check passed: 92 words → ~41.5s estimated (bounds [25s - 55s])
+[09:22:16] Selected Fact: Delhi's Iron Pillar: 1,600 Years Without Rust
+[09:22:16] Source URL: https://en.wikipedia.org/wiki/Iron_Pillar_of_Delhi
+[09:22:16] STEP 4: Generating Tamil cloned voiceover via ElevenLabs...
+[09:22:16] 🎙️ Synthesizing voiceover with ElevenLabs Voice ID: 9ebDuCWUuBE6opsuSrhG
+[09:22:17] 🚨 [FATAL] ElevenLabs voice generation failed: ElevenLabs API error: 401 - {"detail":{"type":"payment_required","code":"payment_issue","message":"Your subscription has a failed or incomplete payment. Complete the latest invoice to continue usage.","status":"payment_issue","request_id":"80c5f98176ac7270efe7491b4d3e1f92"}}
+[09:22:17] 🛑 Aborting shorts generation pipeline immediately. ElevenLabs voice cloning is required and no fallback is permitted.
