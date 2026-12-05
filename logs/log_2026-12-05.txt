@@ -95,3 +95,91 @@ Input #0, mov,mp4,m4a,3gp,3g2,mj2, from '/home/runner/work/YtSimpleTips/YtSimple
         timecode        : 17:24:49;23
 At least one output file must be specified
 
+[20:54:55] === STARTING TAMIL SHORTS PIPELINE — SIMPLE TIPS BY VJ ===
+[20:54:55] 🎞️ Shorts format: தெரியுமா? / Did You Know (stock footage)
+[20:54:55] Output folder cleaned: /home/runner/work/YtSimpleTips/YtSimpleTips/output
+[20:54:55] STEP 1: Strategy Check -> Day: Sun, Slot: Slot A (Morning), Category: 🐾 Nature & Animal Oddities
+[20:54:55] STEP 2: Fetching facts using Search Grounding for '🐾 Nature & Animal Oddities'...
+[20:55:24] STEP 3 (Attempt 1/10): Multi-Agent Tanglish Script Generation...
+[20:56:38] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[20:56:38] 📊 Script length check passed: 95 words → ~43.8s estimated (bounds [25s - 55s])
+[20:56:38] Selected Fact: Axolotl Can Regrow Entire Limbs Without Scarring
+[20:56:38] Source URL: https://en.wikipedia.org/wiki/Axolotl
+[20:56:38] ❌ [main.py] Duplicate topic rejected: 'Axolotl 4 பாகம் ரீஜென்! 😱 தெரியுமா?' / 'Axolotl Can Regrow Entire Limbs Without Scarring'. Reason: Keyword overlap (did you know, tamil facts) with story: '🚨 iPhone SOS-ல் 3 contacts-க்கு GPS பாக்கும்! தெரியுமா?'
+[20:56:40] STEP 3 (Attempt 2/10): Multi-Agent Tanglish Script Generation...
+[20:58:05] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[20:58:05] 📊 Script length check passed: 96 words → ~44.8s estimated (bounds [25s - 55s])
+[20:58:05] Selected Fact: Wood Frogs Freeze Solid in Winter and Thaw Alive
+[20:58:05] Source URL: https://en.wikipedia.org/wiki/Wood_frog#Freeze_tolerance
+[20:58:05] ❌ [main.py] Duplicate topic rejected: '❌ 65% உடல் நீர் பனி ஆகி உயிர் வாழும்! தெரியுமா?' / 'Wood Frogs Freeze Solid in Winter and Thaw Alive'. Reason: Keyword overlap (did you know, tamil facts) with story: '🚨 iPhone SOS-ல் 3 contacts-க்கு GPS பாக்கும்! தெரியுமா?'
+[20:58:07] STEP 3 (Attempt 3/10): Multi-Agent Tanglish Script Generation...
+[20:59:32] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[20:59:32] 📊 Script length check passed: 92 words → ~41.3s estimated (bounds [25s - 55s])
+[20:59:32] Selected Fact: Lyrebirds Can Mimic Almost Any Sound, From Chainsaws to Camera Shutters
+[20:59:32] Source URL: https://en.wikipedia.org/wiki/Lyrebird
+[20:59:32] ❌ [main.py] Duplicate topic rejected: '❌ 100% உண்மையா? Lyrebird பறவை சைரன்கள்! தெரியுமா?' / 'Lyrebirds Can Mimic Almost Any Sound, From Chainsaws to Camera Shutters'. Reason: Keyword overlap (did you know, tamil facts) with story: '🚨 iPhone SOS-ல் 3 contacts-க்கு GPS பாக்கும்! தெரியுமா?'
+[20:59:34] STEP 3 (Attempt 4/10): Multi-Agent Tanglish Script Generation...
+[21:00:25] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[21:00:25] 📊 Script length check passed: 86 words → ~39.5s estimated (bounds [25s - 55s])
+[21:00:25] Selected Fact: Archerfish Shoot Precise Water Jets to Snag Flying Insects
+[21:00:25] Source URL: https://en.wikipedia.org/wiki/Archerfish
+[21:00:25] ❌ [main.py] Duplicate topic rejected: '❌ Archerfish 2 மீட்டர் தூரம்! Mosquito-யை அடிக்குமா? தெரியுமா?' / 'Archerfish Shoot Precise Water Jets to Snag Flying Insects'. Reason: Keyword overlap (did you know, tamil facts) with story: '🚨 iPhone SOS-ல் 3 contacts-க்கு GPS பாக்கும்! தெரியுமா?'
+[21:00:27] STEP 3 (Attempt 5/10): Multi-Agent Tanglish Script Generation...
+[21:00:52] ⚠️ [DYK] Did-You-Know generation failed this attempt. Falling back to standard script generator...
+[21:04:06] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[21:04:06] 📊 Script length check passed: 75 words → ~34.9s estimated (bounds [25s - 55s])
+[21:04:06] Selected Fact: Axolotl Regeneration: Limbs, Heart, and Brain Without Scarring
+[21:04:06] Source URL: https://en.wikipedia.org/wiki/Axolotl
+[21:04:06] ❌ [main.py] Duplicate topic rejected: '🔋 Phone Battery 5 Min Crash? This Secret Trick! #VJ' / 'Axolotl Regeneration: Limbs, Heart, and Brain Without Scarring'. Reason: Core topic concept 'battery_charging' already covered: 'Stop Charging Your Phone to 100%! 🔋😱'
+[21:04:08] STEP 3 (Attempt 6/10): Multi-Agent Tanglish Script Generation...
+[21:04:33] ⚠️ [DYK] Did-You-Know generation failed this attempt. Falling back to standard script generator...
+[21:07:33] ❌ Script generation failed. Retrying...
+[21:07:38] STEP 3 (Attempt 7/10): Multi-Agent Tanglish Script Generation...
+[21:08:03] ⚠️ [DYK] Did-You-Know generation failed this attempt. Falling back to standard script generator...
+[21:18:50] ❌ Script generation failed. Retrying...
+[21:18:55] STEP 3 (Attempt 8/10): Multi-Agent Tanglish Script Generation...
+[21:19:19] ⚠️ [DYK] Did-You-Know generation failed this attempt. Falling back to standard script generator...
+[21:20:42] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[21:20:42] 📊 Script length check passed: 103 words → ~48.1s estimated (bounds [25s - 55s])
+[21:20:42] Selected Fact: Tardigrades: The Tiny Space Survivors
+[21:20:42] Source URL: https://en.wikipedia.org/wiki/Tardigrade
+[21:20:42] STEP 4: Generating Tamil cloned voiceover via ElevenLabs...
+[21:20:42] 🎙️ Synthesizing voiceover with ElevenLabs Voice ID: 9ebDuCWUuBE6opsuSrhG
+[21:21:13] ⚠️ Local TTS returned 65.1s audio. Pre-check estimate was 48.1s.
+[21:21:13]    Observed pace: 1.58 words/sec (vs estimate 2.4285714285714284). Recalibrating for next run.
+[21:21:13] ⚠️ Generated audio duration (65.1s) is out of bounds [25s - 55s]. Retrying...
+[21:21:13] STEP 3 (Attempt 9/10): Multi-Agent Tanglish Script Generation...
+[21:21:37] ⚠️ [DYK] Did-You-Know generation failed this attempt. Falling back to standard script generator...
+[21:31:57] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[21:31:57] 📊 Script length check passed: 93 words → ~39.9s estimated (bounds [25s - 55s])
+[21:31:57] Selected Fact: Octopus Opens Jars Like a Human
+[21:31:57] Source URL: https://www.bbc.com/news/science-environment-23222169
+[21:31:57] STEP 4: Generating Tamil cloned voiceover via ElevenLabs...
+[21:31:57] 🎙️ Synthesizing voiceover with ElevenLabs Voice ID: 9ebDuCWUuBE6opsuSrhG
+[21:32:02] STEP 4.5: Logging fact in topic tracker...
+[21:32:02] STEP 5: Matching word timestamps to visual chunks...
+[21:32:02] STEP 5.5: Fetching entity photos and company logos...
+[21:32:02] Engagement Layers Active: ['kinetic_captions', 'audio_ducking', 'camera_cuts', 'pacing_mode']
+[21:32:02] STEP 6: Resolving background visual clips...
+[21:32:16] STEP 7: Invoking video rendering engine...
+[21:32:18] 🚨 Video rendering failed: Error passing `ffmpeg -i` command output:
+
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from '/home/runner/work/YtSimpleTips/YtSimpleTips/output/pexels_video_20261205_205454_3794.mp4':
+  Metadata:
+    major_brand     : iso5
+    minor_version   : 512
+    compatible_brands: iso5iso6mp41
+    encoder         : Lavf61.7.100
+  Duration: 00:00:12.35, start: 0.000000, bitrate: 1766 kb/s
+  Stream group #0:0[0x2]: Track Reference:
+    Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(tv, bt709, progressive), 1080x1920 [SAR 1:1 DAR 9:16], 1761 kb/s, 59.94 fps, 59.94 tbr, 60k tbn (default)
+      Metadata:
+        handler_name    : VideoHandler
+        encoder         : Lavc61.19.100 libx264
+        timecode        : 01:36:08;13
+    Stream #0:1[0x2](eng): Data: none (tmcd / 0x64636D74), 0 kb/s
+      Metadata:
+        handler_name    : VideoHandler
+        timecode        : 01:36:08;13
+At least one output file must be specified
+
