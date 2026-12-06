@@ -9,26 +9,33 @@ with direct FFmpeg filtergraphs:
   4. Optional mascot/avatar clip injection into middle scenes (`assets/avatar/avatars.mp4`).
 """
 
+import html
+import json
 import os
 import random
+import re
 import shutil
 import subprocess
 import tempfile
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 from config import (
     ASSETS_DIR,
+    FONTS_DIR,
     OUTPUT_DIR,
     ENABLE_WATERMARK,
     ENABLE_AI_DISCLOSURE_LABEL,
     ENABLE_AB_SPLIT_VISUALS,
     ENABLE_AVATAR_INJECTION,
+    ENABLE_KINETIC_CAPTIONS,
     AVATAR_VIDEO_PATH,
     AVATAR_CROP_BOTTOM_PX,
 )
 from infographic_gen import get_font_for_text
 
 FRAME_W, FRAME_H = 1080, 1920
+CAPTION_W, CAPTION_H = 1080, 380
+CAPTION_Y = 1320  # Safe bottom-third zone above YouTube Shorts UI buttons
 FPS = 30
 XFADE_TRANSITIONS = ["fade", "diagbr", "diagtl"]
 DEFAULT_XFADE_DURATION = 0.35
@@ -120,6 +127,247 @@ def _build_progress_bar_png(out_png: str, color=(0, 212, 255), height=6):
     bar = Image.new("RGBA", (FRAME_W, height), (r, g, b, 235))
     bar.save(out_png, "PNG")
     return out_png
+
+
+def _format_caption_html(text: str) -> str:
+    """
+    Escapes caption text for HTML and highlights numbers / punchy English tokens
+    inside conversational Tamil/Tanglish lines.
+    """
+    escaped = html.escape(str(text or "").strip())
+    # Highlight numbers (e.g. 0.2, 1,600, 50%, 3) and Latin emphasis words (3+ chars)
+    highlighted = re.sub(
+        r"(\b\d[\d,\.]*%?\b|\b[A-Za-z][A-Za-z0-9\-]{2,}\b)",
+        r'<span class="hl">\1</span>',
+        escaped,
+    )
+    return highlighted
+
+
+def _render_captions_playwright_python(caption_items: list, accent_color: tuple) -> bool:
+    """
+    Renders all Tamil caption PNGs in a single Chromium page via Python Playwright.
+    Produces 100% browser-grade HarfBuzz Tamil uyirmei ligature shaping.
+    Returns True if all items were rendered, False if Python Playwright is unavailable.
+    """
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        return False
+
+    r, g, b = accent_color
+    tamil_font = os.path.abspath(os.path.join(FONTS_DIR, "NotoSansTamil-Bold.ttf"))
+    latin_font = os.path.abspath(os.path.join(FONTS_DIR, "Montserrat-ExtraBold.ttf"))
+    tamil_font_url = f"file://{tamil_font}"
+    latin_font_url = f"file://{latin_font}"
+
+    base_html = f"""<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face {{
+    font-family: 'NotoSansTamil';
+    src: url('{tamil_font_url}') format('truetype');
+    font-weight: 700;
+    font-style: normal;
+  }}
+  @font-face {{
+    font-family: 'MontserratExtraBold';
+    src: url('{latin_font_url}') format('truetype');
+    font-weight: 800;
+    font-style: normal;
+  }}
+  * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+  html, body {{
+    width: {CAPTION_W}px;
+    height: {CAPTION_H}px;
+    background: transparent;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }}
+  .pill {{
+    max-width: 960px;
+    padding: 20px 36px;
+    border-radius: 24px;
+    background: rgba(10, 12, 20, 0.76);
+    border: 2.5px solid rgba({r}, {g}, {b}, 0.65);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    text-align: center;
+  }}
+  .caption {{
+    font-family: 'NotoSansTamil', 'MontserratExtraBold', sans-serif;
+    font-weight: 800;
+    color: #FFFFFF;
+    line-height: 1.38;
+    letter-spacing: 0.2px;
+    text-shadow:
+      -2px -2px 0 rgba(0, 0, 0, 0.92),
+       2px -2px 0 rgba(0, 0, 0, 0.92),
+      -2px  2px 0 rgba(0, 0, 0, 0.92),
+       2px  2px 0 rgba(0, 0, 0, 0.92),
+       0px  4px 10px rgba(0, 0, 0, 0.85);
+    word-break: break-word;
+  }}
+  .hl {{
+    color: rgb({r}, {g}, {b});
+  }}
+</style>
+</head>
+<body>
+  <div class="pill"><div id="cap" class="caption"></div></div>
+</body>
+</html>"""
+
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            page = browser.new_page(viewport={"width": CAPTION_W, "height": CAPTION_H})
+            page.set_content(base_html, wait_until="load")
+            page.evaluate("() => document.fonts.ready")
+            for item in caption_items:
+                raw_text = item["text"]
+                n_chars = len(raw_text)
+                font_px = 52 if n_chars <= 48 else (44 if n_chars <= 80 else 38)
+                inner = _format_caption_html(raw_text)
+                page.evaluate(
+                    "([htmlStr, px]) => { const el = document.getElementById('cap'); el.style.fontSize = px + 'px'; el.innerHTML = htmlStr; }",
+                    [inner, font_px],
+                )
+                page.screenshot(path=item["png_path"], omit_background=True)
+            browser.close()
+        return True
+    except Exception as e:
+        print(f"⚠️ [ffmpeg_composer] Playwright Tamil caption render failed: {e}")
+        return False
+
+
+def _render_captions_pillow(caption_items: list, accent_color: tuple) -> bool:
+    """
+    Fallback Tamil caption renderer using Pillow + NotoSansTamil-Bold.ttf
+    (automatically uses libraqm complex-script shaping when installed).
+    """
+    from PIL import features as pil_features
+
+    has_raqm = pil_features.check("raqm")
+    if not has_raqm:
+        print("⚠️ [ffmpeg_composer] Pillow libraqm not available — Tamil vowel ligatures may render imperfectly in fallback mode.")
+
+    tamil_font_path = os.path.join(FONTS_DIR, "NotoSansTamil-Bold.ttf")
+    r, g, b = accent_color
+
+    def _wrap_text(draw, text, font, max_w):
+        words = text.split()
+        lines, cur = [], ""
+        for w in words:
+            test = f"{cur} {w}".strip()
+            bb = draw.textbbox((0, 0), test, font=font)
+            if (bb[2] - bb[0]) <= max_w or not cur:
+                cur = test
+            else:
+                lines.append(cur)
+                cur = w
+        if cur:
+            lines.append(cur)
+        return lines[:3]
+
+    for item in caption_items:
+        text = item["text"]
+        font_px = 50 if len(text) <= 48 else (42 if len(text) <= 80 else 36)
+        try:
+            font = ImageFont.truetype(tamil_font_path, font_px) if os.path.exists(tamil_font_path) else get_font_for_text(text, font_px, "bold")
+        except Exception:
+            font = ImageFont.load_default()
+
+        img = Image.new("RGBA", (CAPTION_W, CAPTION_H), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(img)
+        lines = _wrap_text(draw, text, font, max_w=880)
+
+        line_metrics = []
+        total_h = 0
+        max_line_w = 0
+        line_gap = 14
+        for ln in lines:
+            bb = draw.textbbox((0, 0), ln, font=font)
+            lw, lh = bb[2] - bb[0], bb[3] - bb[1]
+            line_metrics.append((ln, lw, lh, bb[1]))
+            max_line_w = max(max_line_w, lw)
+            total_h += lh
+        total_h += line_gap * max(0, len(lines) - 1)
+
+        pad_x, pad_y = 36, 22
+        pill_w = min(CAPTION_W - 60, max_line_w + pad_x * 2)
+        pill_h = min(CAPTION_H - 20, total_h + pad_y * 2)
+        px1 = (CAPTION_W - pill_w) // 2
+        py1 = (CAPTION_H - pill_h) // 2
+        draw.rounded_rectangle(
+            [px1, py1, px1 + pill_w, py1 + pill_h],
+            radius=24,
+            fill=(10, 12, 20, 195),
+            outline=(r, g, b, 170),
+            width=3,
+        )
+
+        cur_y = py1 + (pill_h - total_h) // 2
+        for ln, lw, lh, top_off in line_metrics:
+            tx = (CAPTION_W - lw) // 2
+            ty = cur_y - top_off
+            draw.text(
+                (tx, ty),
+                ln,
+                font=font,
+                fill=(255, 255, 255, 255),
+                stroke_width=3,
+                stroke_fill=(0, 0, 0, 235),
+            )
+            cur_y += lh + line_gap
+
+        img.save(item["png_path"], "PNG")
+    return True
+
+
+def _render_tamil_caption_overlays(subtitle_chunks: list, work_dir: str, audio_duration: float, accent_color: tuple) -> list:
+    """
+    Renders one transparent 1080x380 PNG per chunk with text, using Playwright HTML/CSS
+    for perfect Tamil uyirmei ligature shaping (falling back to Pillow + libraqm).
+    Returns list of dicts: {png_path, start, end}.
+    """
+    if not ENABLE_KINETIC_CAPTIONS:
+        return []
+
+    caption_items = []
+    num_chunks = len(subtitle_chunks)
+    for i, chunk in enumerate(subtitle_chunks):
+        text = str(chunk.get("text") or chunk.get("narration") or "").strip()
+        if not text:
+            continue
+        c_start = max(0.0, float(chunk.get("start", 0.0)))
+        if "end" in chunk and chunk.get("end") is not None:
+            c_end = float(chunk["end"])
+        elif i < num_chunks - 1:
+            c_end = float(subtitle_chunks[i + 1].get("start", c_start + float(chunk.get("duration", 2.0))))
+        else:
+            c_end = float(audio_duration)
+        c_end = min(float(audio_duration), max(c_start + 0.25, c_end))
+        caption_items.append({
+            "text": text,
+            "start": c_start,
+            "end": c_end,
+            "png_path": os.path.join(work_dir, f"cap_{i:03d}.png"),
+        })
+
+    if not caption_items:
+        return []
+
+    if _render_captions_playwright_python(caption_items, accent_color):
+        print(f"🔤 [ffmpeg_composer] Rendered {len(caption_items)} Tamil captions via Playwright HTML/CSS (HarfBuzz shaping).")
+        return caption_items
+
+    _render_captions_pillow(caption_items, accent_color)
+    print(f"🔤 [ffmpeg_composer] Rendered {len(caption_items)} Tamil captions via Pillow fallback.")
+    return caption_items
 
 
 def _render_scene_segment(
@@ -359,11 +607,12 @@ def compose_short_with_ffmpeg(
             f"(A/B 50/50 splits: {ab_count}, avatar scenes: {len(avatar_indices)})."
         )
 
-        # Build static overlay PNG & animated progress bar PNG
+        # Build static overlay PNG, animated progress bar PNG, and timed Tamil caption PNGs
         overlay_png = _build_static_overlay_png(os.path.join(work_dir, "overlay.png"), accent_color=accent_color)
         bar_png = _build_progress_bar_png(os.path.join(work_dir, "progress_bar.png"), color=accent_color, height=6)
+        caption_items = _render_tamil_caption_overlays(subtitle_chunks, work_dir, audio_duration, accent_color)
 
-        # Build FFmpeg filter_complex: xfade chain -> color grade -> static overlay -> animated progress bar
+        # Build FFmpeg filter_complex: xfade chain -> color grade -> static overlay -> Tamil captions -> animated progress bar
         cmd = ["ffmpeg", "-y", "-v", "error"]
         for sp in segment_paths:
             cmd.extend(["-i", sp])
@@ -373,6 +622,10 @@ def compose_short_with_ffmpeg(
         cmd.extend(["-loop", "1", "-i", overlay_png])
         cmd.extend(["-loop", "1", "-i", bar_png])
         cmd.extend(["-i", mastered_audio_path])
+
+        cap_start_idx = aud_idx + 1
+        for cap in caption_items:
+            cmd.extend(["-i", cap["png_path"]])
 
         filter_parts = []
         if len(segment_paths) == 1:
@@ -391,7 +644,7 @@ def compose_short_with_ffmpeg(
                 prev_label = out_label
             last_label = prev_label
 
-        # Color grade + vignette + watermark/AI-disclosure overlay + sliding progress bar
+        # Color grade + vignette + watermark/AI-disclosure overlay
         dur_safe = max(1.0, float(audio_duration))
         filter_parts.append(
             f"{last_label}eq=contrast=1.05:saturation=1.10:brightness=0.01,vignette=PI/6[v_graded]"
@@ -399,8 +652,20 @@ def compose_short_with_ffmpeg(
         filter_parts.append(
             f"[v_graded][{ov_idx}:v]overlay=0:0:shortest=1[v_ov]"
         )
+
+        # Overlay timed Tamil captions (each PNG enabled only during its exact [start, end] window)
+        cur_v = "[v_ov]"
+        for c_i, cap in enumerate(caption_items):
+            in_idx = cap_start_idx + c_i
+            next_v = f"[v_cap{c_i}]"
+            filter_parts.append(
+                f"{cur_v}[{in_idx}:v]overlay=0:{CAPTION_Y}:enable='between(t,{cap['start']:.3f},{cap['end']:.3f})'{next_v}"
+            )
+            cur_v = next_v
+
+        # Sliding bottom progress bar on top
         filter_parts.append(
-            f"[v_ov][{bar_idx}:v]overlay=x='-W+(W*t/{dur_safe:.3f})':y=H-6:shortest=1[v_final]"
+            f"{cur_v}[{bar_idx}:v]overlay=x='-W+(W*t/{dur_safe:.3f})':y=H-6:shortest=1[v_final]"
         )
 
         filter_complex = ";".join(filter_parts)

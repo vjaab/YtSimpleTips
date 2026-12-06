@@ -6,6 +6,7 @@ google-auth-httplib2
 
 # Video & Visual Rendering
 ffmpeg-python
+playwright
 moviepy>=2.2.1
 pillow>=11.0.0
 imageio-ffmpeg
