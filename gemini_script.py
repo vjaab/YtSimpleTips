@@ -1894,8 +1894,11 @@ def get_offline_fallback_script(category, failed_topics=None):
 # Module-level caches for failed models & exhausted daily quotas (persist across calls in a run)
 _FAILED_CLOUDFLARE_MODELS = set()
 _FAILED_OPENROUTER_MODELS = set()
+_FAILED_CEREBRAS_MODELS = set()
+_EXHAUSTED_GEMINI_MODELS = set()
 _OPENROUTER_DAILY_EXHAUSTED = False
 _CLOUDFLARE_DAILY_EXHAUSTED = False
+_CEREBRAS_EXHAUSTED = False
 
 # Track if all LLM providers are exhausted to enable offline mode
 _ALL_LLM_PROVIDERS_EXHAUSTED = False
@@ -1991,7 +1994,7 @@ def call_fallback_model(prompt, category="", task_type="reasoning", expect_json=
                 raise
         return normalize_llm_json_dict(parsed)
 
-    global _OPENROUTER_DAILY_EXHAUSTED, _CLOUDFLARE_DAILY_EXHAUSTED
+    global _OPENROUTER_DAILY_EXHAUSTED, _CLOUDFLARE_DAILY_EXHAUSTED, _CEREBRAS_EXHAUSTED
 
     # 0. OpenRouter with prioritized models based on category & task
     openrouter_key = os.getenv("OPENROUTER_API_KEY")
@@ -2248,13 +2251,15 @@ def call_fallback_model(prompt, category="", task_type="reasoning", expect_json=
 
     # 6. Cerebras (lower priority, documented production models)
     cerebras_key = os.getenv("CEREBRAS_API_KEY")
-    if cerebras_key:
+    if cerebras_key and not _CEREBRAS_EXHAUSTED:
         headers = {
             "Authorization": f"Bearer {cerebras_key}",
             "Content-Type": "application/json"
         }
         cerebras_models = ["llama3.1-8b", "gpt-oss-120b"]
         for model_name in cerebras_models:
+            if model_name in _FAILED_CEREBRAS_MODELS:
+                continue
             print(f"🔮 Falling back to Cerebras ({model_name})...")
             try:
                 payload = {
@@ -2271,6 +2276,13 @@ def call_fallback_model(prompt, category="", task_type="reasoning", expect_json=
                     if expect_json:
                         return clean_and_parse_json(content)
                     return content
+                elif r.status_code == 402:
+                    _CEREBRAS_EXHAUSTED = True
+                    print("🚫 Cerebras payment required (402). Skipping Cerebras for rest of run.")
+                    break
+                elif r.status_code == 404:
+                    _FAILED_CEREBRAS_MODELS.add(model_name)
+                    print(f"🚫 Cerebras model unavailable (404): {model_name} — caching as dead for this run.")
                 else:
                     print(f"⚠️ Cerebras API ({model_name}) failed with code {r.status_code}: {r.text}")
             except Exception as e:
@@ -2407,8 +2419,9 @@ def call_gemini_api(client_arg, prompt, model=None, prefer_fallback=False, categ
 
     # Define model list to cycle/fallback through: Gemini 3 primary, then supported Gemini 2.5 legacy
     target_model = model or GEMINI_FLASH_MODEL
-    models_to_try = [target_model]
+    models_to_try = []
     for m in [
+        target_model,
         GEMINI_FLASH_MODEL,          # gemini-3.8-flash (Current default workhorse)
         GEMINI_FLASH_LITE_MODEL,     # gemini-3.5-flash-lite (Fast/microtasks)
         GEMINI_PRO_MODEL,            # gemini-3.1-pro-preview (Deep reasoning)
@@ -2416,7 +2429,7 @@ def call_gemini_api(client_arg, prompt, model=None, prefer_fallback=False, categ
         "gemini-2.5-pro",            # Maintained legacy reasoning
         "gemini-2.5-flash-lite",     # Maintained legacy budget
     ]:
-        if m not in models_to_try:
+        if m not in models_to_try and m not in _EXHAUSTED_GEMINI_MODELS:
             models_to_try.append(m)
     
     model_idx = 0
@@ -2475,6 +2488,8 @@ def call_gemini_api(client_arg, prompt, model=None, prefer_fallback=False, categ
                 
                 # If we tried all keys or only have 1 key, remove the model
                 print(f"🚫 Model {current_model} failed on all keys. Removing from rotation.")
+                if "per day" in err_str or "free_tier_requests" in err_str or "generaterequestsperday" in err_str:
+                    _EXHAUSTED_GEMINI_MODELS.add(current_model)
                 models_to_try.pop(model_idx % len(models_to_try))
                 keys_rotated_in_a_row = 0
                 

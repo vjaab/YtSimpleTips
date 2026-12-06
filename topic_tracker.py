@@ -50,11 +50,26 @@ STOPWORDS = {
     'did', 'you', 'know', 'secret', 'hack', 'hacks', 'tips', 'trick', 'tricks', 'video', 'simple',
     'tamil', 'tanglish', 'shorts', 'vj', 'vjvideos', 'facts', 'fact', 'amazing', 'mind', 'blowing',
     'science', 'world', 'daily', 'life', 'true', 'really',
-    # Tamil stopwords / particles
+    # Common English pronouns / generic clickbait words (prevent false-positive collisions)
+    'your', 'yours', 'youre', 'they', 'them', 'their', 'theirs', 'our', 'ours', 'his', 'her', 'hers',
+    'its', 'one', 'two', 'three', 'new', 'hidden', 'shocking', 'never', 'always', 'every', 'stop',
+    'dont', 'cant', 'wont', 'make', 'makes', 'get', 'gets', 'got', 'use', 'using', 'need', 'want',
+    'best', 'top', 'big', 'free', 'fast', 'easy', 'wait', 'watch', 'must', 'see', 'check', 'find',
+    'things', 'way', 'ways', 'reason', 'reasons', 'people', 'anyone', 'everyone', 'actually',
+    'behind', 'inside', 'without', 'still', 'even', 'ever', 'time', 'day', 'days', 'year', 'years',
+    'seconds', 'minutes', 'hours', 'real', 'change', 'changes',
+    # Tamil stopwords / pronouns / particles / clickbait filler
     'oru', 'indha', 'andha', 'enru', 'aana', 'irundhu', 'muthal', 'vazhi', 'moolam', 'theriyuma',
     'unmai', 'unmaiyave', 'ippadi', 'appadi', 'enna', 'ethu', 'eppadi', 'yenga', 'yenna',
+    'ungal', 'unga', 'namma', 'idhu', 'adhu', 'ippo', 'yen', 'yaar', 'illa', 'illai',
+    'mattum', 'kooda', 'thaan', 'paarunga',
     'ஒரு', 'இந்த', 'அந்த', 'என்று', 'ஆனா', 'இருந்து', 'முதல்', 'வழி', 'மூலம்', 'மற்றும்',
-    'தெரியுமா', 'உண்மை', 'என்ன', 'எப்படி', 'ரகசியம்', 'ஹேக்', 'டிப்ஸ்'
+    'தெரியுமா', 'உண்மை', 'என்ன', 'எப்படி', 'ரகசியம்', 'ஹேக்', 'டிப்ஸ்',
+    'உங்கள்', 'உங்க', 'நம்ம', 'நம்', 'இது', 'அது', 'இதை', 'அதை', 'இப்போ', 'இப்போது',
+    'எல்லாம்', 'மட்டும்', 'கூட', 'ஆனால்', 'ஏன்', 'யார்', 'எங்கே', 'எப்போது', 'பற்றி',
+    'போல', 'தான்', 'இல்லை', 'உள்ளது', 'செய்ய', 'செய்யும்', 'பாருங்க', 'பாருங்கள்',
+    'தெரிஞ்சுக்கோங்க', 'புதிய', 'பெரிய', 'சிறிய', 'உடனே', 'மறக்காம', 'கண்டிப்பா',
+    'ஷாக்', 'ஆச்சரியம்', 'விஷயம்', 'விஷயங்கள்', 'காரணம்'
 }
 
 def normalize_url(url):
@@ -219,8 +234,8 @@ def check_story_uniqueness(new_title, new_headline=None, new_keywords=None, new_
             old_combined = f"{entry.get('title', '')} {entry.get('news_headline', '')}"
             old_tokens = extract_distinctive_tokens(old_combined)
             token_overlap = new_tokens.intersection(old_tokens)
-            if len(token_overlap) >= 2:
-                overlap_words = ", ".join(list(token_overlap)[:3])
+            if len(token_overlap) >= 3:
+                overlap_words = ", ".join(list(token_overlap)[:4])
                 return False, f"Distinctive keywords ({overlap_words}) overlap with: '{entry.get('title')}'"
 
     # 4. Semantic RapidFuzz Match
