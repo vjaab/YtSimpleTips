@@ -317,8 +317,8 @@ CLOUDFLARE_ALL_MODELS = (
 # ── MODEL PRIORITIES ACROSS PIPELINE WORKFLOWS ─────────────────────────────────
 # Priority 1: Main content generation / reasoning
 MODEL_PRIORITY_1 = os.getenv("MODEL_PRIORITY_1", "nvidia/nemotron-3-ultra-550b-a55b:free")
-# Priority 2: Coding + technical topics
-MODEL_PRIORITY_2 = os.getenv("MODEL_PRIORITY_2", "poolside/laguna-s-2.1:free")
+# Priority 2: Coding + technical topics (poolside/laguna-s-2.1:free was retired on OpenRouter)
+MODEL_PRIORITY_2 = os.getenv("MODEL_PRIORITY_2", "qwen/qwen3-coder:free")
 # Priority 3: Fast high-volume fallback
 MODEL_PRIORITY_3 = os.getenv("MODEL_PRIORITY_3", "nvidia/nemotron-3.5-lightning:free")
 # Priority 4: Finance/business topics

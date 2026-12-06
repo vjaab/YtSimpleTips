@@ -1660,8 +1660,9 @@ Return ONLY a JSON object matching the required schema:
         else:
             storyboard = normalize_storyboard(final_script.get("storyboard", []))
             total_words = sum(len(s.get("narration", "").split()) for s in storyboard if isinstance(s, dict))
-            if len(storyboard) < 15 or total_words < 70:
-                print(f"⚠️ [gemini_script] Script failed length/scene gates ({len(storyboard)} scenes, {total_words} words; min 15 scenes / 70 words). Rejecting generated script.")
+            # Tamil is agglutinative (55 Tamil words ~= 35-45s of spoken audio), so 12 scenes / 45 words is a safe floor.
+            if len(storyboard) < 12 or total_words < 45:
+                print(f"⚠️ [gemini_script] Script failed length/scene gates ({len(storyboard)} scenes, {total_words} words; min 12 scenes / 45 words). Rejecting generated script.")
                 final_script = None
 
     if not final_script:
@@ -1890,8 +1891,11 @@ def get_offline_fallback_script(category, failed_topics=None):
             
     return selected
 
-# Module-level cache for failed Cloudflare models (permanent errors like 400/403/404)
+# Module-level caches for failed models & exhausted daily quotas (persist across calls in a run)
 _FAILED_CLOUDFLARE_MODELS = set()
+_FAILED_OPENROUTER_MODELS = set()
+_OPENROUTER_DAILY_EXHAUSTED = False
+_CLOUDFLARE_DAILY_EXHAUSTED = False
 
 # Track if all LLM providers are exhausted to enable offline mode
 _ALL_LLM_PROVIDERS_EXHAUSTED = False
@@ -1987,9 +1991,11 @@ def call_fallback_model(prompt, category="", task_type="reasoning", expect_json=
                 raise
         return normalize_llm_json_dict(parsed)
 
+    global _OPENROUTER_DAILY_EXHAUSTED, _CLOUDFLARE_DAILY_EXHAUSTED
+
     # 0. OpenRouter with prioritized models based on category & task
     openrouter_key = os.getenv("OPENROUTER_API_KEY")
-    if openrouter_key:
+    if openrouter_key and not _OPENROUTER_DAILY_EXHAUSTED:
         headers = {
             "Authorization": f"Bearer {openrouter_key}",
             "Content-Type": "application/json"
@@ -2009,6 +2015,8 @@ def call_fallback_model(prompt, category="", task_type="reasoning", expect_json=
                 openrouter_models.append(extra_model)
 
         for or_model in openrouter_models:
+            if or_model in _FAILED_OPENROUTER_MODELS:
+                continue
             print(f"🔮 Calling OpenRouter ({or_model}) [Domain: {category or 'General'}]...")
             try:
                 payload = {
@@ -2035,14 +2043,19 @@ def call_fallback_model(prompt, category="", task_type="reasoning", expect_json=
                 elif r.status_code == 429:
                     err_text = r.text.lower()
                     if "free-models-per-day" in err_text or "daily" in err_text:
-                        print("🚫 OpenRouter daily free tier limit reached. Skipping remaining OpenRouter models.")
+                        _OPENROUTER_DAILY_EXHAUSTED = True
+                        print("🚫 OpenRouter daily free tier limit reached. Skipping OpenRouter for rest of run.")
                         break
                     print(f"⚠️ OpenRouter ({or_model}) rate limited (429). Retrying next priority model...")
                     time.sleep(1)
                     continue
                 elif r.status_code == 402:
-                    print(f"⚠️ OpenRouter insufficient credits (402). Skipping remaining paid OpenRouter models.")
+                    _OPENROUTER_DAILY_EXHAUSTED = True
+                    print(f"⚠️ OpenRouter insufficient credits (402). Skipping OpenRouter for rest of run.")
                     break
+                elif r.status_code == 404:
+                    _FAILED_OPENROUTER_MODELS.add(or_model)
+                    print(f"🚫 OpenRouter model unavailable (404): {or_model} — caching as dead for this run.")
                 else:
                     print(f"⚠️ OpenRouter API ({or_model}) failed with code {r.status_code}: {r.text}")
             except Exception as e:
@@ -2073,14 +2086,19 @@ def call_fallback_model(prompt, category="", task_type="reasoning", expect_json=
                     payload["response_format"] = {"type": "json_object"}
 
                 r = requests.post("https://api.groq.com/openai/v1/chat/completions", json=payload, headers=headers, timeout=30)
+                # If Groq's strict json_object validation fails (400 json_validate_failed), retry without response_format
+                if r.status_code == 400 and expect_json:
+                    payload.pop("response_format", None)
+                    r = requests.post("https://api.groq.com/openai/v1/chat/completions", json=payload, headers=headers, timeout=30)
+
                 if r.status_code == 200:
                     content = r.json()["choices"][0]["message"]["content"].strip()
                     if expect_json:
                         return clean_and_parse_json(content)
                     return content
                 elif r.status_code == 429:
-                    print(f"⚠️ Groq ({model_name}) rate limited (429). Retrying after delay...")
-                    time.sleep(5)
+                    print(f"⚠️ Groq ({model_name}) rate limited (429). Retrying next model...")
+                    time.sleep(2)
                     continue
                 else:
                     print(f"⚠️ Groq ({model_name}) failed with code {r.status_code}: {r.text}")
@@ -2090,7 +2108,7 @@ def call_fallback_model(prompt, category="", task_type="reasoning", expect_json=
     # 2. Cloudflare Workers AI (with daily quota check)
     cloudflare_token = os.getenv("CLOUDFLARE_API_TOKEN")
     cloudflare_account_id = os.getenv("CLOUDFLARE_ACCOUNT_ID")
-    if cloudflare_token and cloudflare_account_id:
+    if cloudflare_token and cloudflare_account_id and not _CLOUDFLARE_DAILY_EXHAUSTED:
         from config import CLOUDFLARE_MODELS
         headers = {
             "Authorization": f"Bearer {cloudflare_token}",
@@ -2099,7 +2117,6 @@ def call_fallback_model(prompt, category="", task_type="reasoning", expect_json=
         gpt_oss_models = {"@cf/openai/gpt-oss-120b", "@cf/openai/gpt-oss-20b"}
         for model_name in CLOUDFLARE_MODELS:
             if model_name in _FAILED_CLOUDFLARE_MODELS:
-                print(f"⏭️ Skipping known-bad Cloudflare model: {model_name}")
                 continue
             print(f"🔮 Falling back to Cloudflare ({model_name})...")
             try:
@@ -2138,7 +2155,8 @@ def call_fallback_model(prompt, category="", task_type="reasoning", expect_json=
                     err_text = r.text.lower()
                     print(f"⚠️ Cloudflare ({model_name}) failed with code {r.status_code}: {r.text}")
                     if "daily free allocation" in err_text or "neurons" in err_text:
-                        print("🚫 Cloudflare daily quota exhausted. Skipping all remaining CF models.")
+                        _CLOUDFLARE_DAILY_EXHAUSTED = True
+                        print("🚫 Cloudflare daily quota exhausted. Skipping Cloudflare for rest of run.")
                         break
                     if r.status_code in (400, 403, 404):
                         _FAILED_CLOUDFLARE_MODELS.add(model_name)

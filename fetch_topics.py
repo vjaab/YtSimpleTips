@@ -59,7 +59,9 @@ def fetch_facts_from_llm_fallback(category, avoid_titles):
     from gemini_script import call_fallback_model
     from config import is_gemini_disabled, GEMINI_FLASH_MODEL
     
-    avoid_list_str = "\n".join([f"- {t}" for t in avoid_titles if t])
+    # Cap avoid_titles to the 40 most recent unique titles so prompt stays well under Groq's 8000 TPM limit
+    recent_avoid = list(dict.fromkeys(str(t).strip()[:100] for t in (avoid_titles or []) if t and str(t).strip()))[-40:]
+    avoid_list_str = "\n".join([f"- {t}" for t in recent_avoid])
     avoid_instruction = f"CRITICAL: DO NOT generate any tips or hacks related to the following recently covered topics:\n{avoid_list_str}\n" if avoid_list_str else ""
     
     prompt = f"""

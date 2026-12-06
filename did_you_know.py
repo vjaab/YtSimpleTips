@@ -77,11 +77,18 @@ def _extract_json(raw, want="object"):
         return None
 
 
+_GEMINI_GROUNDING_QUOTA_EXHAUSTED = False
+
+
 def _grounded_call(prompt, temperature=0.4, want="object", label="grounded"):
     """
     Gemini call with Google Search grounding + API key rotation on 429.
     Returns parsed JSON (dict/list) or None.
     """
+    global _GEMINI_GROUNDING_QUOTA_EXHAUSTED
+    if _GEMINI_GROUNDING_QUOTA_EXHAUSTED:
+        print(f"⏭️ [DYK:{label}] Gemini quota exhausted for this run — skipping grounded call.")
+        return None
     if is_gemini_disabled():
         print(f"⚠️ [DYK:{label}] Gemini disabled — grounded call skipped.")
         return None
@@ -92,6 +99,7 @@ def _grounded_call(prompt, temperature=0.4, want="object", label="grounded"):
 
     from google.genai import types
     max_attempts = max(3, len(GEMINI_API_KEYS) + 1)
+    rate_limit_hits = 0
     for attempt in range(1, max_attempts + 1):
         try:
             response = client.models.generate_content(
@@ -109,19 +117,24 @@ def _grounded_call(prompt, temperature=0.4, want="object", label="grounded"):
         except Exception as e:
             err = str(e).lower()
             print(f"⚠️ [DYK:{label}] Attempt {attempt}/{max_attempts} failed: {e}")
-            if ("429" in err or "resource exhausted" in err):
+            if ("429" in err or "resource_exhausted" in err or "resource exhausted" in err):
+                rate_limit_hits += 1
                 if len(GEMINI_API_KEYS) > 1:
                     rotate_gemini_api_key()
                     client = get_gemini_client()
-                sleep_sec = 4 * attempt
-                print(f"⏳ [DYK:{label}] Rate limited (429). Sleeping {sleep_sec}s before retry...")
-                import time
-                time.sleep(sleep_sec)
+                if attempt < max_attempts:
+                    sleep_sec = 4 * attempt
+                    print(f"⏳ [DYK:{label}] Rate limited (429). Sleeping {sleep_sec}s before retry...")
+                    import time
+                    time.sleep(sleep_sec)
                 continue
             if "prepayment credits" in err:
                 from config import disable_gemini
                 disable_gemini()
                 return None
+    if rate_limit_hits >= max_attempts:
+        _GEMINI_GROUNDING_QUOTA_EXHAUSTED = True
+        print(f"🚫 [DYK:{label}] All Gemini keys hit 429 RESOURCE_EXHAUSTED. Skipping grounded calls for rest of run.")
     return None
 
 
