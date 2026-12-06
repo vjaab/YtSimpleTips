@@ -35,7 +35,7 @@ from config import (
     OUTPUT_DIR, ASSETS_DIR, BGM_VOLUME
 )
 from infographic_gen import get_font_for_text
-from video_gen import build_ken_burns, _mix_and_master_audio
+from video_gen import build_ken_burns, _mix_and_master_audio, safe_open_video_clip
 from longform_cards import CardAnimator
 
 FRAME_W, FRAME_H = 1920, 1080
@@ -53,7 +53,7 @@ def _ts(text, font):
 def _prepare_video_clip(video_path, target_duration):
     """Loads video b-roll, loops if too short, crops/scales to 1920x1080 center."""
     try:
-        clip = VideoFileClip(video_path)
+        clip = safe_open_video_clip(video_path)
         # Strip audio track from b-roll video so it doesn't clash with voiceover
         clip = clip.without_audio()
         

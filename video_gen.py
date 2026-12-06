@@ -9,6 +9,7 @@ Enhanced with: Layout Profile System (YPP Compliance), Entity Overlays, Advanced
 
 import os
 import shutil
+import subprocess
 import cv2
 import numpy as np
 import random
@@ -19,9 +20,62 @@ from datetime import datetime
 from PIL import Image, ImageDraw, ImageFont
 from moviepy import (
     VideoFileClip, ImageClip, AudioFileClip, VideoClip,
-    CompositeVideoClip, concatenate_videoclips, afx, vfx
+    CompositeVideoClip, ColorClip, concatenate_videoclips, afx, vfx
 )
 from pydub import AudioSegment
+
+# ── MOVIEPY + FFMPEG 7+ COMPATIBILITY PATCH ──
+# FFmpeg 7+ emits "  Stream group #0:0[0x2]: Track Reference:" for QuickTime/Pexels
+# MP4s with timecode (tmcd) tracks, which crashes MoviePy 2.x's FFmpegInfosParser
+# ("line.lstrip().startswith('Stream ')" matches "Stream group" -> regex returns None).
+def _patch_moviepy_ffmpeg_parser():
+    try:
+        from moviepy.video.io.ffmpeg_reader import FFmpegInfosParser
+        if getattr(FFmpegInfosParser, "_yt_stream_group_patched", False):
+            return
+        _orig_parse = FFmpegInfosParser.parse
+
+        def _patched_parse(self):
+            cleaned_lines = [
+                line for line in self.infos.splitlines()
+                if not re.match(r"^\s*Stream\s+group\b", line)
+            ]
+            self.infos = "\n".join(cleaned_lines)
+            return _orig_parse(self)
+
+        FFmpegInfosParser.parse = _patched_parse
+        FFmpegInfosParser._yt_stream_group_patched = True
+    except Exception as e:
+        print(f"⚠️ [video_gen] Could not patch MoviePy FFmpegInfosParser: {e}")
+
+_patch_moviepy_ffmpeg_parser()
+
+
+def safe_open_video_clip(vpath: str) -> VideoFileClip:
+    """
+    Opens a video file with MoviePy, falling back to a fast lossless FFmpeg remux
+    (stripping data/tmcd tracks & stream groups) if MoviePy fails to parse the container.
+    """
+    try:
+        return VideoFileClip(vpath)
+    except Exception as first_err:
+        print(f"⚠️ [video_gen] VideoFileClip failed for {os.path.basename(vpath)} ({first_err}); attempting lossless remux...")
+        base, ext = os.path.splitext(vpath)
+        clean_path = f"{base}_clean{ext or '.mp4'}"
+        cmd = [
+            "ffmpeg", "-y", "-v", "error",
+            "-i", vpath,
+            "-map", "0:v:0",
+            "-c:v", "copy",
+            "-an", "-dn",
+            "-movflags", "+faststart",
+            clean_path,
+        ]
+        res = subprocess.run(cmd, capture_output=True, text=True)
+        if res.returncode == 0 and os.path.exists(clean_path) and os.path.getsize(clean_path) > 0:
+            print(f"✅ [video_gen] Lossless remux succeeded: {os.path.basename(clean_path)}")
+            return VideoFileClip(clean_path)
+        raise first_err
 
 from config import (
     ASSETS_DIR, OUTPUT_DIR, LOGS_DIR, BGM_VOLUME, ENABLE_KINETIC_CAPTIONS, ENABLE_WATERMARK,
@@ -1569,27 +1623,32 @@ def create_video(audio_path, script_json, chunks, output_path=None):
                 background_clips.append(c_clip)
             elif vpath.endswith(".mp4"):
                 # Video clip (Pexels or Veo 3.1)
-                c_clip = VideoFileClip(vpath).without_audio().with_start(c_start)
-                if c_clip.duration < safe_dur:
-                    # Loop video if too short
-                    c_clip = c_clip.with_effects([vfx.Loop(duration=safe_dur)])
-                else:
-                    c_clip = c_clip.subclipped(0, safe_dur)
-                    
-                # Resize and crop to crop-fill full screen
-                w, h = c_clip.size
-                panel_h = FRAME_H
-                target_h_crop = int(w * panel_h / FRAME_W)
-                if target_h_crop <= h:
-                    y1 = (h - target_h_crop) // 2
-                    c_clip = c_clip.cropped(x1=0, y1=y1, x2=w, y2=y1 + target_h_crop)
-                else:
-                    target_w_crop = int(h * FRAME_W / panel_h)
-                    x1 = (w - target_w_crop) // 2
-                    c_clip = c_clip.cropped(x1=x1, y1=0, x2=x1 + target_w_crop, y2=h)
-                    
-                c_clip = c_clip.resized((FRAME_W, panel_h)).with_position((0, 0))
-                background_clips.append(c_clip)
+                try:
+                    c_clip = safe_open_video_clip(vpath).without_audio().with_start(c_start)
+                    if c_clip.duration < safe_dur:
+                        # Loop video if too short
+                        c_clip = c_clip.with_effects([vfx.Loop(duration=safe_dur)])
+                    else:
+                        c_clip = c_clip.subclipped(0, safe_dur)
+                        
+                    # Resize and crop to crop-fill full screen
+                    w, h = c_clip.size
+                    panel_h = FRAME_H
+                    target_h_crop = int(w * panel_h / FRAME_W)
+                    if target_h_crop <= h:
+                        y1 = (h - target_h_crop) // 2
+                        c_clip = c_clip.cropped(x1=0, y1=y1, x2=w, y2=y1 + target_h_crop)
+                    else:
+                        target_w_crop = int(h * FRAME_W / panel_h)
+                        x1 = (w - target_w_crop) // 2
+                        c_clip = c_clip.cropped(x1=x1, y1=0, x2=x1 + target_w_crop, y2=h)
+                        
+                    c_clip = c_clip.resized((FRAME_W, panel_h)).with_position((0, 0))
+                    background_clips.append(c_clip)
+                except Exception as clip_err:
+                    print(f"⚠️ [video_gen] Failed to load video clip {os.path.basename(vpath)}: {clip_err}. Using fallback color clip.")
+                    c_clip = ColorClip(size=(FRAME_W, FRAME_H), color=(15, 18, 28), duration=safe_dur).with_start(c_start).with_position((0, 0))
+                    background_clips.append(c_clip)
         else:
             # Fallback full screen whiteboard color clip
             c_clip = ColorClip(size=(FRAME_W, FRAME_H), color=(248, 246, 240), duration=safe_dur).with_start(c_start).with_position((0, 0))
@@ -1691,7 +1750,7 @@ def create_video(audio_path, script_json, chunks, output_path=None):
                 loop_img = loop_img.resize((FRAME_W, FRAME_H), Image.LANCZOS)
                 first_frame_data = np.array(loop_img)
             elif first_chunk_visual_path.endswith(".mp4"):
-                loop_clip = VideoFileClip(first_chunk_visual_path)
+                loop_clip = safe_open_video_clip(first_chunk_visual_path)
                 first_frame_data = loop_clip.get_frame(0)
                 # Resize to match frame dimensions
                 first_frame_data = cv2.resize(first_frame_data, (FRAME_W, FRAME_H))
