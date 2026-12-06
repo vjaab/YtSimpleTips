@@ -446,6 +446,13 @@ ENABLE_STRATEGIC_SFX = True
 ENABLE_DYNAMIC_BGM_CURVE = True
 TRENDING_NICHE_BIAS = 0.15
 
+# Pure FFmpeg Composer Settings (replaces MoviePy for Shorts rendering)
+ENABLE_FFMPEG_COMPOSER = True          # Pure FFmpeg rendering (faster + immune to MoviePy FFmpegInfosParser bugs)
+ENABLE_AB_SPLIT_VISUALS = True         # 50/50 mid-scene visual swap between two Pexels clips
+ENABLE_AVATAR_INJECTION = True         # Inject optional mascot/avatar video into 1-2 middle scenes when file exists
+AVATAR_VIDEO_PATH = os.path.join(ASSETS_DIR, "avatar", "avatars.mp4")
+AVATAR_CROP_BOTTOM_PX = 150            # Bottom watermark crop (px) applied to avatar clip if > 0
+
 # YouTube Partner Program (YPP) compliance settings
 DEFAULT_PRIVACY_STATUS = "private"
 ENABLE_TTS_FALLBACK = False

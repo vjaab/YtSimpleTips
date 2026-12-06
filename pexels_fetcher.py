@@ -2,7 +2,10 @@ import os
 import requests
 import random
 import time
-from config import PEXELS_API_KEY, OUTPUT_DIR, ENABLE_VEO_VIDEO, ENABLE_STOCK_FOOTAGE, ENABLE_EVIDENCE_SCREENSHOTS
+from config import (
+    PEXELS_API_KEY, OUTPUT_DIR, ENABLE_VEO_VIDEO, ENABLE_STOCK_FOOTAGE,
+    ENABLE_EVIDENCE_SCREENSHOTS, ENABLE_AB_SPLIT_VISUALS,
+)
 from nano_scene_gen import _generate_imagen_image
 from config import (
     GEMINI_API_KEY, CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID,
@@ -255,6 +258,7 @@ def fetch_all_chunk_visuals(chunks, topic_context="", script_data=None, is_longf
     
     last_successful_path = None
     last_successful_type = "photo"
+    ab_splits_fetched = 0
     
     # Extract keywords from topic context for generic search fallback
     generic_keywords = [w.lower() for w in topic_context.split() if len(w) > 3][:3]
@@ -355,6 +359,27 @@ def fetch_all_chunk_visuals(chunks, topic_context="", script_data=None, is_longf
                 chunk["source"] = source
                 last_successful_path = visual_path
                 last_successful_type = visual_type
+
+                # ── A/B 50/50 MID-SCENE VISUAL SPLIT ──
+                # Fetch a second distinct unused Pexels clip for longer video chunks so FFmpeg
+                # can swap visuals halfway through the narration chunk for higher retention.
+                chunk_dur = float(chunk.get("duration", 0.0) or 0.0)
+                if (
+                    ENABLE_AB_SPLIT_VISUALS
+                    and visual_type == "video"
+                    and visual_path.lower().endswith(".mp4")
+                    and (chunk_dur == 0.0 or chunk_dur >= 1.8)
+                    and ab_splits_fetched < 12
+                ):
+                    b_query = queries[1] if len(queries) > 1 else queries[0]
+                    try:
+                        b_path = fetch_pexels_media(b_query, media_type="video", aspect_ratio=aspect_ratio)
+                        if b_path and b_path != visual_path and os.path.exists(b_path):
+                            chunk["visual_path_b"] = b_path
+                            ab_splits_fetched += 1
+                            print(f"     🎞️ A/B Split B-clip resolved: '{b_query}'")
+                    except Exception as ab_err:
+                        print(f"     ⚠️ A/B Split B-clip skipped: {ab_err}")
             else:
                 print(f"     🚨 Stock-only visual fetch failure. Will gap-fill.")
             continue
@@ -487,6 +512,25 @@ def fetch_all_chunk_visuals(chunks, topic_context="", script_data=None, is_longf
             chunk["source"] = source
             last_successful_path = visual_path
             last_successful_type = visual_type
+
+            # A/B 50/50 mid-scene split B-clip for Pexels videos in standard mode too
+            chunk_dur = float(chunk.get("duration", 0.0) or 0.0)
+            if (
+                ENABLE_AB_SPLIT_VISUALS
+                and visual_type == "video"
+                and visual_path.lower().endswith(".mp4")
+                and (chunk_dur == 0.0 or chunk_dur >= 1.8)
+                and ab_splits_fetched < 12
+                and has_pexels
+            ):
+                try:
+                    b_path = fetch_pexels_media(pexels_query, media_type="video", aspect_ratio=aspect_ratio)
+                    if b_path and b_path != visual_path and os.path.exists(b_path):
+                        chunk["visual_path_b"] = b_path
+                        ab_splits_fetched += 1
+                        print(f"     🎞️ A/B Split B-clip resolved: '{pexels_query}'")
+                except Exception as ab_err:
+                    print(f"     ⚠️ A/B Split B-clip skipped: {ab_err}")
             
     # Forward-fill any initial gaps
     _fill_visual_gaps(chunks)

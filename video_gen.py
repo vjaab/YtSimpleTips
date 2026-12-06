@@ -83,7 +83,7 @@ from config import (
     ENABLE_DUAL_CAPTIONS, ENABLE_ADVANCED_TRANSITIONS, ENABLE_CATEGORY_COLORS,
     ENABLE_FACT_COUNTER, ENABLE_COUNTDOWN_TIMER, ENABLE_SOUND_ON_INDICATOR,
     ENABLE_SEAMLESS_LOOP, ENABLE_LONGFORM, ENABLE_EVIDENCE_SCREENSHOTS,
-    ENABLE_AI_DISCLOSURE_LABEL,
+    ENABLE_AI_DISCLOSURE_LABEL, ENABLE_FFMPEG_COMPOSER,
 )
 from infographic_gen import build_infographic_clip, get_font_for_text, is_char_supported
 from entity_fetcher import fetch_all_entities
@@ -1552,6 +1552,21 @@ def create_video(audio_path, script_json, chunks, output_path=None):
     else:
         mastered_wav = os.path.join(OUTPUT_DIR, f"master_soundtrack_{today}.wav")
         _mix_and_master_audio(audio_path, bgm_path, audio_duration, mastered_wav, sfx_events=sfx_events)
+
+        # ── PURE FFMPEG COMPOSER (Fast + A/B 50/50 Splits + Native xfade + Avatar Injection) ──
+        if ENABLE_FFMPEG_COMPOSER and not ENABLE_LONGFORM:
+            try:
+                from ffmpeg_composer import compose_short_with_ffmpeg
+                return compose_short_with_ffmpeg(
+                    subtitle_chunks=chunks,
+                    mastered_audio_path=mastered_wav,
+                    audio_duration=audio_duration,
+                    output_path=output_path,
+                    palette=palette,
+                )
+            except Exception as ff_err:
+                print(f"⚠️ [video_gen] Pure-FFmpeg composer failed ({ff_err}). Falling back to MoviePy renderer...")
+
         final_audio = AudioFileClip(mastered_wav)
     
     # ── VISUAL BACKGROUND LAYER ASSEMBLE ──
