@@ -1297,24 +1297,28 @@ def _mix_and_master_audio(voice_path, bgm_path, output_duration, output_path, sf
             # Apply Sound Design (SFX Placement)
             if sfx_events:
                 print(f"🔊 [audio_mastering] Overlaying {len(sfx_events)} sound design effects...")
+                sfx_gains = {
+                    "woosh": -12, "pop": -8, "glitch": -14,
+                    "boom": -10, "ding": -11, "drop": -11, "riser": -13, "tick": -12,
+                }
                 for event in sfx_events:
                     time_ms = int(event["time_ms"])
                     sfx_type = event["type"]
-                    sfx_file = os.path.join(ASSETS_DIR, "sfx", f"{sfx_type}.wav")
-                    if os.path.exists(sfx_file):
+                    sfx_file = None
+                    for ext in (".wav", ".mp3"):
+                        cand = os.path.join(ASSETS_DIR, "sfx", f"{sfx_type}{ext}")
+                        if os.path.exists(cand):
+                            sfx_file = cand
+                            break
+                    if sfx_file:
                         try:
                             sfx_segment = AudioSegment.from_file(sfx_file).set_frame_rate(44100).set_channels(2).set_sample_width(2)
-                            if sfx_type == "woosh":
-                                sfx_segment = sfx_segment - 12
-                            elif sfx_type == "pop":
-                                sfx_segment = sfx_segment - 8
-                            elif sfx_type == "glitch":
-                                sfx_segment = sfx_segment - 14
+                            sfx_segment = sfx_segment + sfx_gains.get(sfx_type, -11)
                             mastered = mastered.overlay(sfx_segment, position=time_ms)
                         except Exception as sfx_err:
                             print(f"⚠️ Failed to overlay SFX '{sfx_type}': {sfx_err}")
                     else:
-                        print(f"⚠️ SFX file not found: {sfx_file}")
+                        print(f"⚠️ SFX file not found for '{sfx_type}' (.wav/.mp3)")
             
             mastered.export(output_path, format="wav")
             print("✅ [audio_mastering] Soundtrack mixed with smooth EMA-ducked BGM!")
@@ -1323,19 +1327,23 @@ def _mix_and_master_audio(voice_path, bgm_path, output_duration, output_path, sf
             mastered = voice
             if sfx_events:
                 print(f"🔊 [audio_mastering] Overlaying {len(sfx_events)} sound design effects on raw voice...")
+                sfx_gains = {
+                    "woosh": -12, "pop": -8, "glitch": -14,
+                    "boom": -10, "ding": -11, "drop": -11, "riser": -13, "tick": -12,
+                }
                 for event in sfx_events:
                     time_ms = int(event["time_ms"])
                     sfx_type = event["type"]
-                    sfx_file = os.path.join(ASSETS_DIR, "sfx", f"{sfx_type}.wav")
-                    if os.path.exists(sfx_file):
+                    sfx_file = None
+                    for ext in (".wav", ".mp3"):
+                        cand = os.path.join(ASSETS_DIR, "sfx", f"{sfx_type}{ext}")
+                        if os.path.exists(cand):
+                            sfx_file = cand
+                            break
+                    if sfx_file:
                         try:
                             sfx_segment = AudioSegment.from_file(sfx_file).set_frame_rate(44100).set_channels(2).set_sample_width(2)
-                            if sfx_type == "woosh":
-                                sfx_segment = sfx_segment - 12
-                            elif sfx_type == "pop":
-                                sfx_segment = sfx_segment - 8
-                            elif sfx_type == "glitch":
-                                sfx_segment = sfx_segment - 14
+                            sfx_segment = sfx_segment + sfx_gains.get(sfx_type, -11)
                             mastered = mastered.overlay(sfx_segment, position=time_ms)
                         except Exception as sfx_err:
                             print(f"⚠️ Failed to overlay SFX on raw voice: {sfx_err}")
@@ -1500,6 +1508,21 @@ def create_video(audio_path, script_json, chunks, output_path=None):
             })
             last_transition_sfx_time = boundary_t
             
+    # ── STORY-BEAT CC0 SFX CUES (boom on hook, riser before twist, drop on reveal, ding on numbers) ──
+    if audio_duration >= 6.0:
+        sfx_events.append({"time_ms": 150, "type": "boom"})
+    if audio_duration >= 15.0:
+        sfx_events.append({"time_ms": int(audio_duration * 0.62 * 1000), "type": "riser"})
+        sfx_events.append({"time_ms": int(audio_duration * 0.72 * 1000), "type": "drop"})
+
+    last_ding_time = -9.0
+    for chunk in chunks:
+        c_text = str(chunk.get("text", ""))
+        c_start = float(chunk.get("start", 0.0))
+        if c_start > 1.5 and re.search(r"\d", c_text) and (c_start - last_ding_time >= 4.0):
+            sfx_events.append({"time_ms": int(c_start * 1000), "type": "ding"})
+            last_ding_time = c_start
+
     # Compile Alert/Keyword SFX with 2.0s cooldown
     last_alert_sfx_time = -9.0
     alert_keywords = {

@@ -12,7 +12,7 @@ from config import (
 )
 from topic_tracker import load_tracker, check_story_uniqueness, check_cooldowns
 from ecosystem_logic import get_slot_info, get_category_prompt_enhancement
-from viral_skill_rules import VIRAL_SHORTS_SCRIPT_RULES, VIRAL_SHORTS_STORYBOARD_RULES, YOUTUBE_SEO_METADATA_RULES
+from viral_skill_rules import VIRAL_SHORTS_SCRIPT_RULES, VIRAL_SHORTS_STORYBOARD_RULES, YOUTUBE_SEO_METADATA_RULES, pick_story_flow
 
 # ── PROMPT TEMPLATES (NATURAL HUMANIZED TAMIL SHORTS AGENTIC LOOP) ────────────
 
@@ -1103,7 +1103,7 @@ def pick_and_generate_script(articles=None, extra_instruction="", forced_article
                 real_world_example=topic_data_res.get("real_world_example"),
                 surprising_fact=topic_data_res.get("surprising_fact"),
                 target_segment=topic_data_res.get("target_segment", "all")
-            ) + "\n" + VIRAL_SHORTS_SCRIPT_RULES
+            ) + "\n" + VIRAL_SHORTS_SCRIPT_RULES + pick_story_flow(topic_data_res.get("topic") or selected_category)
             print("📝 [AGENT 1] Script Writer Agent: Generating script via prioritized models...")
             script_text = None
             try:

@@ -48,3 +48,51 @@ YOUTUBE SHORTS SEO & METADATA PLAYBOOK (from claude-youtube):
 4. TITLE + THUMBNAIL PAIRING:
    - Never repeat the same words on the thumbnail that already appear in the title; thumbnail text must be <= 4 words adding a new curiosity contrast or proof angle.
 """
+
+# ── ROTATING STORY FLOWS (adapted from howznguyen/shorts-kit docs/flows) ──
+# Rotating narrative structures prevent viewer fatigue and YPP repetitious-template signals.
+STORY_FLOWS = [
+    (
+        "The Picture Lies",
+        "Start with what everyone assumes or sees on the surface, immediately shatter that assumption in beat 2, then reveal the real hidden mechanism with a Tamil everyday comparison.",
+    ),
+    (
+        "Trace Back",
+        "Open with a bizarre everyday outcome or habit Tamil viewers recognize, then trace backward step-by-step to its shocking root cause, ending on the unexpected twist.",
+    ),
+    (
+        "Side-by-Side",
+        "Contrast two familiar things (what people think vs. what actually happens, or old vs. new) in the first 5 seconds, explain the gap clearly, and close with a sharp debate question.",
+    ),
+    (
+        "Record Changed",
+        "Lead with the shocking verified number/record that broke expectations, briefly contrast it with the old assumption, explain why it happens, and drop one extra micro-fact at the end.",
+    ),
+    (
+        "Name the Feeling",
+        "Call out a weird everyday experience almost everyone has felt (kitchen, phone, sleep, travel), give it its surprising real explanation, and land the bonus twist before the loop ending.",
+    ),
+    (
+        "Old Story, New Face",
+        "Connect an ancient/historical or nature marvel directly to something modern in the viewer's pocket or home today, explaining the link in simple spoken Tamil.",
+    ),
+    (
+        "Three Rapid Reasons",
+        "Make one bold verified claim upfront, deliver 2-3 rapid-fire 5-second micro-reasons with tight pacing, and finish with the strongest surprise.",
+    ),
+    (
+        "Change One Detail",
+        "Spotlight one tiny detail/setting/ingredient that flips the entire outcome, show the cause-and-effect vividly, and end with a practical takeaway or curiosity loop.",
+    ),
+]
+
+
+def pick_story_flow(seed_text: str = "") -> str:
+    """Deterministically selects a narrative story flow based on the topic/date for structural diversity."""
+    import hashlib
+    from datetime import datetime
+    key = f"{seed_text or ''}|{datetime.now().strftime('%Y-%m-%d')}"
+    idx = int(hashlib.md5(key.encode("utf-8")).hexdigest(), 16) % len(STORY_FLOWS)
+    name, guidance = STORY_FLOWS[idx]
+    return f"\nNARRATIVE STORY FLOW FOR THIS VIDEO — '{name}':\n- {guidance}\n"
+

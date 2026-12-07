@@ -25,7 +25,7 @@ from config import (
     GEMINI_API_KEYS, GEMINI_FLASH_MODEL,
 )
 from topic_tracker import load_tracker, check_story_uniqueness
-from viral_skill_rules import VIRAL_SHORTS_SCRIPT_RULES, VIRAL_SHORTS_STORYBOARD_RULES, YOUTUBE_SEO_METADATA_RULES
+from viral_skill_rules import VIRAL_SHORTS_SCRIPT_RULES, VIRAL_SHORTS_STORYBOARD_RULES, YOUTUBE_SEO_METADATA_RULES, pick_story_flow
 
 FORMAT_ID = "did_you_know"
 
@@ -412,7 +412,7 @@ def _write_script(client, fact, category):
         tamil_connection=fact.get("tamil_connection", "") or "(pick a natural everyday comparison)",
         min_words=min_w,
         max_words=max_w,
-    )
+    ) + pick_story_flow(fact.get("title") or fact.get("claim") or category)
     for attempt in range(2):
         raw = call_gemini_api(client, prompt, model=GEMINI_FLASH_MODEL, prefer_fallback=True,
                               category=category, task_type="script_writer", expect_json=False)
