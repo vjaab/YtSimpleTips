@@ -25,7 +25,7 @@ from config import (
     GEMINI_API_KEYS, GEMINI_FLASH_MODEL,
 )
 from topic_tracker import load_tracker, check_story_uniqueness
-from viral_skill_rules import VIRAL_SHORTS_SCRIPT_RULES, VIRAL_SHORTS_STORYBOARD_RULES
+from viral_skill_rules import VIRAL_SHORTS_SCRIPT_RULES, VIRAL_SHORTS_STORYBOARD_RULES, YOUTUBE_SEO_METADATA_RULES
 
 FORMAT_ID = "did_you_know"
 
@@ -511,7 +511,7 @@ def _metadata(client, fact, script_text, category):
         core_concept=fact.get("claim"),
         first_two_sentences_of_script=" ".join(sentences[:2]),
     )
-    prompt += "\nEXTRA RULE: The title MUST contain the shocking number and end with 'தெரியுமா?' or a curiosity gap."
+    prompt += "\nEXTRA RULE: The title MUST contain the shocking number and end with 'தெரியுமா?' or a curiosity gap.\n" + YOUTUBE_SEO_METADATA_RULES
     res = call_gemini_api(client, prompt, prefer_fallback=True, category=category, task_type="metadata")
     return res if isinstance(res, dict) else {}
 

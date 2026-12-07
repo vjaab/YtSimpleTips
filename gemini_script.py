@@ -12,7 +12,7 @@ from config import (
 )
 from topic_tracker import load_tracker, check_story_uniqueness, check_cooldowns
 from ecosystem_logic import get_slot_info, get_category_prompt_enhancement
-from viral_skill_rules import VIRAL_SHORTS_SCRIPT_RULES, VIRAL_SHORTS_STORYBOARD_RULES
+from viral_skill_rules import VIRAL_SHORTS_SCRIPT_RULES, VIRAL_SHORTS_STORYBOARD_RULES, YOUTUBE_SEO_METADATA_RULES
 
 # ── PROMPT TEMPLATES (NATURAL HUMANIZED TAMIL SHORTS AGENTIC LOOP) ────────────
 
@@ -1134,7 +1134,7 @@ def pick_and_generate_script(articles=None, extra_instruction="", forced_article
                     topic=topic_data_res.get("topic"),
                     core_concept=topic_data_res.get("core_concept"),
                     first_two_sentences_of_script=summary_sentences
-                )
+                ) + "\n" + YOUTUBE_SEO_METADATA_RULES
                 print("🏷️ [AGENT 2] Metadata Agent: Generating Title & Tags...")
                 metadata_res = call_gemini_api(client, metadata_prompt, prefer_fallback=True, category=selected_category, task_type="metadata")
                 if not metadata_res:
@@ -1638,7 +1638,7 @@ Return ONLY a JSON object matching the required schema:
             title_variants_prompt = TITLE_VARIANTS_AGENT_TEMPLATE.format(
                 persona=SYSTEM_PERSONA,
                 script_text=script_text
-            )
+            ) + "\n" + YOUTUBE_SEO_METADATA_RULES
             title_variants_res = call_gemini_api(client, title_variants_prompt, prefer_fallback=True, category=category, task_type="metadata")
             if title_variants_res and not isinstance(title_variants_res, dict):
                 title_variants_res = normalize_llm_json_dict(title_variants_res)
