@@ -1,11 +1,11 @@
 name: Simple Tips by VJ Tamil Longform Pipeline
 
 on:
-  schedule:
-    # ── 1 LONGFORM VIDEO PER DAY (2-3 MINS) — PRIME EVENING WINDOW IN INDIA (IST / UTC+5:30) ──
-    # Triggers daily at 14:00 UTC (07:30 PM IST)
-    - cron: '0 14 * * *'
-  workflow_dispatch: # Allow manual triggers from GitHub Actions UI
+  # ── DISABLED: Automatic daily longform schedule turned off ──
+  # schedule:
+  #   # 1 LONGFORM VIDEO PER DAY (2-3 MINS) — Triggers daily at 14:00 UTC (07:30 PM IST)
+  #   - cron: '0 14 * * *'
+  workflow_dispatch: # Manual trigger only (if ever needed from GitHub Actions UI)
     inputs:
       niche:
         description: "Infotainment niche (or 'auto' for today's weekday schedule)"
