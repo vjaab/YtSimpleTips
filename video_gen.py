@@ -1586,6 +1586,7 @@ def create_video(audio_path, script_json, chunks, output_path=None):
                     audio_duration=audio_duration,
                     output_path=output_path,
                     palette=palette,
+                    script_json=script_json,
                 )
             except Exception as ff_err:
                 print(f"⚠️ [video_gen] Pure-FFmpeg composer failed ({ff_err}). Falling back to MoviePy renderer...")

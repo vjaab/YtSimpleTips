@@ -28,6 +28,7 @@ from config import (
     ENABLE_AB_SPLIT_VISUALS,
     ENABLE_AVATAR_INJECTION,
     ENABLE_KINETIC_CAPTIONS,
+    ENABLE_HYPERFRAMES_HERO_SCENES,
     AVATAR_VIDEO_PATH,
     AVATAR_CROP_BOTTOM_PX,
 )
@@ -328,7 +329,7 @@ def _render_captions_pillow(caption_items: list, accent_color: tuple) -> bool:
     return True
 
 
-def _render_tamil_caption_overlays(subtitle_chunks: list, work_dir: str, audio_duration: float, accent_color: tuple) -> list:
+def _render_tamil_caption_overlays(subtitle_chunks: list, work_dir: str, audio_duration: float, accent_color: tuple, skip_indices: set = None) -> list:
     """
     Renders one transparent 1080x380 PNG per chunk with text, using Playwright HTML/CSS
     for perfect Tamil uyirmei ligature shaping (falling back to Pillow + libraqm).
@@ -336,10 +337,13 @@ def _render_tamil_caption_overlays(subtitle_chunks: list, work_dir: str, audio_d
     """
     if not ENABLE_KINETIC_CAPTIONS:
         return []
+    skip_indices = skip_indices or set()
 
     caption_items = []
     num_chunks = len(subtitle_chunks)
     for i, chunk in enumerate(subtitle_chunks):
+        if i in skip_indices:
+            continue
         text = str(chunk.get("text") or chunk.get("narration") or "").strip()
         if not text:
             continue
@@ -528,6 +532,7 @@ def compose_short_with_ffmpeg(
     output_path: str,
     palette: dict = None,
     xfade_duration: float = DEFAULT_XFADE_DURATION,
+    script_json: dict = None,
 ) -> str:
     """
     Full pure-FFmpeg compositor for 9:16 YouTube Shorts:
@@ -563,6 +568,54 @@ def compose_short_with_ffmpeg(
         # Ensure xfade duration is always safely shorter than the shortest chunk
         min_chunk_dur = min(chunk_durations)
         eff_xfade = min(float(xfade_duration), max(0.15, min_chunk_dur * 0.35))
+
+        # ── HYBRID HYPERFRAMES HERO MOTION-GRAPHICS SCENES (Scene 0 Hook Card + ~70% Reveal Card) ──
+        hero_scene_indices = set()
+        if ENABLE_HYPERFRAMES_HERO_SCENES and num_chunks >= 1:
+            try:
+                from hyperframes_scene_gen import render_hyperframes_hook_card, render_hyperframes_reveal_card
+                meta = script_json or {}
+                # 1. Animated Scene 0 Hook / Stat Card
+                hook_text = str(subtitle_chunks[0].get("text") or subtitle_chunks[0].get("narration") or meta.get("hook") or "").strip()
+                if hook_text:
+                    hook_dur = chunk_durations[0] + (eff_xfade if num_chunks > 1 else 0.15)
+                    hook_mp4 = os.path.join(work_dir, "hf_hook_card.mp4")
+                    rendered_hook = render_hyperframes_hook_card(
+                        hook_text=hook_text,
+                        duration=hook_dur,
+                        out_mp4=hook_mp4,
+                        number_hook=str(meta.get("number_hook") or subtitle_chunks[0].get("english_caption") or ""),
+                        category=str(meta.get("category") or ""),
+                        accent_color=accent_color,
+                    )
+                    if rendered_hook:
+                        subtitle_chunks[0] = {**subtitle_chunks[0], "visual_path": rendered_hook, "visual_path_b": None}
+                        hero_scene_indices.add(0)
+                        print("✅ [ffmpeg_composer] Scene 0 upgraded to HyperFrames Animated Hook Card.")
+
+                # 2. Animated Reveal / Verified Twist Card (~70% mark)
+                if num_chunks >= 5:
+                    rev_idx = max(2, min(num_chunks - 2, int(num_chunks * 0.70)))
+                    if rev_idx not in avatar_indices:
+                        rev_text = str(subtitle_chunks[rev_idx].get("text") or subtitle_chunks[rev_idx].get("narration") or "").strip()
+                        if rev_text:
+                            rev_dur = chunk_durations[rev_idx] + eff_xfade
+                            rev_mp4 = os.path.join(work_dir, "hf_reveal_card.mp4")
+                            src_url = str(meta.get("original_news_url") or meta.get("source_url") or "")
+                            src_domain = re.sub(r"^https?://(www\.)?", "", src_url).split("/")[0] if src_url else "VERIFIED FACT"
+                            rendered_rev = render_hyperframes_reveal_card(
+                                reveal_text=rev_text,
+                                duration=rev_dur,
+                                out_mp4=rev_mp4,
+                                source_name=src_domain,
+                                accent_color=palette.get("primary") or accent_color,
+                            )
+                            if rendered_rev:
+                                subtitle_chunks[rev_idx] = {**subtitle_chunks[rev_idx], "visual_path": rendered_rev, "visual_path_b": None}
+                                hero_scene_indices.add(rev_idx)
+                                print(f"✅ [ffmpeg_composer] Scene {rev_idx} upgraded to HyperFrames Animated Reveal Card.")
+            except Exception as hf_err:
+                print(f"⚠️ [ffmpeg_composer] HyperFrames hero scenes skipped ({hf_err}); using stock footage.")
 
         segment_paths = []
         segment_durations = []
@@ -610,7 +663,7 @@ def compose_short_with_ffmpeg(
         # Build static overlay PNG, animated progress bar PNG, and timed Tamil caption PNGs
         overlay_png = _build_static_overlay_png(os.path.join(work_dir, "overlay.png"), accent_color=accent_color)
         bar_png = _build_progress_bar_png(os.path.join(work_dir, "progress_bar.png"), color=accent_color, height=6)
-        caption_items = _render_tamil_caption_overlays(subtitle_chunks, work_dir, audio_duration, accent_color)
+        caption_items = _render_tamil_caption_overlays(subtitle_chunks, work_dir, audio_duration, accent_color, skip_indices=hero_scene_indices)
 
         # Build FFmpeg filter_complex: xfade chain -> color grade -> static overlay -> Tamil captions -> animated progress bar
         cmd = ["ffmpeg", "-y", "-v", "error"]

@@ -448,6 +448,7 @@ TRENDING_NICHE_BIAS = 0.15
 
 # Pure FFmpeg Composer Settings (replaces MoviePy for Shorts rendering)
 ENABLE_FFMPEG_COMPOSER = True          # Pure FFmpeg rendering (faster + immune to MoviePy FFmpegInfosParser bugs)
+ENABLE_HYPERFRAMES_HERO_SCENES = True  # Hybrid HyperFrames animated Hook (Scene 0) & Reveal (~70%) motion-graphics cards
 ENABLE_AB_SPLIT_VISUALS = True         # 50/50 mid-scene visual swap between two Pexels clips
 ENABLE_AVATAR_INJECTION = True         # Inject optional mascot/avatar video into 1-2 middle scenes when file exists
 AVATAR_VIDEO_PATH = os.path.join(ASSETS_DIR, "avatar", "avatars.mp4")
