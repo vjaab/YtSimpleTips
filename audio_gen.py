@@ -1063,6 +1063,10 @@ def generate_voiceover(text, voice_id=None, custom_phonetic_map=None, api_key=No
     if breaks:
         path = fix_audio_breaks(path, breaks)
         print(f"[audio_gen] Fixed {len(breaks)} audio breaks.")
+
+    # Step 2.5: Language-agnostic FFmpeg silencedetect dead-air trim BEFORE timestamp alignment
+    # Eliminates sluggish >=0.45s pauses while preserving natural ~0.14s breaths and keeping subtitles synced.
+    path = trim_dead_air_ffmpeg(path, noise_db=-38, min_silence_sec=0.45)
         
     # Step 3: Run stable-ts to get real word timestamps (or estimate)
     dur = get_audio_duration(path)
@@ -1079,6 +1083,66 @@ def generate_voiceover(text, voice_id=None, custom_phonetic_map=None, api_key=No
     
     print(f"[audio_gen] Audio generation and processing complete. Path: {path}, Duration: {dur:.2f}s")
     return path, dur, word_timestamps
+
+def trim_dead_air_ffmpeg(audio_path: str, noise_db: int = -38, min_silence_sec: float = 0.45) -> str:
+    """
+    Language-agnostic dead-air detector & trimmer using FFmpeg silencedetect + silenceremove.
+    Detects internal/edge pauses >= min_silence_sec (below noise_db) and tightens them
+    for punchy YouTube Shorts pacing. Includes a safety guard so it never over-trims.
+    """
+    import subprocess
+    if not audio_path or not os.path.exists(audio_path):
+        return audio_path
+    try:
+        orig_dur = get_audio_duration(audio_path)
+        if orig_dur <= 1.0:
+            return audio_path
+
+        # 1. Detect dead-air spans with FFmpeg silencedetect
+        detect_cmd = [
+            "ffmpeg", "-hide_banner", "-nostats", "-i", audio_path,
+            "-af", f"silencedetect=noise={noise_db}dB:d={min_silence_sec}",
+            "-f", "null", "-",
+        ]
+        det = subprocess.run(detect_cmd, capture_output=True, text=True, timeout=30)
+        silences = re.findall(r"silence_duration:\s*([\d\.]+)", det.stderr or "")
+        if not silences:
+            return audio_path
+
+        total_dead = sum(float(s) for s in silences)
+        if total_dead < 0.25:
+            return audio_path
+
+        # 2. Trim dead-air spans while keeping short natural breath pauses (~0.14s)
+        base, ext = os.path.splitext(audio_path)
+        trimmed_path = f"{base}_deadair{ext or '.wav'}"
+        af = (
+            f"silenceremove="
+            f"start_periods=1:start_duration=0.05:start_silence=0.08:start_threshold={noise_db}dB:"
+            f"stop_periods=-1:stop_duration={min_silence_sec}:stop_silence=0.14:stop_threshold={noise_db}dB:"
+            f"detection=peak"
+        )
+        trim_cmd = [
+            "ffmpeg", "-y", "-v", "error", "-i", audio_path,
+            "-af", af, trimmed_path,
+        ]
+        res = subprocess.run(trim_cmd, capture_output=True, text=True, timeout=30)
+        if res.returncode == 0 and os.path.exists(trimmed_path) and os.path.getsize(trimmed_path) > 1024:
+            new_dur = get_audio_duration(trimmed_path)
+            # Safety guard: reject if silenceremove accidentally ate >40% of the track
+            if new_dur >= orig_dur * 0.60 and new_dur < orig_dur:
+                os.replace(trimmed_path, audio_path)
+                print(
+                    f"✂️ [audio_gen] FFmpeg dead-air trim: removed {orig_dur - new_dur:.2f}s across "
+                    f"{len(silences)} silent span(s) ({orig_dur:.2f}s → {new_dur:.2f}s)."
+                )
+            else:
+                if os.path.exists(trimmed_path):
+                    os.remove(trimmed_path)
+    except Exception as e:
+        print(f"⚠️ [audio_gen] FFmpeg dead-air trim skipped: {e}")
+    return audio_path
+
 
 def measure_loudness_and_peaks(audio_path: str) -> tuple[float, float, int]:
     """

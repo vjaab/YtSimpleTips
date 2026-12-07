@@ -500,6 +500,73 @@ _LAYOUT_REGISTRY = [
 ]
 
 
+def _tokenize_tamil_english(text: str) -> set:
+    """Extracts meaningful Tamil (\u0B80-\u0BFF) and English words, ignoring stopwords."""
+    import re
+    if not text:
+        return set()
+    try:
+        from topic_tracker import STOPWORDS
+    except Exception:
+        STOPWORDS = {"the", "a", "an", "is", "are", "in", "on", "to", "for", "of", "and", "your", "you"}
+    cleaned = re.sub(r"[^\w\s\u0B80-\u0BFF]", " ", str(text).lower())
+    return {w for w in cleaned.split() if len(w) >= 2 and w not in STOPWORDS}
+
+
+def lint_title_thumbnail_pair(title: str, thumb_text: str) -> dict:
+    """
+    Tamil + English title-vs-thumbnail pairing linter (inspired by title.py).
+    Checks that thumbnail text adds new curiosity instead of repeating title words
+    and stays <= 4 words for instant mobile readability.
+    """
+    title_tokens = _tokenize_tamil_english(title)
+    thumb_tokens = _tokenize_tamil_english(thumb_text)
+    shared = sorted(title_tokens & thumb_tokens)
+    word_count = len((thumb_text or "").split())
+    issues = []
+    if shared:
+        issues.append(f"thumbnail repeats title words: {', '.join(shared[:4])}")
+    if word_count > 4:
+        issues.append(f"thumbnail text has {word_count} words (max 4 for feed readability)")
+    return {"ok": len(issues) == 0, "shared_words": shared, "word_count": word_count, "issues": issues}
+
+
+def pick_non_duplicating_thumb_text(title: str, script_json: dict) -> str:
+    """
+    Selects punchy 1-4 word thumbnail text that complements (rather than repeats)
+    the YouTube title, maximizing total click surface across title + thumbnail.
+    """
+    candidates = []
+    for key in ("thumbnail_text", "number_hook"):
+        val = str(script_json.get(key) or "").strip()
+        if val:
+            candidates.append(val)
+
+    # Check first storyboard scene's short on_screen_text / english_caption
+    for list_key in ("storyboard", "subtitle_chunks"):
+        items = script_json.get(list_key) or []
+        if items and isinstance(items[0], dict):
+            for field in ("on_screen_text", "english_caption"):
+                val = str(items[0].get(field) or "").strip()
+                if val:
+                    candidates.append(val)
+
+    # Pick the first candidate that passes the non-duplication & <=4-word lint
+    for cand in candidates:
+        report = lint_title_thumbnail_pair(title, cand)
+        if report["ok"]:
+            print(f"✅ [thumbnail_gen] Title/thumbnail lint passed: thumb='{cand}' (0 overlap with title)")
+            return cand
+
+    # Fallback: crisp non-overlapping Tamil/English curiosity cue
+    fallback_cues = ["உண்மை இதுதான்!", "இதை பாருங்க!", "100% PROOF", "WAIT FOR IT!"]
+    for cue in fallback_cues:
+        if lint_title_thumbnail_pair(title, cue)["ok"]:
+            print(f"🎯 [thumbnail_gen] Replaced title-duplicating thumb text with complementary cue: '{cue}'")
+            return cue
+    return "உண்மை இதுதான்!"
+
+
 def generate_thumbnail(script_json):
     """
     Generates three CTR-boosting infotainment thumbnail variants:
@@ -510,6 +577,7 @@ def generate_thumbnail(script_json):
     """
     title = script_json.get("title", "சுவாரசியமான தகவல்")
     headline = script_json.get("original_news_headline", title)
+    thumb_text = pick_non_duplicating_thumb_text(title, script_json)
     accent_color, secondary_color, cat_emoji = _get_accent_colors(script_json)
     
     today_str = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -521,7 +589,7 @@ def generate_thumbnail(script_json):
     canvas_a = bg_a.resize((THUMB_W, THUMB_H), Image.LANCZOS)
     draw_a = ImageDraw.Draw(canvas_a)
     layout_name_a, layout_fn_a = random.choice(_LAYOUT_REGISTRY)
-    canvas_a = layout_fn_a(canvas_a, draw_a, title, headline, accent_color, secondary_color, cat_emoji)
+    canvas_a = layout_fn_a(canvas_a, draw_a, thumb_text, headline, accent_color, secondary_color, cat_emoji)
     
     # Add bottom accent branding bar
     r, g, b = accent_color
@@ -541,7 +609,7 @@ def generate_thumbnail(script_json):
     draw_b = ImageDraw.Draw(canvas_b)
     # For Variant B, use either Spotlight Focus or Mystery Box to highlight the face
     layout_fn_b = random.choice([_layout_mystery_box, _layout_spotlight_focus])
-    canvas_b = layout_fn_b(canvas_b, draw_b, title, headline, accent_color, secondary_color, cat_emoji)
+    canvas_b = layout_fn_b(canvas_b, draw_b, thumb_text, headline, accent_color, secondary_color, cat_emoji)
     
     draw_b = ImageDraw.Draw(canvas_b)
     draw_b.rectangle([0, THUMB_H-6, THUMB_W, THUMB_H], fill=(r, g, b, 255))
@@ -557,7 +625,7 @@ def generate_thumbnail(script_json):
     bg_c = _generate_imagen_background(bg_prompt_c)
     canvas_c = bg_c.resize((THUMB_W, THUMB_H), Image.LANCZOS)
     draw_c = ImageDraw.Draw(canvas_c)
-    canvas_c = _layout_split_screen(canvas_c, draw_c, title, headline, accent_color, secondary_color, cat_emoji)
+    canvas_c = _layout_split_screen(canvas_c, draw_c, thumb_text, headline, accent_color, secondary_color, cat_emoji)
     
     draw_c = ImageDraw.Draw(canvas_c)
     draw_c.rectangle([0, THUMB_H-6, THUMB_W, THUMB_H], fill=(r, g, b, 255))

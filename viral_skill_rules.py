@@ -45,4 +45,6 @@ YOUTUBE SHORTS SEO & METADATA PLAYBOOK (from claude-youtube):
    - Avoid keyword-stuffing walls; keep hashtags focused to 3-5 niche + format tags (#Shorts #தெரியுமா #TamilFacts + 1-2 topic tags).
 3. TAGS:
    - Mix 1 exact-match topic tag, 3-4 Tamil/Tanglish search variants, and 2-3 broad category tags.
+4. TITLE + THUMBNAIL PAIRING:
+   - Never repeat the same words on the thumbnail that already appear in the title; thumbnail text must be <= 4 words adding a new curiosity contrast or proof angle.
 """
