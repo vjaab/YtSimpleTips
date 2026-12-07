@@ -25,6 +25,7 @@ from config import (
     GEMINI_API_KEYS, GEMINI_FLASH_MODEL,
 )
 from topic_tracker import load_tracker, check_story_uniqueness
+from viral_skill_rules import VIRAL_SHORTS_SCRIPT_RULES, VIRAL_SHORTS_STORYBOARD_RULES
 
 FORMAT_ID = "did_you_know"
 
@@ -354,7 +355,7 @@ STYLE (100% NATIVE SPOKEN TAMIL & UNIVERSAL TANGLISH):
 - Short punchy sentences (mostly under 10 words).
 - Write numbers as digits (3, 1600, 40%) so subtitles show them clearly.
 - STRICT LENGTH: {min_words}-{max_words} words total.
-
+""" + VIRAL_SHORTS_SCRIPT_RULES + """
 OUTPUT: Only the raw script text. No labels, headings, brackets, emojis or timestamps."""
 
 
@@ -392,7 +393,8 @@ Return ONLY JSON (no markdown):
 RULES:
 - Scene 1 must show the most striking footage of the main subject (the hook frame).
 - Never use the same stock_search_query for two consecutive scenes; vary angles (close-up, wide, action).
-- Produce between 14 and 30 scenes."""
+- Produce between 14 and 30 scenes.
+""" + VIRAL_SHORTS_STORYBOARD_RULES
 
 
 def _word_count(text):

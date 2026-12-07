@@ -12,6 +12,7 @@ from config import (
 )
 from topic_tracker import load_tracker, check_story_uniqueness, check_cooldowns
 from ecosystem_logic import get_slot_info, get_category_prompt_enhancement
+from viral_skill_rules import VIRAL_SHORTS_SCRIPT_RULES, VIRAL_SHORTS_STORYBOARD_RULES
 
 # ── PROMPT TEMPLATES (NATURAL HUMANIZED TAMIL SHORTS AGENTIC LOOP) ────────────
 
@@ -1102,7 +1103,7 @@ def pick_and_generate_script(articles=None, extra_instruction="", forced_article
                 real_world_example=topic_data_res.get("real_world_example"),
                 surprising_fact=topic_data_res.get("surprising_fact"),
                 target_segment=topic_data_res.get("target_segment", "all")
-            )
+            ) + "\n" + VIRAL_SHORTS_SCRIPT_RULES
             print("📝 [AGENT 1] Script Writer Agent: Generating script via prioritized models...")
             script_text = None
             try:
@@ -1152,7 +1153,7 @@ def pick_and_generate_script(articles=None, extra_instruction="", forced_article
 STORYBOARD AGENT TASK:
 Given the following fact script, break it down into a sequence of short narration segments (4-6 words each) and generate a detailed visual storyboard.
 You must produce 18-28 storyboard scenes to align with the 115-135 words script length.
-
+{VIRAL_SHORTS_STORYBOARD_RULES}
 SCRIPT:
 {script_text}
 
