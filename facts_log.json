@@ -185,7 +185,9 @@
         "dont tap like this! 😱",
         "iPhone Back Tap Lets You Trigger Apps with a Simple Tap",
         "10 Min Sitting = Brain Death? 🧠💀 Try This 30s Trick!",
-        "Ice Cubes in the Dryer Slash Drying Time"
+        "Ice Cubes in the Dryer Slash Drying Time",
+        "Moonji 20% Energy? 🤯",
+        "Brain Uses 20% of Your Body’s Energy"
     ],
     "used_keywords": [
         "cappadocia",
@@ -519,14 +521,13 @@
         "🌍 Mysterious History & Culture Secrets": 10,
         "📱 Tech Hacks & Mobile Secrets": 1,
         "🚀 Space, Science & Universe Explained": 1,
-        "🧠 Mind-Blowing Science Curiosities": 13,
+        "🧠 Mind-Blowing Science Curiosities": 14,
         "🍳 Food, Health & Kitchen Science": 7,
         "🐾 Nature & Animal Oddities": 7,
         "💰 Money-Saving & Smart Living Tricks": 5,
         "📱 Digital Safety, Money & Smart Living": 1
     },
     "last_7_days_stories": [
-        "2020-ல் பிளாட்டிபஸ் UV கிளோ பண்ணுது தெரியுமா? 😱",
         "💧 பில் 30% குறையுமா? இந்த ட்ரிக்! #shorts",
         "Sloth 40 நிமிட மூச்சு! 😱 #shorts",
         "1 Setting-ல அனைத்து App Ads-மு Block! தெரியுமா? 🤯",
@@ -539,9 +540,10 @@
         "Octopus Jar Trick: Magic-a Work Ah Poga! 🐙✨",
         "❌ திருடன் உங்க போனை தொடவே முடியாது! 😱 #shorts",
         "dont tap like this! 😱",
-        "10 Min Sitting = Brain Death? 🧠💀 Try This 30s Trick!"
+        "10 Min Sitting = Brain Death? 🧠💀 Try This 30s Trick!",
+        "Moonji 20% Energy? 🤯"
     ],
-    "total_uploaded": 93,
+    "total_uploaded": 94,
     "last_upload": "2026-12-07",
     "history": [
         {
@@ -2078,6 +2080,16 @@
             "voice_used": "VJ_Cloned_Voice",
             "youtube_url": "https://youtu.be/IVgf-KwYHV4",
             "source_url": "https://www.theguardian.com/lifeandstyle/2020/jul/15/how-to-dry-clothes-faster-with-ice-cubes"
+        },
+        {
+            "date": "2026-12-07",
+            "title": "Moonji 20% Energy? 🤯",
+            "news_headline": "Brain Uses 20% of Your Body’s Energy",
+            "category": "🧠 Mind-Blowing Science Curiosities",
+            "keywords": [],
+            "voice_used": "VJ_Cloned_Voice",
+            "youtube_url": "https://youtu.be/EHm8JyhW0JA",
+            "source_url": "https://en.wikipedia.org/wiki/Brain"
         }
     ]
 }
