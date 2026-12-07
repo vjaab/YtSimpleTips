@@ -186,8 +186,13 @@
         "iPhone Back Tap Lets You Trigger Apps with a Simple Tap",
         "10 Min Sitting = Brain Death? 🧠💀 Try This 30s Trick!",
         "Ice Cubes in the Dryer Slash Drying Time",
+<<<<<<< Updated upstream
         "Moonji 20% Energy? 🤯",
         "Brain Uses 20% of Your Body’s Energy"
+=======
+        "20W LED 80% Savings? 🤯 Secret Revealed! #TamilFacts",
+        "Your Brain Generates Enough Power to Light an LED"
+>>>>>>> Stashed changes
     ],
     "used_keywords": [
         "cappadocia",
@@ -541,7 +546,11 @@
         "❌ திருடன் உங்க போனை தொடவே முடியாது! 😱 #shorts",
         "dont tap like this! 😱",
         "10 Min Sitting = Brain Death? 🧠💀 Try This 30s Trick!",
+<<<<<<< Updated upstream
         "Moonji 20% Energy? 🤯"
+=======
+        "20W LED 80% Savings? 🤯 Secret Revealed! #TamilFacts"
+>>>>>>> Stashed changes
     ],
     "total_uploaded": 94,
     "last_upload": "2026-12-07",
@@ -2083,6 +2092,7 @@
         },
         {
             "date": "2026-12-07",
+<<<<<<< Updated upstream
             "title": "Moonji 20% Energy? 🤯",
             "news_headline": "Brain Uses 20% of Your Body’s Energy",
             "category": "🧠 Mind-Blowing Science Curiosities",
@@ -2090,6 +2100,15 @@
             "voice_used": "VJ_Cloned_Voice",
             "youtube_url": "https://youtu.be/EHm8JyhW0JA",
             "source_url": "https://en.wikipedia.org/wiki/Brain"
+=======
+            "title": "20W LED 80% Savings? 🤯 Secret Revealed! #TamilFacts",
+            "news_headline": "Your Brain Generates Enough Power to Light an LED",
+            "category": "🧠 Mind-Blowing Science Curiosities",
+            "keywords": [],
+            "voice_used": "VJ_Cloned_Voice",
+            "youtube_url": "https://youtu.be/JHWzQTsxp2U",
+            "source_url": "https://en.wikipedia.org/wiki/Brain#Energy_consumption"
+>>>>>>> Stashed changes
         }
     ]
 }
