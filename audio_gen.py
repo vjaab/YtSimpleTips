@@ -305,33 +305,71 @@ def preprocess_script_for_tts(text: str) -> str:
     # CRITICAL: Preserve intentional Tamil reduplications and expressive repetitions (e.g. "டக்கு டக்குனு", "சின்ன சின்ன", "கொஞ்சம் கொஞ்சமா")
     text = re.sub(r'\b(the|and|or|of|to|in|at|is|it|that|this|a|an)\b\s+\1\b', r'\1', text, flags=re.IGNORECASE)
     
-    # Phonetic pronunciation smoothing for technical acronyms in Tanglish
+    # Pure Tamil phonetic/lexical replacements for technical acronyms & units (ZERO English in voiceover)
     acronym_hints = [
-        (r'\bAI\b', 'A.I.'),
-        (r'\bAC\b', 'A.C.'),
-        (r'\bTV\b', 'T.V.'),
-        (r'\bUPI\b', 'U.P.I.'),
-        (r'\bOTP\b', 'O.T.P.'),
-        (r'\bATM\b', 'A.T.M.'),
-        (r'\bPIN\b', 'Pin'),
-        (r'\bGPS\b', 'G.P.S.'),
-        (r'\bSIM\b', 'Sim'),
-        (r'\bSMS\b', 'S.M.S.'),
-        (r'\bURL\b', 'U.R.L.'),
-        (r'\b5G\b', '5 G'),
-        (r'\b4G\b', '4 G'),
-        (r'\bGB\b', 'G.B.'),
-        (r'\bMB\b', 'M.B.'),
-        (r'\bRAM\b', 'Ram'),
-        (r'\bWiFi\b', 'Wi-Fi'),
-        (r'\bwifi\b', 'Wi-Fi'),
-        (r'\bkg\b', 'kilo'),
-        (r'\bkm\b', 'kilometer'),
-        (r'\b°C\b', ' degree Celsius'),
-        (r'\b°F\b', ' degree Fahrenheit'),
+        (r'\bAI\b', 'செயற்கை நுண்ணறிவு'),
+        (r'\bAC\b', 'குளிரூட்டி'),
+        (r'\bTV\b', 'தொலைக்காட்சி'),
+        (r'\bUPI\b', 'யு பி ஐ'),
+        (r'\bOTP\b', 'ஒருமுறை கடவுச்சொல்'),
+        (r'\bATM\b', 'ஏ டி எம்'),
+        (r'\bPIN\b', 'ரகசிய எண்'),
+        (r'\bGPS\b', 'ஜி பி எஸ்'),
+        (r'\bSIM\b', 'சிம் அட்டை'),
+        (r'\bSMS\b', 'குறுஞ்செய்தி'),
+        (r'\bURL\b', 'இணைய முகவரி'),
+        (r'\b5G\b', 'ஐந்து ஜி'),
+        (r'\b4G\b', 'நான்கு ஜி'),
+        (r'\bGB\b', 'ஜி பி'),
+        (r'\bMB\b', 'எம் பி'),
+        (r'\bRAM\b', 'நினைவகம்'),
+        (r'\bWi-?Fi\b', 'வைஃபை'),
+        (r'\bkg\b', 'கிலோ'),
+        (r'\bkm\b', 'கிலோமீட்டர்'),
+        (r'\bcm\b', 'சென்டிமீட்டர்'),
+        (r'°C\b', ' டிகிரி செல்சியஸ்'),
+        (r'°F\b', ' டிகிரி பாரன்ஹீட்'),
     ]
     for pat, rep in acronym_hints:
-        text = re.sub(pat, rep, text)
+        text = re.sub(pat, rep, text, flags=re.IGNORECASE)
+
+    # Pure Tamil TTS safety net: translate common stray English words into natural spoken Tamil
+    # so the voiceover stays 100% pure Tamil even if an LLM slips an English noun/verb.
+    english_to_tamil_tts = {
+        "smartphone": "திறன்பேசி", "phone": "கைபேசி", "mobile": "கைபேசி",
+        "battery": "மின்கலம்", "screen": "திரை", "settings": "அமைப்பு", "setting": "அமைப்பு",
+        "brain": "மூளை", "heart": "இதயம்", "hearts": "இதயங்கள்", "blood": "ரத்தம்",
+        "body": "உடல்", "eye": "கண்", "eyes": "கண்கள்", "sleep": "தூக்கம்",
+        "space": "விண்வெளி", "earth": "பூமி", "sun": "சூரியன்", "moon": "நிலா", "water": "தண்ணீர்",
+        "science": "அறிவியல்", "scientist": "விஞ்ஞானி", "scientists": "விஞ்ஞானிகள்",
+        "secret": "ரகசியம்", "secrets": "ரகசியங்கள்", "trick": "தந்திரம்", "tricks": "தந்திரங்கள்",
+        "hack": "தந்திரம்", "hacks": "தந்திரங்கள்", "fact": "உண்மை", "facts": "உண்மைகள்",
+        "tips": "குறிப்புகள்", "tip": "குறிப்பு", "scam": "மோசடி", "fraud": "மோசடி",
+        "virus": "கிருமி", "security": "பாதுகாப்பு", "safe": "பாதுகாப்பு", "safety": "பாதுகாப்பு",
+        "privacy": "தனியுரிமை", "danger": "ஆபத்து", "alert": "எச்சரிக்கை", "warning": "எச்சரிக்கை",
+        "password": "கடவுச்சொல்", "account": "கணக்கு", "bank": "வங்கி", "money": "பணம்",
+        "wallet": "பணப்பை", "prefix": "முன்னொட்டு", "number": "எண்", "numbers": "எண்கள்",
+        "internet": "இணையம்", "online": "இணையம்", "app": "செயலி", "apps": "செயலிகள்",
+        "website": "இணையதளம்", "link": "இணைப்பு", "download": "பதிவிறக்கம்",
+        "video": "காணொளி", "channel": "சேனல்", "subscribe": "பின்தொடருங்கள்",
+        "comment": "கருத்து", "comments": "கருத்துகள்", "share": "பகிருங்கள்", "like": "விருப்பம்",
+        "check": "சரிபாருங்கள்", "click": "அழுத்துங்கள்", "stop": "நிறுத்துங்கள்",
+        "doctor": "மருத்துவர்", "health": "ஆரோக்கியம்", "food": "உணவு", "kitchen": "சமையலறை",
+        "honey": "தேன்", "salt": "உப்பு", "sugar": "சர்க்கரை", "milk": "பால்", "coffee": "காபி",
+        "octopus": "கணவாய் மீன்", "shark": "சுறா", "sharks": "சுறாக்கள்", "crow": "காகம்",
+        "copper": "தாமிரம்", "gold": "தங்கம்", "iron": "இரும்பு", "silver": "வெள்ளி",
+        "flight": "விமானம்", "train": "ரயில்", "car": "கார்", "time": "நேரம்",
+        "second": "வினாடி", "seconds": "வினாடிகள்", "sec": "வினாடி",
+        "minute": "நிமிடம்", "minutes": "நிமிடங்கள்", "hour": "மணி நேரம்", "hours": "மணி நேரம்",
+        "day": "நாள்", "days": "நாட்கள்", "year": "வருடம்", "years": "வருடங்கள்",
+        "result": "முடிவு", "reason": "காரணம்", "shock": "அதிர்ச்சி", "twist": "திருப்பம்",
+        "fast": "வேகமாக", "free": "இலவசம்", "friends": "நண்பர்கள்", "family": "குடும்பம்",
+        "daily": "தினமும்", "interesting": "சுவாரஸ்யமான", "simple": "எளிமையான",
+    }
+    def _en_to_ta(match):
+        w = match.group(0)
+        return english_to_tamil_tts.get(w.lower(), w)
+    text = re.sub(r"\b[A-Za-z]{2,}\b", _en_to_ta, text)
 
     # Convert all digits, percentages, rupees, decimals, and large numbers to spoken Tamil words
     # (so TTS always pronounces numbers in Tamil, never English, while captions still show crisp digits)
