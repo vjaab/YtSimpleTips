@@ -58,6 +58,8 @@ def fetch_facts_from_llm_fallback(category, avoid_titles):
     print(f"🔮 [fetch_topics] Attempting prioritized LLM fallback for category '{category}'...")
     from gemini_script import call_fallback_model
     from config import is_gemini_disabled, GEMINI_FLASH_MODEL
+    from viral_skill_rules import get_topic_selection_rules
+    topic_rules = get_topic_selection_rules()
     
     # Cap avoid_titles to the 40 most recent unique titles so prompt stays well under Groq's 8000 TPM limit
     recent_avoid = list(dict.fromkeys(str(t).strip()[:100] for t in (avoid_titles or []) if t and str(t).strip()))[-40:]
@@ -77,6 +79,7 @@ def fetch_facts_from_llm_fallback(category, avoid_titles):
     4. NO common knowledge that everyone already knows.
     
     {avoid_instruction}
+    {topic_rules}
     
     CRITICAL REQUIREMENT: For each topic, provide a real, verifiable source URL as the source_url (e.g., https://en.wikipedia.org/wiki/... or credible news/journal article).
     

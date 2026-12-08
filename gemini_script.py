@@ -12,7 +12,7 @@ from config import (
 )
 from topic_tracker import load_tracker, check_story_uniqueness, check_cooldowns
 from ecosystem_logic import get_slot_info, get_category_prompt_enhancement
-from viral_skill_rules import VIRAL_SHORTS_SCRIPT_RULES, VIRAL_SHORTS_STORYBOARD_RULES, YOUTUBE_SEO_METADATA_RULES, pick_story_flow
+from viral_skill_rules import VIRAL_SHORTS_SCRIPT_RULES, VIRAL_SHORTS_STORYBOARD_RULES, YOUTUBE_SEO_METADATA_RULES, pick_story_flow, get_topic_selection_rules
 
 # ── PROMPT TEMPLATES (NATURAL HUMANIZED TAMIL SHORTS AGENTIC LOOP) ────────────
 
@@ -37,7 +37,7 @@ CRITICAL RULES & AVOIDANCES:
 - AVOID: Dry academic papers, named researchers, or textbook statistics.
 - MUST be verified by reliable sources (Wikipedia, Nature, scientific journals, government portals).
 - MUST have a shocking/counterintuitive hook that makes ANY viewer stop scrolling and say "அட ஆமால?!".
-
+""" + get_topic_selection_rules() + """
 OUTPUT FORMAT (JSON only, no markdown):
 {
   "topic": "Short descriptive topic in English (e.g. Stop This 1 Hidden Phone Setting Now to Prevent Hacking)",

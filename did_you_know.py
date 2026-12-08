@@ -25,7 +25,7 @@ from config import (
     GEMINI_API_KEYS, GEMINI_FLASH_MODEL,
 )
 from topic_tracker import load_tracker, check_story_uniqueness
-from viral_skill_rules import VIRAL_SHORTS_SCRIPT_RULES, VIRAL_SHORTS_STORYBOARD_RULES, YOUTUBE_SEO_METADATA_RULES, pick_story_flow
+from viral_skill_rules import VIRAL_SHORTS_SCRIPT_RULES, VIRAL_SHORTS_STORYBOARD_RULES, YOUTUBE_SEO_METADATA_RULES, pick_story_flow, get_topic_selection_rules
 
 FORMAT_ID = "did_you_know"
 
@@ -181,7 +181,7 @@ EVERY fact MUST:
 
 DO NOT REPEAT ANY OF THESE ALREADY-COVERED TOPICS:
 {avoid_str}
-
+{get_topic_selection_rules()}
 Return ONLY a JSON array (no markdown) of 6 objects:
 [
   {{

@@ -103,3 +103,47 @@ def pick_story_flow(seed_text: str = "") -> str:
     name, guidance = STORY_FLOWS[idx]
     return f"\nNARRATIVE STORY FLOW FOR THIS VIDEO — '{name}':\n- {guidance}\n"
 
+
+TOPIC_SELECTION_RUBRIC = """
+VIRAL TOPIC SELECTION GATE (from viral-short-form-ideas + outlier analysis):
+1. ONE-LINE HOOK TEST: If the idea cannot be stated as a single concrete 8-word shock/utility claim with a number or named object, REJECT it.
+2. COUNTER-INTUITIVE FLIP: Prefer facts/tips that invert a common belief ("what everyone does wrong" or "sounds fake but is 100% verified").
+3. UNIVERSAL TAMIL SHAREABILITY: Prioritize topics a viewer immediately sends to family/friends on WhatsApp (phone safety, hidden savings, kitchen/food science, body quirks, Tamil/Indian heritage, astonishing nature).
+4. EVERGREEN + UTILITY MIX: Avoid ephemeral celebrity gossip or dry textbook trivia; pick ideas that stay clickable for months.
+5. SPECIFIC OVER BROAD: Never pick broad topics ("AI is growing", "Drink water"); pick one sharp micro-angle ("Why pineapples digest your tongue with bromelain").
+"""
+
+
+def get_topic_selection_rules(insights_path: str = None) -> str:
+    """
+    Returns the Viral Topic Selection Gate enriched with live channel outlier signals
+    from performance_insights.json (videos beating the channel's average retention).
+    """
+    import json
+    import os
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    ipath = insights_path or os.path.join(base_dir, "performance_insights.json")
+    outlier_block = ""
+    try:
+        if os.path.exists(ipath):
+            with open(ipath, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            avg_vp = float(data.get("average_view_percentage") or 0.0)
+            top_vids = [v for v in (data.get("top_videos") or []) if isinstance(v, dict) and v.get("title")]
+            # Rank by how strongly each video beats the channel's average retention (outlier signal)
+            top_vids.sort(key=lambda v: float(v.get("averageViewPercentage") or 0.0), reverse=True)
+            winners = [
+                f"'{v['title']}' ({v.get('averageViewPercentage', '?')}% avg view)"
+                for v in top_vids[:3]
+            ]
+            top_cats = [str(c) for c in (data.get("top_categories") or [])[:3]]
+            if winners or top_cats:
+                outlier_block = (
+                    "\nCHANNEL OUTLIER SIGNALS (emulate the angle/energy of these winners WITHOUT repeating them):\n"
+                    + (f"- High-performing niches: {', '.join(top_cats)}\n" if top_cats else "")
+                    + (f"- Channel avg retention: {avg_vp:.1f}% | Top outliers: {'; '.join(winners)}\n" if winners else "")
+                )
+    except Exception:
+        pass
+    return TOPIC_SELECTION_RUBRIC + outlier_block
+
