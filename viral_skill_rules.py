@@ -24,6 +24,13 @@ YOUTUBE SHORTS VIRAL PLAYBOOK (VVSA + RETENTION + HOOKS):
    - 8-28s (Payoff + Relatable Tamil Anchor): Explain the mechanism simply with ONE vivid everyday Tamil Nadu comparison.
    - 28-38s (Bonus Twist): Land one extra surprising micro-detail right before the natural drop-off.
    - Last 3-4s (Seamless Loop + Non-Bait CTA): End with ONE crisp curiosity/opinion question or a closing beat that naturally loops back into the opening hook. Never beg for likes/subscribes ("Like பண்ணுங்க, Share பண்ணுங்க, Subscribe பண்ணுங்க" tanks retention).
+3. SIX STORYTELLING PSYCHOLOGY LEVERS (from yaxeen/storytelling-skills):
+   - Curiosity Gap: Open an unanswered question in beat 1 and hold the full answer until the middle payoff.
+   - Emotional Mirror: Speak to the viewer's feeling (surprise, fear of loss, wonder, relief), not just dry trivia.
+   - Conflict Engine: Frame the fact as tension (what people assume vs. hidden reality / threat vs. protection).
+   - Relatability: Anchor to a universal Tamil everyday moment ("இது நம்ம எல்லாருக்கும் நடந்திருக்கும்...").
+   - Pattern + Surprise: Set a familiar expectation first, then flip it sharply at the ~70% twist.
+   - Micro Three-Act Arc: Setup (0-6s) -> Escalation/Complication (6-24s) -> Resolution + Bonus Twist (24-40s).
 """
 
 VIRAL_SHORTS_STORYBOARD_RULES = """
