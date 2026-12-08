@@ -41,8 +41,8 @@ from config import (
 from infographic_gen import get_font_for_text
 
 FRAME_W, FRAME_H = 1080, 1920
-CAPTION_W, CAPTION_H = 1080, 380
-CAPTION_Y = 1320  # Safe bottom-third zone above YouTube Shorts UI buttons
+CAPTION_W, CAPTION_H = 1080, 340
+CAPTION_Y = 1100  # Cleanly above the right-bottom Avatar PiP (y=1460..1720) and Shorts UI
 FPS = 30
 XFADE_TRANSITIONS = ["fade", "diagbr", "diagtl"]
 DEFAULT_XFADE_DURATION = 0.35
@@ -295,9 +295,9 @@ def _append_circular_avatar_pip(
     if audio_duration <= start_sec + 0.4:
         return cur_v, next_in_idx
 
-    # Right-hand side vertical center on 1080x1920 Shorts: x=794, y=835
-    pip_x = FRAME_W - size - 36
-    pip_y = (FRAME_H - size) // 2
+    # Right-bottom position on 1080x1920 Shorts (above YouTube Shorts bottom UI & AI disclosure pill)
+    pip_x = FRAME_W - size - 36          # 784 (right side with safe margin)
+    pip_y = FRAME_H - size - 200         # 1460 (right-bottom, cleanly below captions at y=1100..1440)
     ring_pad = 15
     ring_x = pip_x - ring_pad
     ring_y = pip_y - ring_pad
@@ -315,10 +315,11 @@ def _append_circular_avatar_pip(
     cmd.extend(["-loop", "1", "-i", ring_png])
     cmd.extend(["-loop", "1", "-i", pulse_png])
 
-    # Scale/crop avatar to square 250x250, merge circular alpha mask, overlay pulse + avatar + crisp ring
+    # Top-aligned portrait square crop (y=1% from top, side=92% of min(iw,ih)):
+    # Keeps full hair on head (y=4%) + entire face (y=17%..40%) dead-centered inside the circle!
     filter_parts.append(
-        f"[{av_idx}:v:0]scale={size}:{size}:force_original_aspect_ratio=increase,"
-        f"crop={size}:{size},fps={FPS},format=rgba,setsar=1[av_sq]"
+        f"[{av_idx}:v:0]crop='min(iw,ih)*0.92':'min(iw,ih)*0.92':'(iw-min(iw,ih)*0.92)/2':'ih*0.01',"
+        f"scale={size}:{size}:flags=lanczos,fps={FPS},format=rgba,setsar=1[av_sq]"
     )
     filter_parts.append(f"[{mask_idx}:v]format=gray[av_m]")
     filter_parts.append("[av_sq][av_m]alphamerge[av_circ]")
@@ -331,7 +332,7 @@ def _append_circular_avatar_pip(
     filter_parts.append(
         f"[v_pip_a][{ring_idx}:v]overlay={ring_x}:{ring_y}:shortest=1:enable='gte(t,{start_sec:.3f})'[v_pip_out]"
     )
-    print(f"🎭 [ffmpeg_composer] Circular audio-reactive PiP enabled: {os.path.basename(avatar_path)} @ ({pip_x},{pip_y}) from {start_sec:.1f}s")
+    print(f"🎭 [ffmpeg_composer] Right-bottom circular PiP (full face+hair): {os.path.basename(avatar_path)} @ ({pip_x},{pip_y}) from {start_sec:.1f}s")
     return "[v_pip_out]", next_in_idx + 4
 
 
@@ -773,45 +774,54 @@ def compose_short_with_ffmpeg(
                     bar_png = _build_progress_bar_png(os.path.join(work_dir, "progress_bar.png"), color=accent_color, height=6)
                     dur_safe = max(1.0, float(audio_duration))
 
-                    # Optional <=10% stock B-roll cutaway on 1 middle scene if a stock video was fetched
-                    cutaway_idx = max(2, min(num_chunks - 2, int(num_chunks * 0.40))) if num_chunks >= 6 else -1
-                    cutaway_path = None
-                    cutaway_start = 0.0
-                    cutaway_end = 0.0
-                    cutaway_cap_png = None
-                    if cutaway_idx >= 0:
-                        cand_v = subtitle_chunks[cutaway_idx].get("visual_path")
-                        if cand_v and os.path.exists(cand_v) and str(cand_v).lower().endswith(".mp4"):
-                            cutaway_start = max(0.0, float(subtitle_chunks[cutaway_idx].get("start", 0.0)))
-                            next_s = float(subtitle_chunks[cutaway_idx + 1].get("start", cutaway_start + float(subtitle_chunks[cutaway_idx].get("duration", 2.0))))
-                            cutaway_end = min(dur_safe, max(cutaway_start + 0.5, next_s))
-                            # Keep cutaway strictly <= 10% of total Short duration
-                            if (cutaway_end - cutaway_start) <= dur_safe * 0.10 + 0.4:
-                                cutaway_seg = os.path.join(work_dir, "cutaway.mp4")
-                                _render_scene_segment(cutaway_seg, cutaway_end - cutaway_start + 0.2, visual_path=cand_v, scene_idx=cutaway_idx)
-                                cutaway_path = cutaway_seg
-                                cap_items = _render_tamil_caption_overlays([subtitle_chunks[cutaway_idx]], work_dir, dur_safe, accent_color)
-                                if cap_items:
-                                    cutaway_cap_png = cap_items[0]["png_path"]
+                    # Overlay the ~40% Pollinations AI / Pexels stock image scenes (Ken Burns + Tamil captions)
+                    # on top of the 60% HyperFrames motion-graphics timeline!
+                    image_overlays = []
+                    image_chunks_for_caps = []
+                    for c_i, ch in enumerate(subtitle_chunks):
+                        cand_v = ch.get("visual_path")
+                        if not (cand_v and os.path.exists(cand_v)):
+                            continue
+                        if not str(cand_v).lower().endswith((".jpg", ".jpeg", ".png", ".webp", ".mp4")):
+                            continue
+                        c_start = max(0.0, float(ch.get("start", 0.0)))
+                        if c_i < num_chunks - 1:
+                            c_end = float(subtitle_chunks[c_i + 1].get("start", c_start + float(ch.get("duration", 2.0))))
+                        else:
+                            c_end = dur_safe
+                        c_end = min(dur_safe, max(c_start + 0.4, c_end))
+                        seg_path = os.path.join(work_dir, f"mix_img_{c_i:03d}.mp4")
+                        _render_scene_segment(seg_path, c_end - c_start + 0.15, visual_path=cand_v, scene_idx=c_i)
+                        image_overlays.append({"seg": seg_path, "start": c_start, "end": c_end, "idx": c_i})
+                        image_chunks_for_caps.append(ch)
+
+                    cap_items = (
+                        _render_tamil_caption_overlays(image_chunks_for_caps, work_dir, dur_safe, accent_color)
+                        if image_chunks_for_caps else []
+                    )
 
                     cmd = ["ffmpeg", "-y", "-v", "error", "-i", rendered_base, "-loop", "1", "-i", overlay_png, "-loop", "1", "-i", bar_png, "-i", mastered_audio_path]
                     filter_parts = []
                     cur_v = "[0:v]"
                     next_in = 4
-                    if cutaway_path:
-                        cmd.extend(["-itsoffset", f"{cutaway_start:.3f}", "-i", cutaway_path])
+
+                    for o_i, ov in enumerate(image_overlays):
+                        cmd.extend(["-itsoffset", f"{ov['start']:.3f}", "-i", ov["seg"]])
+                        next_label = f"[v_mix{o_i}]"
                         filter_parts.append(
-                            f"{cur_v}[{next_in}:v]overlay=0:0:enable='between(t,{cutaway_start:.3f},{cutaway_end:.3f})':eof_action=pass[v_cut]"
+                            f"{cur_v}[{next_in}:v]overlay=0:0:enable='between(t,{ov['start']:.3f},{ov['end']:.3f})':eof_action=pass{next_label}"
                         )
-                        cur_v = "[v_cut]"
+                        cur_v = next_label
                         next_in += 1
-                        if cutaway_cap_png:
-                            cmd.extend(["-i", cutaway_cap_png])
-                            filter_parts.append(
-                                f"{cur_v}[{next_in}:v]overlay=0:{CAPTION_Y}:enable='between(t,{cutaway_start:.3f},{cutaway_end:.3f})'[v_cut_cap]"
-                            )
-                            cur_v = "[v_cut_cap]"
-                            next_in += 1
+
+                    for cap_i, cap in enumerate(cap_items):
+                        cmd.extend(["-i", cap["png_path"]])
+                        next_label = f"[v_mcap{cap_i}]"
+                        filter_parts.append(
+                            f"{cur_v}[{next_in}:v]overlay=0:{CAPTION_Y}:enable='between(t,{cap['start']:.3f},{cap['end']:.3f})'{next_label}"
+                        )
+                        cur_v = next_label
+                        next_in += 1
 
                     filter_parts.append(f"{cur_v}[1:v]overlay=0:0:shortest=1[v_ov]")
                     cur_v, next_in = _append_circular_avatar_pip(
@@ -837,10 +847,11 @@ def compose_short_with_ffmpeg(
                         "-movflags", "+faststart",
                         output_path,
                     ])
-                    pct_hf = 92 if cutaway_path else 100
-                    print(f"🚀 [ffmpeg_composer] Muxing {pct_hf}% HyperFrames Motion-Graphics Short with mastered audio: {output_path}...")
-                    _run_ffmpeg(cmd, "HyperFrames full-motion mux")
-                    print(f"🎉 [ffmpeg_composer] HyperFrames Full-Motion Short complete: {output_path}")
+                    img_pct = int(round((len(image_overlays) / max(1, num_chunks)) * 100))
+                    hf_pct = 100 - img_pct
+                    print(f"🚀 [ffmpeg_composer] Muxing {hf_pct}% HyperFrames + {img_pct}% Image scenes with right-bottom circular PiP: {output_path}...")
+                    _run_ffmpeg(cmd, "HyperFrames 60/40 mix mux")
+                    print(f"🎉 [ffmpeg_composer] 60/40 HyperFrames + Image Short complete: {output_path}")
                     return output_path
             except Exception as full_hf_err:
                 print(f"⚠️ [ffmpeg_composer] HyperFrames full-motion render failed ({full_hf_err}); falling back to stock+hybrid FFmpeg path.")

@@ -448,14 +448,15 @@ TRENDING_NICHE_BIAS = 0.15
 
 # Pure FFmpeg + HyperFrames Motion-Graphics Composer Settings
 ENABLE_FFMPEG_COMPOSER = True          # Pure FFmpeg rendering (faster + immune to MoviePy FFmpegInfosParser bugs)
-ENABLE_HYPERFRAMES_FULL_MOTION = True  # 90%+ animated HyperFrames motion-graphics scenes (1-pass full timeline + <=10% stock cutaway)
+ENABLE_HYPERFRAMES_FULL_MOTION = True  # 60% animated HyperFrames motion-graphics + 40% Pollinations/Stock Ken Burns images
+HYPERFRAMES_IMAGE_RATIO = 0.40         # Target 40% Pollinations AI / Pexels stock images alongside 60% HyperFrames motion graphics
 ENABLE_HYPERFRAMES_HERO_SCENES = True  # Fallback hybrid mode: HyperFrames Hook (Scene 0) & Reveal (~70%) cards if full-motion is off
 ENABLE_AB_SPLIT_VISUALS = True         # 50/50 mid-scene visual swap between two Pexels clips (used when full-motion is off)
 ENABLE_AVATAR_INJECTION = True         # Inject optional mascot/avatar video into 1-2 middle scenes when file exists
-ENABLE_CIRCULAR_AVATAR_PIP = True      # Right-center circular 250x250 audio-reactive PiP rotating sequentially through assets/video/*.mp4
+ENABLE_CIRCULAR_AVATAR_PIP = True      # Right-bottom circular 260x260 audio-reactive PiP rotating sequentially through assets/video/*.mp4
 AVATAR_VIDEO_DIR = os.path.join(ASSETS_DIR, "video")
 AVATAR_CURSOR_FILE = os.path.join(LOGS_DIR, "avatar_video_cursor.json")
-AVATAR_PIP_SIZE = 250
+AVATAR_PIP_SIZE = 260
 AVATAR_PIP_START_SEC = 2.2             # Delayed to 2.2s to preserve clean Frame 0 hook
 AVATAR_VIDEO_PATH = os.path.join(ASSETS_DIR, "avatar", "avatars.mp4")
 AVATAR_CROP_BOTTOM_PX = 150            # Bottom watermark crop (px) applied to avatar clip if > 0

@@ -4,7 +4,8 @@ import random
 import time
 from config import (
     PEXELS_API_KEY, OUTPUT_DIR, ENABLE_VEO_VIDEO, ENABLE_STOCK_FOOTAGE,
-    ENABLE_EVIDENCE_SCREENSHOTS, ENABLE_AB_SPLIT_VISUALS, ENABLE_HYPERFRAMES_FULL_MOTION,
+    ENABLE_EVIDENCE_SCREENSHOTS, ENABLE_AB_SPLIT_VISUALS,
+    ENABLE_HYPERFRAMES_FULL_MOTION, HYPERFRAMES_IMAGE_RATIO,
 )
 from nano_scene_gen import _generate_imagen_image
 from config import (
@@ -254,23 +255,74 @@ def fetch_all_chunk_visuals(chunks, topic_context="", script_data=None, is_longf
     stock_only = bool(script_data and script_data.get("visual_mode") == "stock_only")
     visual_subjects = [s for s in ((script_data or {}).get("visual_subjects") or []) if isinstance(s, str) and s.strip()]
 
-    # ── 90%+ HYPERFRAMES FULL-MOTION FAST PATH ──
-    # When HyperFrames renders 90%+ of the Short as animated motion graphics, only fetch
-    # 1 contrasting Pexels stock B-roll cutaway (~40% scene) instead of 20-34 stock clips!
+    # ── 60% HYPERFRAMES + 40% POLLINATIONS / STOCK IMAGE MIX ──
+    # Keep Scene 0 (Hook), ~70% Reveal, and Final CTA as HyperFrames motion graphics;
+    # evenly pick ~40% of scenes to showcase Pollinations AI or Pexels Stock images (Ken Burns).
     if ENABLE_HYPERFRAMES_FULL_MOTION and not is_longform and len(chunks) >= 1:
-        cutaway_idx = max(2, min(len(chunks) - 2, int(len(chunks) * 0.40))) if len(chunks) >= 6 else -1
-        print(f"  ✨ [HyperFrames 90%+ Motion Mode] Skipping bulk stock downloads; fetching 1 optional B-roll cutaway (scene {cutaway_idx + 1 if cutaway_idx >= 0 else 'none'}).")
-        if cutaway_idx >= 0 and PEXELS_API_KEY and "XXX" not in PEXELS_API_KEY:
-            q = chunks[cutaway_idx].get("stock_search_query") or (visual_subjects[0] if visual_subjects else "") or topic_context
-            try:
-                cut_path = fetch_pexels_media(str(q).strip() or "abstract motion", media_type="video", aspect_ratio=aspect_ratio)
-                if cut_path:
-                    chunks[cutaway_idx]["visual_path"] = cut_path
-                    chunks[cutaway_idx]["visual_type"] = "video"
-                    chunks[cutaway_idx]["source"] = "Pexels Cutaway"
-                    print(f"     ✅ Cutaway B-roll resolved for scene {cutaway_idx + 1}: '{q}'")
-            except Exception as e:
-                print(f"     ⚠️ Optional cutaway B-roll skipped: {e}")
+        num_chunks = len(chunks)
+        reveal_idx = max(2, min(num_chunks - 2, int(num_chunks * 0.70))) if num_chunks >= 5 else -1
+        reserved = {0, num_chunks - 1}
+        if reveal_idx >= 0:
+            reserved.add(reveal_idx)
+        eligible = [idx for idx in range(num_chunks) if idx not in reserved]
+        target_img_count = max(1, min(len(eligible), int(round(num_chunks * float(HYPERFRAMES_IMAGE_RATIO))))) if eligible else 0
+
+        selected_img_indices = []
+        if target_img_count > 0 and eligible:
+            step = len(eligible) / float(target_img_count)
+            for k in range(target_img_count):
+                pick = eligible[min(len(eligible) - 1, int(k * step))]
+                if pick not in selected_img_indices:
+                    selected_img_indices.append(pick)
+
+        print(
+            f"  ✨ [60/40 Visual Mix] HyperFrames Motion Graphics: {num_chunks - len(selected_img_indices)}/{num_chunks} scenes (~60%) | "
+            f"Pollinations/Stock Images: {len(selected_img_indices)}/{num_chunks} scenes (~40%) -> indices {selected_img_indices}"
+        )
+        has_pexels_key = bool(PEXELS_API_KEY and PEXELS_API_KEY.strip() and "XXX" not in PEXELS_API_KEY)
+        category_str = (script_data or {}).get("category", "")
+
+        for slot_i, idx in enumerate(selected_img_indices):
+            ch = chunks[idx]
+            q = (
+                ch.get("stock_search_query")
+                or (visual_subjects[slot_i % len(visual_subjects)] if visual_subjects else "")
+                or topic_context
+                or "cinematic science"
+            )
+            q_str = str(q).strip()
+            prompt_str = str(ch.get("nano_visual_prompt") or q_str).strip()
+            img_path = None
+            source_label = None
+
+            # Alternate between Pexels Stock Photo and Pollinations AI Image (with automatic fallback)
+            prefer_pollinations = (slot_i % 2 == 1) or (not has_pexels_key)
+            if prefer_pollinations:
+                out_poll = os.path.join(OUTPUT_DIR, f"pollinations_mix_{idx}_{TODAY}.jpg")
+                img_path = _generate_pollinations_image(enhance_prompt_for_documentary(prompt_str, category=category_str), out_poll, aspect_ratio=aspect_ratio)
+                if img_path:
+                    source_label = "Pollinations AI Image"
+                elif has_pexels_key:
+                    img_path = fetch_pexels_media(q_str, media_type="photo", aspect_ratio=aspect_ratio)
+                    if img_path:
+                        source_label = "Pexels Stock Photo"
+            else:
+                img_path = fetch_pexels_media(q_str, media_type="photo", aspect_ratio=aspect_ratio)
+                if img_path:
+                    source_label = "Pexels Stock Photo"
+                else:
+                    out_poll = os.path.join(OUTPUT_DIR, f"pollinations_mix_{idx}_{TODAY}.jpg")
+                    img_path = _generate_pollinations_image(enhance_prompt_for_documentary(prompt_str, category=category_str), out_poll, aspect_ratio=aspect_ratio)
+                    if img_path:
+                        source_label = "Pollinations AI Image"
+
+            if img_path and os.path.exists(img_path):
+                ch["visual_path"] = img_path
+                ch["visual_type"] = "photo"
+                ch["source"] = source_label
+                print(f"     🖼️ Scene {idx + 1}: {source_label} resolved ('{q_str}')")
+            else:
+                print(f"     ⚠️ Scene {idx + 1}: image fetch skipped; will stay HyperFrames motion graphic.")
         return chunks
 
     if stock_only:
