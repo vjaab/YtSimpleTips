@@ -849,9 +849,9 @@ def compose_short_with_ffmpeg(
                     ])
                     img_pct = int(round((len(image_overlays) / max(1, num_chunks)) * 100))
                     hf_pct = 100 - img_pct
-                    print(f"🚀 [ffmpeg_composer] Muxing {hf_pct}% HyperFrames + {img_pct}% Image scenes with right-bottom circular PiP: {output_path}...")
-                    _run_ffmpeg(cmd, "HyperFrames 60/40 mix mux")
-                    print(f"🎉 [ffmpeg_composer] 60/40 HyperFrames + Image Short complete: {output_path}")
+                    print(f"🚀 [ffmpeg_composer] Muxing {hf_pct}% HyperFrames + {img_pct}% Pollinations/Stock Footage with right-bottom circular PiP: {output_path}...")
+                    _run_ffmpeg(cmd, "HyperFrames + Stock/Pollinations mix mux")
+                    print(f"🎉 [ffmpeg_composer] {hf_pct}/{img_pct} HyperFrames + Pollinations/Stock Short complete: {output_path}")
                     return output_path
             except Exception as full_hf_err:
                 print(f"⚠️ [ffmpeg_composer] HyperFrames full-motion render failed ({full_hf_err}); falling back to stock+hybrid FFmpeg path.")

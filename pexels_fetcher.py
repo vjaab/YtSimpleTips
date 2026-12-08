@@ -255,9 +255,9 @@ def fetch_all_chunk_visuals(chunks, topic_context="", script_data=None, is_longf
     stock_only = bool(script_data and script_data.get("visual_mode") == "stock_only")
     visual_subjects = [s for s in ((script_data or {}).get("visual_subjects") or []) if isinstance(s, str) and s.strip()]
 
-    # ── 60% HYPERFRAMES + 40% POLLINATIONS / STOCK IMAGE MIX ──
+    # ── 40% HYPERFRAMES + 60% POLLINATIONS / STOCK FOOTAGE MIX ──
     # Keep Scene 0 (Hook), ~70% Reveal, and Final CTA as HyperFrames motion graphics;
-    # evenly pick ~40% of scenes to showcase Pollinations AI or Pexels Stock images (Ken Burns).
+    # evenly pick ~60% of scenes to showcase Pexels Stock Video, Pollinations AI Images, and Pexels Stock Photos.
     if ENABLE_HYPERFRAMES_FULL_MOTION and not is_longform and len(chunks) >= 1:
         num_chunks = len(chunks)
         reveal_idx = max(2, min(num_chunks - 2, int(num_chunks * 0.70))) if num_chunks >= 5 else -1
@@ -265,24 +265,26 @@ def fetch_all_chunk_visuals(chunks, topic_context="", script_data=None, is_longf
         if reveal_idx >= 0:
             reserved.add(reveal_idx)
         eligible = [idx for idx in range(num_chunks) if idx not in reserved]
-        target_img_count = max(1, min(len(eligible), int(round(num_chunks * float(HYPERFRAMES_IMAGE_RATIO))))) if eligible else 0
+        target_vis_count = max(1, min(len(eligible), int(round(num_chunks * float(HYPERFRAMES_IMAGE_RATIO))))) if eligible else 0
 
-        selected_img_indices = []
-        if target_img_count > 0 and eligible:
-            step = len(eligible) / float(target_img_count)
-            for k in range(target_img_count):
+        selected_vis_indices = []
+        if target_vis_count > 0 and eligible:
+            step = len(eligible) / float(target_vis_count)
+            for k in range(target_vis_count):
                 pick = eligible[min(len(eligible) - 1, int(k * step))]
-                if pick not in selected_img_indices:
-                    selected_img_indices.append(pick)
+                if pick not in selected_vis_indices:
+                    selected_vis_indices.append(pick)
 
+        hf_pct = int(round(((num_chunks - len(selected_vis_indices)) / max(1, num_chunks)) * 100))
+        vis_pct = 100 - hf_pct
         print(
-            f"  ✨ [60/40 Visual Mix] HyperFrames Motion Graphics: {num_chunks - len(selected_img_indices)}/{num_chunks} scenes (~60%) | "
-            f"Pollinations/Stock Images: {len(selected_img_indices)}/{num_chunks} scenes (~40%) -> indices {selected_img_indices}"
+            f"  ✨ [{hf_pct}/{vis_pct} Visual Mix] HyperFrames Motion Graphics: {num_chunks - len(selected_vis_indices)}/{num_chunks} scenes (~{hf_pct}%) | "
+            f"Pollinations + Stock Footage: {len(selected_vis_indices)}/{num_chunks} scenes (~{vis_pct}%) -> indices {selected_vis_indices}"
         )
         has_pexels_key = bool(PEXELS_API_KEY and PEXELS_API_KEY.strip() and "XXX" not in PEXELS_API_KEY)
         category_str = (script_data or {}).get("category", "")
 
-        for slot_i, idx in enumerate(selected_img_indices):
+        for slot_i, idx in enumerate(selected_vis_indices):
             ch = chunks[idx]
             q = (
                 ch.get("stock_search_query")
@@ -292,37 +294,48 @@ def fetch_all_chunk_visuals(chunks, topic_context="", script_data=None, is_longf
             )
             q_str = str(q).strip()
             prompt_str = str(ch.get("nano_visual_prompt") or q_str).strip()
-            img_path = None
+            vis_path = None
+            vis_type = "photo"
             source_label = None
 
-            # Alternate between Pexels Stock Photo and Pollinations AI Image (with automatic fallback)
-            prefer_pollinations = (slot_i % 2 == 1) or (not has_pexels_key)
-            if prefer_pollinations:
+            # Cycle across: Pexels Stock Video -> Pollinations AI Image -> Pexels Stock Photo (with graceful fallback)
+            mode = slot_i % 3
+            if mode == 0 and has_pexels_key:
+                vis_path = fetch_pexels_media(q_str, media_type="video", aspect_ratio=aspect_ratio)
+                if vis_path:
+                    vis_type, source_label = "video", "Pexels Stock Video"
+            elif mode == 1 or not has_pexels_key:
                 out_poll = os.path.join(OUTPUT_DIR, f"pollinations_mix_{idx}_{TODAY}.jpg")
-                img_path = _generate_pollinations_image(enhance_prompt_for_documentary(prompt_str, category=category_str), out_poll, aspect_ratio=aspect_ratio)
-                if img_path:
-                    source_label = "Pollinations AI Image"
-                elif has_pexels_key:
-                    img_path = fetch_pexels_media(q_str, media_type="photo", aspect_ratio=aspect_ratio)
-                    if img_path:
-                        source_label = "Pexels Stock Photo"
+                vis_path = _generate_pollinations_image(enhance_prompt_for_documentary(prompt_str, category=category_str), out_poll, aspect_ratio=aspect_ratio)
+                if vis_path:
+                    vis_type, source_label = "photo", "Pollinations AI Image"
             else:
-                img_path = fetch_pexels_media(q_str, media_type="photo", aspect_ratio=aspect_ratio)
-                if img_path:
-                    source_label = "Pexels Stock Photo"
-                else:
-                    out_poll = os.path.join(OUTPUT_DIR, f"pollinations_mix_{idx}_{TODAY}.jpg")
-                    img_path = _generate_pollinations_image(enhance_prompt_for_documentary(prompt_str, category=category_str), out_poll, aspect_ratio=aspect_ratio)
-                    if img_path:
-                        source_label = "Pollinations AI Image"
+                vis_path = fetch_pexels_media(q_str, media_type="photo", aspect_ratio=aspect_ratio)
+                if vis_path:
+                    vis_type, source_label = "photo", "Pexels Stock Photo"
 
-            if img_path and os.path.exists(img_path):
-                ch["visual_path"] = img_path
-                ch["visual_type"] = "photo"
+            # Fallbacks if primary mode failed
+            if not vis_path and has_pexels_key:
+                vis_path = fetch_pexels_media(q_str, media_type="video", aspect_ratio=aspect_ratio)
+                if vis_path:
+                    vis_type, source_label = "video", "Pexels Stock Video"
+            if not vis_path and has_pexels_key:
+                vis_path = fetch_pexels_media(q_str, media_type="photo", aspect_ratio=aspect_ratio)
+                if vis_path:
+                    vis_type, source_label = "photo", "Pexels Stock Photo"
+            if not vis_path:
+                out_poll = os.path.join(OUTPUT_DIR, f"pollinations_mix_{idx}_{TODAY}.jpg")
+                vis_path = _generate_pollinations_image(enhance_prompt_for_documentary(prompt_str, category=category_str), out_poll, aspect_ratio=aspect_ratio)
+                if vis_path:
+                    vis_type, source_label = "photo", "Pollinations AI Image"
+
+            if vis_path and os.path.exists(vis_path):
+                ch["visual_path"] = vis_path
+                ch["visual_type"] = vis_type
                 ch["source"] = source_label
-                print(f"     🖼️ Scene {idx + 1}: {source_label} resolved ('{q_str}')")
+                print(f"     🎬 Scene {idx + 1}: {source_label} resolved ('{q_str}')")
             else:
-                print(f"     ⚠️ Scene {idx + 1}: image fetch skipped; will stay HyperFrames motion graphic.")
+                print(f"     ⚠️ Scene {idx + 1}: visual fetch skipped; will stay HyperFrames motion graphic.")
         return chunks
 
     if stock_only:
