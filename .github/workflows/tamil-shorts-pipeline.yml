@@ -203,6 +203,7 @@ jobs:
           git add facts_log.json || echo "Facts log missing"
           if [ -d "logs" ]; then
             git add -f logs/*.txt 2>/dev/null || echo "No logs to commit"
+            git add -f logs/avatar_video_cursor.json 2>/dev/null || true
           fi
           
           if ! git diff --cached --quiet; then

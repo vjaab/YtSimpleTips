@@ -27,9 +27,14 @@ from config import (
     ENABLE_AI_DISCLOSURE_LABEL,
     ENABLE_AB_SPLIT_VISUALS,
     ENABLE_AVATAR_INJECTION,
+    ENABLE_CIRCULAR_AVATAR_PIP,
     ENABLE_KINETIC_CAPTIONS,
     ENABLE_HYPERFRAMES_FULL_MOTION,
     ENABLE_HYPERFRAMES_HERO_SCENES,
+    AVATAR_VIDEO_DIR,
+    AVATAR_CURSOR_FILE,
+    AVATAR_PIP_SIZE,
+    AVATAR_PIP_START_SEC,
     AVATAR_VIDEO_PATH,
     AVATAR_CROP_BOTTOM_PX,
 )
@@ -129,6 +134,205 @@ def _build_progress_bar_png(out_png: str, color=(0, 212, 255), height=6):
     bar = Image.new("RGBA", (FRAME_W, height), (r, g, b, 235))
     bar.save(out_png, "PNG")
     return out_png
+
+
+def pick_next_avatar_video(video_dir: str = None, cursor_file: str = None) -> str | None:
+    """
+    Sequentially rotates through all `assets/video/*.mp4` presenter clips so every Short
+    gets a fresh avatar video at $0 cost (no Kaggle GPU needed).
+    Persists cursor state in `logs/avatar_video_cursor.json`.
+    """
+    vdir = video_dir or AVATAR_VIDEO_DIR
+    if not vdir or not os.path.isdir(vdir):
+        return None
+    mp4s = sorted(
+        os.path.join(vdir, f)
+        for f in os.listdir(vdir)
+        if f.lower().endswith(".mp4") and not f.startswith(".")
+    )
+    if not mp4s:
+        return None
+
+    cfile = cursor_file or AVATAR_CURSOR_FILE
+    idx = 0
+    try:
+        if os.path.exists(cfile):
+            with open(cfile, "r", encoding="utf-8") as f:
+                state = json.load(f)
+            idx = int(state.get("next_index", 0)) % len(mp4s)
+    except Exception:
+        idx = 0
+
+    chosen = mp4s[idx]
+    next_idx = (idx + 1) % len(mp4s)
+    try:
+        os.makedirs(os.path.dirname(cfile), exist_ok=True)
+        with open(cfile, "w", encoding="utf-8") as f:
+            json.dump(
+                {"next_index": next_idx, "last_file": os.path.basename(chosen), "total": len(mp4s)},
+                f,
+                indent=2,
+            )
+    except Exception:
+        pass
+    print(f"🎭 [Avatar Rotation] Selected {os.path.basename(chosen)} ({idx + 1}/{len(mp4s)})")
+    return chosen
+
+
+def _build_circular_pip_assets(work_dir: str, size: int = 250, accent_color=(0, 212, 255)) -> tuple[str, str, str]:
+    """
+    Pre-renders crisp anti-aliased PNG assets for the right-center circular audio-reactive PiP:
+      - mask_png:  `size x size` circular grayscale mask (for fast FFmpeg alphamerge)
+      - ring_png:  `(size+30) x (size+30)` crisp circular accent border + shadow
+      - pulse_png: `(size+30) x (size+30)` outer glowing audio-reactive speaking halo
+    """
+    from PIL import ImageFilter
+    r, g, b = accent_color
+    ss = 4  # 4x supersampling for silky anti-aliased edges
+
+    # 1. Circular alpha mask (size x size)
+    mask_hi = Image.new("L", (size * ss, size * ss), 0)
+    md = ImageDraw.Draw(mask_hi)
+    pad_m = 4 * ss
+    md.ellipse([pad_m, pad_m, size * ss - pad_m, size * ss - pad_m], fill=255)
+    mask_img = mask_hi.resize((size, size), Image.LANCZOS)
+    mask_png = os.path.join(work_dir, "avatar_mask.png")
+    mask_img.save(mask_png, "PNG")
+
+    # 2. Crisp border ring + subtle drop shadow ((size+30) x (size+30))
+    pad = 15
+    ring_sz = size + pad * 2
+    ring_hi = Image.new("RGBA", (ring_sz * ss, ring_sz * ss), (0, 0, 0, 0))
+    rd = ImageDraw.Draw(ring_hi)
+    p1 = (pad + 2) * ss
+    p2 = (ring_sz - pad - 2) * ss
+    rd.ellipse([p1, p1, p2, p2], outline=(r, g, b, 245), width=5 * ss)
+    ring_img = ring_hi.resize((ring_sz, ring_sz), Image.LANCZOS)
+    ring_png = os.path.join(work_dir, "avatar_ring_base.png")
+    ring_img.save(ring_png, "PNG")
+
+    # 3. Audio-reactive glowing speaking halo ((size+30) x (size+30))
+    pulse_img = Image.new("RGBA", (ring_sz, ring_sz), (0, 0, 0, 0))
+    pd = ImageDraw.Draw(pulse_img)
+    pd.ellipse([6, 6, ring_sz - 6, ring_sz - 6], outline=(r, g, b, 220), width=10)
+    pulse_img = pulse_img.filter(ImageFilter.GaussianBlur(radius=5))
+    pulse_png = os.path.join(work_dir, "avatar_ring_pulse.png")
+    pulse_img.save(pulse_png, "PNG")
+
+    return mask_png, ring_png, pulse_png
+
+
+def _build_speaking_pulse_enable(subtitle_chunks: list, start_sec: float) -> str:
+    """
+    Returns an FFmpeg `enable` expression that pulses the outer speaking halo ring
+    during active spoken words (using real word timestamps when available, or rhythmic
+    speaking cadence inside active chunks).
+    """
+    # Collect active speaking windows (merged if < 0.08s apart to keep expression compact)
+    windows = []
+    for ch in subtitle_chunks or []:
+        words = ch.get("words") or []
+        if words:
+            for w in words:
+                ws = max(start_sec, float(w.get("start", 0.0)))
+                we = float(w.get("end", ws + 0.15))
+                if we > start_sec:
+                    windows.append((ws, we))
+        else:
+            cs = max(start_sec, float(ch.get("start", 0.0)))
+            ce = float(ch.get("end", cs + float(ch.get("duration", 1.5))))
+            if ce > start_sec:
+                windows.append((cs, ce))
+
+    if not windows:
+        return f"gte(t,{start_sec:.3f})*gt(sin(t*14),0)"
+
+    windows.sort()
+    merged = [list(windows[0])]
+    for ws, we in windows[1:]:
+        if ws <= merged[-1][1] + 0.12:
+            merged[-1][1] = max(merged[-1][1], we)
+        else:
+            merged.append([ws, we])
+
+    # Cap to 18 windows so FFmpeg expression stays fast & clean; modulate with 14 rad/s speaking pulse
+    clauses = [f"between(t,{a:.2f},{b:.2f})" for a, b in merged[:18]]
+    active_expr = "+".join(clauses)
+    return f"gte(t,{start_sec:.3f})*gt({active_expr},0)*gt(sin(t*14),-0.25)"
+
+
+def _append_circular_avatar_pip(
+    cmd: list,
+    filter_parts: list,
+    cur_v: str,
+    next_in_idx: int,
+    work_dir: str,
+    subtitle_chunks: list,
+    audio_duration: float,
+    accent_color: tuple,
+    script_json: dict = None,
+) -> tuple[str, int]:
+    """
+    Appends the right-center circular 250x250 audio-reactive avatar PiP (delayed to 2.2s
+    to preserve Frame 0) to an FFmpeg filtergraph. Returns (updated_video_label, next_input_idx).
+    """
+    if not ENABLE_CIRCULAR_AVATAR_PIP:
+        return cur_v, next_in_idx
+
+    meta = script_json or {}
+    avatar_path = None
+    for cand in (meta.get("kaggle_lipsync_path"), meta.get("avatar_video_path")):
+        if cand and os.path.exists(cand):
+            avatar_path = cand
+            break
+    if not avatar_path:
+        avatar_path = pick_next_avatar_video()
+    if not avatar_path or not os.path.exists(avatar_path):
+        return cur_v, next_in_idx
+
+    size = int(AVATAR_PIP_SIZE)
+    start_sec = float(AVATAR_PIP_START_SEC)
+    if audio_duration <= start_sec + 0.4:
+        return cur_v, next_in_idx
+
+    # Right-hand side vertical center on 1080x1920 Shorts: x=794, y=835
+    pip_x = FRAME_W - size - 36
+    pip_y = (FRAME_H - size) // 2
+    ring_pad = 15
+    ring_x = pip_x - ring_pad
+    ring_y = pip_y - ring_pad
+
+    mask_png, ring_png, pulse_png = _build_circular_pip_assets(work_dir, size=size, accent_color=accent_color)
+    pulse_enable = _build_speaking_pulse_enable(subtitle_chunks, start_sec)
+
+    av_idx = next_in_idx
+    mask_idx = next_in_idx + 1
+    ring_idx = next_in_idx + 2
+    pulse_idx = next_in_idx + 3
+
+    cmd.extend(["-stream_loop", "-1", "-i", avatar_path])
+    cmd.extend(["-loop", "1", "-i", mask_png])
+    cmd.extend(["-loop", "1", "-i", ring_png])
+    cmd.extend(["-loop", "1", "-i", pulse_png])
+
+    # Scale/crop avatar to square 250x250, merge circular alpha mask, overlay pulse + avatar + crisp ring
+    filter_parts.append(
+        f"[{av_idx}:v:0]scale={size}:{size}:force_original_aspect_ratio=increase,"
+        f"crop={size}:{size},fps={FPS},format=rgba,setsar=1[av_sq]"
+    )
+    filter_parts.append(f"[{mask_idx}:v]format=gray[av_m]")
+    filter_parts.append("[av_sq][av_m]alphamerge[av_circ]")
+    filter_parts.append(
+        f"{cur_v}[{pulse_idx}:v]overlay={ring_x}:{ring_y}:shortest=1:enable='{pulse_enable}'[v_pip_p]"
+    )
+    filter_parts.append(
+        f"[v_pip_p][av_circ]overlay={pip_x}:{pip_y}:shortest=1:enable='gte(t,{start_sec:.3f})'[v_pip_a]"
+    )
+    filter_parts.append(
+        f"[v_pip_a][{ring_idx}:v]overlay={ring_x}:{ring_y}:shortest=1:enable='gte(t,{start_sec:.3f})'[v_pip_out]"
+    )
+    print(f"🎭 [ffmpeg_composer] Circular audio-reactive PiP enabled: {os.path.basename(avatar_path)} @ ({pip_x},{pip_y}) from {start_sec:.1f}s")
+    return "[v_pip_out]", next_in_idx + 4
 
 
 def _format_caption_html(text: str) -> str:
@@ -610,7 +814,18 @@ def compose_short_with_ffmpeg(
                             next_in += 1
 
                     filter_parts.append(f"{cur_v}[1:v]overlay=0:0:shortest=1[v_ov]")
-                    filter_parts.append(f"[v_ov][2:v]overlay=x='-W+(W*t/{dur_safe:.3f})':y=H-6:shortest=1[v_final]")
+                    cur_v, next_in = _append_circular_avatar_pip(
+                        cmd=cmd,
+                        filter_parts=filter_parts,
+                        cur_v="[v_ov]",
+                        next_in_idx=next_in,
+                        work_dir=work_dir,
+                        subtitle_chunks=subtitle_chunks,
+                        audio_duration=dur_safe,
+                        accent_color=accent_color,
+                        script_json=script_json,
+                    )
+                    filter_parts.append(f"{cur_v}[2:v]overlay=x='-W+(W*t/{dur_safe:.3f})':y=H-6:shortest=1[v_final]")
 
                     cmd.extend([
                         "-filter_complex", ";".join(filter_parts),
@@ -630,7 +845,7 @@ def compose_short_with_ffmpeg(
             except Exception as full_hf_err:
                 print(f"⚠️ [ffmpeg_composer] HyperFrames full-motion render failed ({full_hf_err}); falling back to stock+hybrid FFmpeg path.")
 
-        avatar_indices = _pick_avatar_scene_indices(num_chunks, AVATAR_VIDEO_PATH)
+        avatar_indices = set() if ENABLE_CIRCULAR_AVATAR_PIP else _pick_avatar_scene_indices(num_chunks, AVATAR_VIDEO_PATH)
         if avatar_indices:
             print(f"🤖 [ffmpeg_composer] Avatar injection enabled on scene(s): {sorted(avatar_indices)}")
 
@@ -795,6 +1010,20 @@ def compose_short_with_ffmpeg(
                 f"{cur_v}[{in_idx}:v]overlay=0:{CAPTION_Y}:enable='between(t,{cap['start']:.3f},{cap['end']:.3f})'{next_v}"
             )
             cur_v = next_v
+
+        # Right-center circular audio-reactive PiP on fallback stock path too
+        next_in_fallback = cap_start_idx + len(caption_items)
+        cur_v, _ = _append_circular_avatar_pip(
+            cmd=cmd,
+            filter_parts=filter_parts,
+            cur_v=cur_v,
+            next_in_idx=next_in_fallback,
+            work_dir=work_dir,
+            subtitle_chunks=subtitle_chunks,
+            audio_duration=dur_safe,
+            accent_color=accent_color,
+            script_json=script_json,
+        )
 
         # Sliding bottom progress bar on top
         filter_parts.append(
