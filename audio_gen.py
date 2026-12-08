@@ -146,38 +146,139 @@ def clean_tts_text(text):
     """Strips AI meta directions and bracket symbols from voice script."""
     return preprocess_script_for_tts(text)
 
-def convert_numbers_to_words(text: str) -> str:
-    # A simple map for numbers 0 to 100 to English words for clean Tanglish synthesis
-    num_map = {
-        0: "zero", 1: "one", 2: "two", 3: "three", 4: "four", 5: "five",
-        6: "six", 7: "seven", 8: "eight", 9: "nine", 10: "ten",
-        11: "eleven", 12: "twelve", 13: "thirteen", 14: "fourteen", 15: "fifteen",
-        16: "sixteen", 17: "seventeen", 18: "eighteen", 19: "nineteen", 20: "twenty",
-        30: "thirty", 40: "forty", 50: "fifty", 60: "sixty", 70: "seventy",
-        80: "eighty", 90: "ninety", 100: "one hundred"
+def int_to_tamil_words(n: int) -> str:
+    """
+    Converts a non-negative integer into natural spoken Tamil words
+    (Indian numbering system: ஆயிரம், லட்சம், கோடி) so TTS always pronounces
+    numbers in Tamil rather than English.
+    """
+    if n < 0:
+        return f"மைனஸ் {int_to_tamil_words(-n)}"
+    if n == 0:
+        return "பூஜ்ஜியம்"
+
+    ones = [
+        "", "ஒன்று", "இரண்டு", "மூன்று", "நான்கு", "ஐந்து",
+        "ஆறு", "ஏழு", "எட்டு", "ஒன்பது",
+    ]
+    teens = {
+        10: "பத்து", 11: "பதினொன்று", 12: "பன்னிரண்டு", 13: "பதிமூன்று",
+        14: "பதினான்கு", 15: "பதினைந்து", 16: "பதினாறு", 17: "பதினேழு",
+        18: "பதினெட்டு", 19: "பத்தொன்பது",
     }
-    
-    def get_word(n):
-        if n in num_map:
-            return num_map[n]
-        if 20 < n < 100:
-            tens = (n // 10) * 10
-            ones = n % 10
-            return f"{num_map[tens]}-{num_map[ones]}"
-        return str(n)
-        
-    def repl(match):
-        val_str = match.group(0)
+    tens_exact = {
+        20: "இருபது", 30: "முப்பது", 40: "நாற்பது", 50: "ஐம்பது",
+        60: "அறுபது", 70: "எழுபது", 80: "எண்பது", 90: "தொண்ணூறு",
+    }
+    tens_prefix = {
+        20: "இருபத்தி", 30: "முப்பத்தி", 40: "நாற்பத்தி", 50: "ஐம்பத்தி",
+        60: "அறுபத்தி", 70: "எழுபத்தி", 80: "எண்பத்தி", 90: "தொண்ணூற்றி",
+    }
+    hundreds_exact = {
+        1: "நூறு", 2: "இருநூறு", 3: "முன்னூறு", 4: "நானூறு", 5: "ஐநூறு",
+        6: "அறுநூறு", 7: "எழுநூறு", 8: "எண்ணூறு", 9: "தொள்ளாயிரம்",
+    }
+    hundreds_prefix = {
+        1: "நூற்று", 2: "இருநூற்று", 3: "முன்னூற்று", 4: "நானூற்று", 5: "ஐநூற்று",
+        6: "அறுநூற்று", 7: "எழுநூற்று", 8: "எண்ணூற்று", 9: "தொள்ளாயிரத்து",
+    }
+    thousands_exact = {
+        1: "ஆயிரம்", 2: "இரண்டாயிரம்", 3: "மூவாயிரம்", 4: "நான்காயிரம்",
+        5: "ஐந்தாயிரம்", 6: "ஆறாயிரம்", 7: "ஏழாயிரம்", 8: "எட்டாயிரம்", 9: "ஒன்பதாயிரம்",
+    }
+    thousands_prefix = {
+        1: "ஆயிரத்து", 2: "இரண்டாயிரத்து", 3: "மூவாயிரத்து", 4: "நான்காயிரத்து",
+        5: "ஐந்தாயிரத்து", 6: "ஆறாயிரத்து", 7: "ஏழாயிரத்து", 8: "எட்டாயிரத்து", 9: "ஒன்பதாயிரத்து",
+    }
+
+    if n < 10:
+        return ones[n]
+    if n < 20:
+        return teens[n]
+    if n < 100:
+        t, r = (n // 10) * 10, n % 10
+        return tens_exact[t] if r == 0 else f"{tens_prefix[t]} {ones[r]}"
+    if n < 1000:
+        h, r = n // 100, n % 100
+        return hundreds_exact[h] if r == 0 else f"{hundreds_prefix[h]} {int_to_tamil_words(r)}"
+    if n < 100_000:
+        th, r = n // 1000, n % 1000
+        if th in thousands_exact:
+            return thousands_exact[th] if r == 0 else f"{thousands_prefix[th]} {int_to_tamil_words(r)}"
+        th_words = int_to_tamil_words(th)
+        return f"{th_words} ஆயிரம்" if r == 0 else f"{th_words} ஆயிரத்து {int_to_tamil_words(r)}"
+    if n < 10_000_000:
+        lk, r = n // 100_000, n % 100_000
+        lk_words = "ஒரு" if lk == 1 else int_to_tamil_words(lk)
+        return f"{lk_words} லட்சம்" if r == 0 else f"{lk_words} லட்சத்து {int_to_tamil_words(r)}"
+    cr, r = n // 10_000_000, n % 10_000_000
+    cr_words = "ஒரு" if cr == 1 else int_to_tamil_words(cr)
+    return f"{cr_words} கோடி" if r == 0 else f"{cr_words} கோடியே {int_to_tamil_words(r)}"
+
+
+def _digits_to_tamil_seq(digit_str: str) -> str:
+    """Converts each digit individually into Tamil (for decimals and leading-zero codes like '000')."""
+    dmap = {
+        "0": "பூஜ்ஜியம்", "1": "ஒன்று", "2": "இரண்டு", "3": "மூன்று", "4": "நான்கு",
+        "5": "ஐந்து", "6": "ஆறு", "7": "ஏழு", "8": "எட்டு", "9": "ஒன்பது",
+    }
+    return " ".join(dmap[ch] for ch in digit_str if ch in dmap)
+
+
+def convert_numbers_to_words(text: str) -> str:
+    """
+    Converts all numeric expressions (rupees, percentages, decimals, K/M/B shorthands,
+    leading-zero codes like '000', comma-formatted numbers, and integers) into spoken
+    Tamil words so TTS never pronounces numbers in English.
+    """
+    if not text:
+        return text
+
+    def _num_str_to_tamil(num_str: str) -> str:
+        clean = num_str.replace(",", "").strip()
+        if "." in clean:
+            int_part, dec_part = clean.split(".", 1)
+            int_tamil = int_to_tamil_words(int(int_part)) if int_part.isdigit() else "பூஜ்ஜியம்"
+            dec_tamil = _digits_to_tamil_seq(dec_part)
+            return f"{int_tamil} புள்ளி {dec_tamil}".strip()
+        if len(clean) > 1 and clean.startswith("0"):
+            return _digits_to_tamil_seq(clean)
         try:
-            val = int(val_str)
-            if 0 <= val <= 100:
-                return get_word(val)
+            return int_to_tamil_words(int(clean))
         except ValueError:
-            pass
-        return val_str
-        
-    # Replace standalone numbers in range 0-100 with words
-    return re.sub(r'\b\d{1,3}\b', repl, text)
+            return num_str
+
+    # 1. Indian Rupees: ₹500, ₹1,500, Rs. 200
+    text = re.sub(
+        r"(?:₹|Rs\.?\s*)(\d[\d,]*(?:\.\d+)?)",
+        lambda m: f"{_num_str_to_tamil(m.group(1))} ரூபாய்",
+        text,
+        flags=re.IGNORECASE,
+    )
+
+    # 2. Percentages: 40%, 99.5%
+    text = re.sub(
+        r"(\d[\d,]*(?:\.\d+)?)\s*%",
+        lambda m: f"{_num_str_to_tamil(m.group(1))} சதவீதம்",
+        text,
+    )
+
+    # 3. K / M / B shorthands: 10K, 5M, 2.5B
+    def _kmb_repl(m):
+        val_t = _num_str_to_tamil(m.group(1))
+        unit = m.group(2).upper()
+        unit_ta = {"K": "ஆயிரம்", "M": "மில்லியன்", "B": "பில்லியன்"}[unit]
+        return f"{val_t} {unit_ta}"
+
+    text = re.sub(r"\b(\d[\d,]*(?:\.\d+)?)\s*([KMB])\b", _kmb_repl, text)
+
+    # 4. Decimals, comma-formatted numbers, leading-zero codes, and all remaining integers
+    text = re.sub(
+        r"\b\d[\d,]*(?:\.\d+)?\b",
+        lambda m: _num_str_to_tamil(m.group(0)),
+        text,
+    )
+    return text
 
 def preprocess_script_for_tts(text: str) -> str:
     if not text:
@@ -232,23 +333,11 @@ def preprocess_script_for_tts(text: str) -> str:
     for pat, rep in acronym_hints:
         text = re.sub(pat, rep, text)
 
-    # Replace "%" with " percent"
-    text = text.replace("%", " percent")
-    
-    # Convert digits to words (anti-stutter for ElevenLabs / Edge-TTS)
+    # Convert all digits, percentages, rupees, decimals, and large numbers to spoken Tamil words
+    # (so TTS always pronounces numbers in Tamil, never English, while captions still show crisp digits)
     text = convert_numbers_to_words(text)
-    # Replace numbers > 999 with word form (without commas)
-    def replace_num(match):
-        raw = match.group(0)
-        clean = raw.replace(',', '')
-        try:
-            val = int(clean)
-            if val > 999:
-                return clean
-        except ValueError:
-            pass
-        return raw
-    text = re.sub(r'\b\d{1,3}(?:,\d{3})+\b|\b\d{4,}\b', replace_num, text)
+    # Any stray standalone '%' becomes Tamil 'சதவீதம்'
+    text = text.replace("%", " சதவீதம்")
     
     # Remove markdown symbols: **, *, #, _, ~
     text = re.sub(r'[*#_~]', '', text)
