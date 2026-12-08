@@ -446,10 +446,11 @@ ENABLE_STRATEGIC_SFX = True
 ENABLE_DYNAMIC_BGM_CURVE = True
 TRENDING_NICHE_BIAS = 0.15
 
-# Pure FFmpeg Composer Settings (replaces MoviePy for Shorts rendering)
+# Pure FFmpeg + HyperFrames Motion-Graphics Composer Settings
 ENABLE_FFMPEG_COMPOSER = True          # Pure FFmpeg rendering (faster + immune to MoviePy FFmpegInfosParser bugs)
-ENABLE_HYPERFRAMES_HERO_SCENES = True  # Hybrid HyperFrames animated Hook (Scene 0) & Reveal (~70%) motion-graphics cards
-ENABLE_AB_SPLIT_VISUALS = True         # 50/50 mid-scene visual swap between two Pexels clips
+ENABLE_HYPERFRAMES_FULL_MOTION = True  # 90%+ animated HyperFrames motion-graphics scenes (1-pass full timeline + <=10% stock cutaway)
+ENABLE_HYPERFRAMES_HERO_SCENES = True  # Fallback hybrid mode: HyperFrames Hook (Scene 0) & Reveal (~70%) cards if full-motion is off
+ENABLE_AB_SPLIT_VISUALS = True         # 50/50 mid-scene visual swap between two Pexels clips (used when full-motion is off)
 ENABLE_AVATAR_INJECTION = True         # Inject optional mascot/avatar video into 1-2 middle scenes when file exists
 AVATAR_VIDEO_PATH = os.path.join(ASSETS_DIR, "avatar", "avatars.mp4")
 AVATAR_CROP_BOTTOM_PX = 150            # Bottom watermark crop (px) applied to avatar clip if > 0

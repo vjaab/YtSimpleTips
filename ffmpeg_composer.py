@@ -28,6 +28,7 @@ from config import (
     ENABLE_AB_SPLIT_VISUALS,
     ENABLE_AVATAR_INJECTION,
     ENABLE_KINETIC_CAPTIONS,
+    ENABLE_HYPERFRAMES_FULL_MOTION,
     ENABLE_HYPERFRAMES_HERO_SCENES,
     AVATAR_VIDEO_PATH,
     AVATAR_CROP_BOTTOM_PX,
@@ -550,6 +551,85 @@ def compose_short_with_ffmpeg(
     work_dir = tempfile.mkdtemp(prefix="ffmpeg_short_", dir=OUTPUT_DIR)
     try:
         num_chunks = len(subtitle_chunks)
+
+        # ── 90%+ HYPERFRAMES FULL MOTION-GRAPHICS PATH (1-Pass Multi-Scene Timeline) ──
+        if ENABLE_HYPERFRAMES_FULL_MOTION:
+            try:
+                from hyperframes_scene_gen import render_hyperframes_full_short
+                hf_base_mp4 = os.path.join(work_dir, "hf_full_short.mp4")
+                rendered_base = render_hyperframes_full_short(
+                    subtitle_chunks=subtitle_chunks,
+                    total_duration=audio_duration,
+                    out_mp4=hf_base_mp4,
+                    palette=palette,
+                    script_json=script_json,
+                )
+                if rendered_base and os.path.exists(rendered_base):
+                    overlay_png = _build_static_overlay_png(os.path.join(work_dir, "overlay.png"), accent_color=accent_color)
+                    bar_png = _build_progress_bar_png(os.path.join(work_dir, "progress_bar.png"), color=accent_color, height=6)
+                    dur_safe = max(1.0, float(audio_duration))
+
+                    # Optional <=10% stock B-roll cutaway on 1 middle scene if a stock video was fetched
+                    cutaway_idx = max(2, min(num_chunks - 2, int(num_chunks * 0.40))) if num_chunks >= 6 else -1
+                    cutaway_path = None
+                    cutaway_start = 0.0
+                    cutaway_end = 0.0
+                    cutaway_cap_png = None
+                    if cutaway_idx >= 0:
+                        cand_v = subtitle_chunks[cutaway_idx].get("visual_path")
+                        if cand_v and os.path.exists(cand_v) and str(cand_v).lower().endswith(".mp4"):
+                            cutaway_start = max(0.0, float(subtitle_chunks[cutaway_idx].get("start", 0.0)))
+                            next_s = float(subtitle_chunks[cutaway_idx + 1].get("start", cutaway_start + float(subtitle_chunks[cutaway_idx].get("duration", 2.0))))
+                            cutaway_end = min(dur_safe, max(cutaway_start + 0.5, next_s))
+                            # Keep cutaway strictly <= 10% of total Short duration
+                            if (cutaway_end - cutaway_start) <= dur_safe * 0.10 + 0.4:
+                                cutaway_seg = os.path.join(work_dir, "cutaway.mp4")
+                                _render_scene_segment(cutaway_seg, cutaway_end - cutaway_start + 0.2, visual_path=cand_v, scene_idx=cutaway_idx)
+                                cutaway_path = cutaway_seg
+                                cap_items = _render_tamil_caption_overlays([subtitle_chunks[cutaway_idx]], work_dir, dur_safe, accent_color)
+                                if cap_items:
+                                    cutaway_cap_png = cap_items[0]["png_path"]
+
+                    cmd = ["ffmpeg", "-y", "-v", "error", "-i", rendered_base, "-loop", "1", "-i", overlay_png, "-loop", "1", "-i", bar_png, "-i", mastered_audio_path]
+                    filter_parts = []
+                    cur_v = "[0:v]"
+                    next_in = 4
+                    if cutaway_path:
+                        cmd.extend(["-itsoffset", f"{cutaway_start:.3f}", "-i", cutaway_path])
+                        filter_parts.append(
+                            f"{cur_v}[{next_in}:v]overlay=0:0:enable='between(t,{cutaway_start:.3f},{cutaway_end:.3f})':eof_action=pass[v_cut]"
+                        )
+                        cur_v = "[v_cut]"
+                        next_in += 1
+                        if cutaway_cap_png:
+                            cmd.extend(["-i", cutaway_cap_png])
+                            filter_parts.append(
+                                f"{cur_v}[{next_in}:v]overlay=0:{CAPTION_Y}:enable='between(t,{cutaway_start:.3f},{cutaway_end:.3f})'[v_cut_cap]"
+                            )
+                            cur_v = "[v_cut_cap]"
+                            next_in += 1
+
+                    filter_parts.append(f"{cur_v}[1:v]overlay=0:0:shortest=1[v_ov]")
+                    filter_parts.append(f"[v_ov][2:v]overlay=x='-W+(W*t/{dur_safe:.3f})':y=H-6:shortest=1[v_final]")
+
+                    cmd.extend([
+                        "-filter_complex", ";".join(filter_parts),
+                        "-map", "[v_final]",
+                        "-map", "3:a:0",
+                        "-t", f"{dur_safe:.3f}",
+                        "-c:v", "libx264", "-preset", "medium", "-pix_fmt", "yuv420p", "-b:v", "8M",
+                        "-c:a", "aac", "-b:a", "192k",
+                        "-movflags", "+faststart",
+                        output_path,
+                    ])
+                    pct_hf = 92 if cutaway_path else 100
+                    print(f"🚀 [ffmpeg_composer] Muxing {pct_hf}% HyperFrames Motion-Graphics Short with mastered audio: {output_path}...")
+                    _run_ffmpeg(cmd, "HyperFrames full-motion mux")
+                    print(f"🎉 [ffmpeg_composer] HyperFrames Full-Motion Short complete: {output_path}")
+                    return output_path
+            except Exception as full_hf_err:
+                print(f"⚠️ [ffmpeg_composer] HyperFrames full-motion render failed ({full_hf_err}); falling back to stock+hybrid FFmpeg path.")
+
         avatar_indices = _pick_avatar_scene_indices(num_chunks, AVATAR_VIDEO_PATH)
         if avatar_indices:
             print(f"🤖 [ffmpeg_composer] Avatar injection enabled on scene(s): {sorted(avatar_indices)}")

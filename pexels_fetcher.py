@@ -4,7 +4,7 @@ import random
 import time
 from config import (
     PEXELS_API_KEY, OUTPUT_DIR, ENABLE_VEO_VIDEO, ENABLE_STOCK_FOOTAGE,
-    ENABLE_EVIDENCE_SCREENSHOTS, ENABLE_AB_SPLIT_VISUALS,
+    ENABLE_EVIDENCE_SCREENSHOTS, ENABLE_AB_SPLIT_VISUALS, ENABLE_HYPERFRAMES_FULL_MOTION,
 )
 from nano_scene_gen import _generate_imagen_image
 from config import (
@@ -253,6 +253,26 @@ def fetch_all_chunk_visuals(chunks, topic_context="", script_data=None, is_longf
     # Stock-only mode (e.g. "Did You Know" format): real Pexels footage only, no AI generation
     stock_only = bool(script_data and script_data.get("visual_mode") == "stock_only")
     visual_subjects = [s for s in ((script_data or {}).get("visual_subjects") or []) if isinstance(s, str) and s.strip()]
+
+    # ── 90%+ HYPERFRAMES FULL-MOTION FAST PATH ──
+    # When HyperFrames renders 90%+ of the Short as animated motion graphics, only fetch
+    # 1 contrasting Pexels stock B-roll cutaway (~40% scene) instead of 20-34 stock clips!
+    if ENABLE_HYPERFRAMES_FULL_MOTION and not is_longform and len(chunks) >= 1:
+        cutaway_idx = max(2, min(len(chunks) - 2, int(len(chunks) * 0.40))) if len(chunks) >= 6 else -1
+        print(f"  ✨ [HyperFrames 90%+ Motion Mode] Skipping bulk stock downloads; fetching 1 optional B-roll cutaway (scene {cutaway_idx + 1 if cutaway_idx >= 0 else 'none'}).")
+        if cutaway_idx >= 0 and PEXELS_API_KEY and "XXX" not in PEXELS_API_KEY:
+            q = chunks[cutaway_idx].get("stock_search_query") or (visual_subjects[0] if visual_subjects else "") or topic_context
+            try:
+                cut_path = fetch_pexels_media(str(q).strip() or "abstract motion", media_type="video", aspect_ratio=aspect_ratio)
+                if cut_path:
+                    chunks[cutaway_idx]["visual_path"] = cut_path
+                    chunks[cutaway_idx]["visual_type"] = "video"
+                    chunks[cutaway_idx]["source"] = "Pexels Cutaway"
+                    print(f"     ✅ Cutaway B-roll resolved for scene {cutaway_idx + 1}: '{q}'")
+            except Exception as e:
+                print(f"     ⚠️ Optional cutaway B-roll skipped: {e}")
+        return chunks
+
     if stock_only:
         print("  📼 Stock-only visual mode: Pexels footage only (AI image/video providers disabled).")
     
