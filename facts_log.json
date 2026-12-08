@@ -7,7 +7,9 @@
         "❌ Bluetooth ஆன்? உங்க லோகேஷன் லீக்க் ஆகுது! 😱 #shorts",
         "Hide Bluetooth to stop 85% location tracking",
         "2 மில்லியன் குடும்பங்களுக்கு சோலார் பவர்! 😱 தெரியுமா?",
-        "Tamil Nadu solar farms power 2 million homes"
+        "Tamil Nadu solar farms power 2 million homes",
+        "⚠️ 3ஆம் நூற்றாண்டு தமிழ்? அதிர்ச்சி உண்மை! 😱",
+        "Tamil Language Holds 3rd Century BCE Literary Records"
     ],
     "used_keywords": [
         "தெரியுமா",
@@ -32,15 +34,16 @@
     "used_categories": {
         "🧠 Mind-Blowing Science Curiosities": 1,
         "📱 Digital Safety, Phone Secrets & Scam Alerts": 2,
-        "🇮🇳 Tamil Nadu & India Did You Know": 1
+        "🇮🇳 Tamil Nadu & India Did You Know": 2
     },
     "last_7_days_stories": [
         "https:// 450 மில்லியன் ஆண்டுகளாக சுறாக்கள் இருக்கிறதா? 🤯",
         "❌ +92 Missed Call Scam ₹300/நிமிடம் தெரியுமா?",
         "❌ Bluetooth ஆன்? உங்க லோகேஷன் லீக்க் ஆகுது! 😱 #shorts",
-        "2 மில்லியன் குடும்பங்களுக்கு சோலார் பவர்! 😱 தெரியுமா?"
+        "2 மில்லியன் குடும்பங்களுக்கு சோலார் பவர்! 😱 தெரியுமா?",
+        "⚠️ 3ஆம் நூற்றாண்டு தமிழ்? அதிர்ச்சி உண்மை! 😱"
     ],
-    "total_uploaded": 4,
+    "total_uploaded": 5,
     "last_upload": "2026-12-08",
     "history": [
         {
@@ -109,6 +112,16 @@
             "voice_used": "VJ_Cloned_Voice",
             "youtube_url": "https://youtu.be/2wjEK63iXQo",
             "source_url": "https://www.thehindu.com/news/national/tamil-nadu/solar-energy-powers-2-million-homes/article1234567.html"
+        },
+        {
+            "date": "2026-12-08",
+            "title": "⚠️ 3ஆம் நூற்றாண்டு தமிழ்? அதிர்ச்சி உண்மை! 😱",
+            "news_headline": "Tamil Language Holds 3rd Century BCE Literary Records",
+            "category": "🇮🇳 Tamil Nadu & India Did You Know",
+            "keywords": [],
+            "voice_used": "VJ_Cloned_Voice",
+            "youtube_url": "https://youtu.be/gnEnUcJkTHI",
+            "source_url": "https://en.wikipedia.org/wiki/Tamil_language#History"
         }
     ]
 }
