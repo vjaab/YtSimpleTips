@@ -202,6 +202,11 @@ def upload_video(video_path, title, description, tags, thumbnail_path=None, cate
     # Sanitize the title by removing them to prevent 400 Bad Request errors.
     title = title.replace("<", "").replace(">", "").strip()
 
+    # Ensure explicit AI-assisted content disclosure in the description
+    ai_disclosure_line = "🤖 Disclosure: This video was created with the help of AI tools."
+    if "help of AI" not in description and "AI-generated" not in description and "AI tools" not in description:
+        description = description.rstrip() + f"\n\n{ai_disclosure_line}"
+
     # Ensure #Shorts is in the description ONLY for shorts videos
     if not is_longform:
         if "#Shorts" not in description and "#shorts" not in description:
@@ -241,6 +246,26 @@ def upload_video(video_path, title, description, tags, thumbnail_path=None, cate
             response = request.execute()
             video_id = response.get("id")
             print(f"🎉 Video uploaded successfully: https://youtu.be/{video_id}")
+            # Verify YouTube persisted containsSyntheticMedia=True; reinforce via videos.update if needed
+            confirmed_synthetic = (response.get("status") or {}).get("containsSyntheticMedia")
+            if confirmed_synthetic is True:
+                print("🤖 [youtube_upload] Confirmed containsSyntheticMedia=True on upload.")
+            else:
+                try:
+                    youtube.videos().update(
+                        part="status",
+                        body={
+                            "id": video_id,
+                            "status": {
+                                "privacyStatus": target_privacy,
+                                "selfDeclaredMadeForKids": False,
+                                "containsSyntheticMedia": True,
+                            },
+                        },
+                    ).execute()
+                    print("🤖 [youtube_upload] Reinforced containsSyntheticMedia=True via videos.update().")
+                except Exception as syn_err:
+                    print(f"⚠️ [youtube_upload] Could not reinforce containsSyntheticMedia via videos.update (non-fatal): {syn_err}")
             break
         except googleapiclient.errors.HttpError as e:
             print(f"❌ YouTube upload error {e.resp.status}: {e.content}")
