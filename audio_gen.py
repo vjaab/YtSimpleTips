@@ -18,7 +18,6 @@ from config import (
     ELEVENLABS_STYLE, ELEVENLABS_SPEAKER_BOOST, ELEVENLABS_PRESERVE_ORIGINAL_VOICE,
     KAGGLE_USERNAME, KAGGLE_KEY, OUTPUT_DIR, ASSETS_DIR, ENABLE_TTS_FALLBACK, VOICE_SPEED
 )
-from kaggle_handover import trigger_kaggle_gpu_job
 
 # Global status tracking for voice fallback
 VOICE_FALLBACK_USED = False

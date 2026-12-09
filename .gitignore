@@ -25,4 +25,8 @@ kaggle.json
 !assets/fonts/*.ttf
 !assets/music/*.mp3
 !assets/logo.png
-logs/
+
+# Temp & scratch artifacts
+*.pyc
+*TEMP_MPY*
+scratch/

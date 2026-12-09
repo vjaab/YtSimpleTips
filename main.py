@@ -538,4 +538,4 @@ if __name__ == "__main__":
         run_local(category=args.category, dry_run=args.dry_run, shorts_format=args.format)
     else:
         print("Usage: python main.py --now [--format didyouknow]")
-        print("For scheduled runs: python scheduler.py")
+        print("Usage: python main.py --now [--dry-run] [--format didyouknow|standard]")
