@@ -30,3 +30,7 @@ kaggle.json
 *.pyc
 *TEMP_MPY*
 scratch/
+node_modules/
+.remotion/
+.cache/
+thumbnail_studio/public/_tmp_*

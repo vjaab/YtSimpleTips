@@ -606,6 +606,100 @@ def _extract_presenter_face_data_uri(script_json: dict = None, size: int = 230) 
         return None
 
 
+def render_remotion_still_thumbnail(
+    bg_pil: Image.Image,
+    thumb_text: str,
+    out_path: str,
+    accent_color: tuple = (0, 212, 255),
+    variant: str = "hero_left",
+    width: int = THUMB_W,
+    height: int = THUMB_H,
+    badge_text: str = "",
+    face_data_uri: str = None,
+) -> bool:
+    """
+    Renders a High-CTR YouTube Thumbnail using Remotion's `renderStill` (`remotion still`)
+    from `thumbnail_studio/src/HighCtrThumbnail.tsx` with HarfBuzz NotoSansTamil shaping,
+    circular presenter face badge, and YouTube safe-zone enforcement.
+    Writes temporary bg/face files into `thumbnail_studio/public/` for tiny props & fast staticFile() loads.
+    """
+    import base64
+    import json
+    import subprocess
+    import tempfile
+    from config import BASE_DIR
+
+    studio_dir = os.path.join(BASE_DIR, "thumbnail_studio")
+    remotion_bin = os.path.join(studio_dir, "node_modules", ".bin", "remotion")
+    if not os.path.exists(remotion_bin):
+        return False
+
+    pub_dir = os.path.join(studio_dir, "public")
+    os.makedirs(pub_dir, exist_ok=True)
+    r, g, b = accent_color
+    accent_hex = f"#{int(r):02x}{int(g):02x}{int(b):02x}"
+
+    tag = f"{os.getpid()}_{random.randint(1000, 9999)}"
+    bg_rel = f"_tmp_bg_{tag}.jpg"
+    bg_abs = os.path.join(pub_dir, bg_rel)
+    bg_pil.convert("RGB").resize((width, height), Image.LANCZOS).save(bg_abs, format="JPEG", quality=92)
+
+    face_rel = None
+    face_abs = None
+    if face_data_uri and "," in face_data_uri:
+        try:
+            face_rel = f"_tmp_face_{tag}.png"
+            face_abs = os.path.join(pub_dir, face_rel)
+            with open(face_abs, "wb") as ff:
+                ff.write(base64.b64decode(face_data_uri.split(",", 1)[1]))
+        except Exception:
+            face_rel = None
+
+    props = {
+        "bgFile": bg_rel,
+        "thumbText": str(thumb_text or "").strip(),
+        "badgeText": str(badge_text or "").strip()[:26],
+        "accentHex": accent_hex,
+        "variant": variant,
+        "faceFile": face_rel,
+        "width": int(width),
+        "height": int(height),
+    }
+
+    abs_out = os.path.abspath(out_path)
+    props_file = None
+    try:
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as tf:
+            json.dump(props, tf, ensure_ascii=False)
+            props_file = tf.name
+
+        cmd = [
+            remotion_bin, "still",
+            "src/index.ts", "HighCtrThumbnail", abs_out,
+            f"--props={props_file}",
+            "--image-format=jpeg",
+            "--jpeg-quality=94",
+            "--chrome-mode=chrome-for-testing",
+            "--log=error",
+        ]
+        res = subprocess.run(cmd, cwd=studio_dir, capture_output=True, text=True, timeout=90)
+        if res.returncode == 0 and os.path.exists(abs_out) and os.path.getsize(abs_out) > 5000:
+            return True
+        err_tail = (res.stderr or res.stdout or "").strip().splitlines()[-6:]
+        print("⚠️ [thumbnail_gen] Remotion renderStill failed (falling back):\n" + "\n".join(err_tail))
+        return False
+    except Exception as e:
+        print(f"⚠️ [thumbnail_gen] Remotion renderStill exception (falling back): {e}")
+        return False
+    finally:
+        for p in (props_file, bg_abs, face_abs):
+            if p and os.path.exists(p):
+                try:
+                    os.remove(p)
+                except Exception:
+                    pass
+
+
 def render_html_thumbnail_variant(
     bg_pil: Image.Image,
     thumb_text: str,
@@ -855,7 +949,7 @@ def generate_thumbnail(script_json):
         print(f"🎨 Generating Thumbnail Variant {label} ({html_variant})...")
         bg = _generate_imagen_background(bg_prompt)
         out_path = os.path.join(OUTPUT_DIR, f"thumbnail_{today_str}_{label}.jpg")
-        ok_html = render_html_thumbnail_variant(
+        ok_rendered = render_remotion_still_thumbnail(
             bg_pil=bg,
             thumb_text=thumb_text,
             out_path=out_path,
@@ -866,7 +960,19 @@ def generate_thumbnail(script_json):
             badge_text=badge_text,
             face_data_uri=face_uri,
         )
-        if not ok_html:
+        if not ok_rendered:
+            ok_rendered = render_html_thumbnail_variant(
+                bg_pil=bg,
+                thumb_text=thumb_text,
+                out_path=out_path,
+                accent_color=accent_color,
+                variant=html_variant,
+                width=THUMB_W,
+                height=THUMB_H,
+                badge_text=badge_text,
+                face_data_uri=face_uri,
+            )
+        if not ok_rendered:
             canvas = bg.resize((THUMB_W, THUMB_H), Image.LANCZOS)
             draw = ImageDraw.Draw(canvas)
             canvas = pil_layout_fn(canvas, draw, thumb_text, headline, accent_color, secondary_color, cat_emoji)

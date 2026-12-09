@@ -73,10 +73,15 @@ jobs:
           python-version: '3.11'
           cache: 'pip'
 
-      - name: Set up Node.js 22 (HyperFrames Motion Graphics)
+      - name: Set up Node.js 22 (HyperFrames & Remotion Thumbnail Studio)
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+
+      - name: Install Remotion Thumbnail Studio Dependencies
+        run: |
+          npm install --prefix thumbnail_studio
+          npx --prefix thumbnail_studio remotion browser ensure --chrome-mode=chrome-for-testing
           
       - name: Cache U2Net model
         uses: actions/cache@v4
@@ -221,11 +226,6 @@ jobs:
         with:
           python-version: '3.11'
           cache: 'pip'
-
-      - name: Set up Node.js 22 (HyperFrames Motion Graphics)
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
           
       - name: Install Project Python Dependencies
         run: |

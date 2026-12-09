@@ -245,7 +245,7 @@ def generate_longform_thumbnails(script_data):
         try:
             bg = tg._generate_imagen_background(bg_prompt)
             out = os.path.join(OUTPUT_DIR, f"longform_thumbnail_{stamp}_{'AB'[idx]}.jpg")
-            ok_html = tg.render_html_thumbnail_variant(
+            ok_rendered = tg.render_remotion_still_thumbnail(
                 bg_pil=bg,
                 thumb_text=text,
                 out_path=out,
@@ -256,7 +256,19 @@ def generate_longform_thumbnails(script_data):
                 badge_text=niche["short_label"].upper(),
                 face_data_uri=face_uri,
             )
-            if not ok_html:
+            if not ok_rendered:
+                ok_rendered = tg.render_html_thumbnail_variant(
+                    bg_pil=bg,
+                    thumb_text=text,
+                    out_path=out,
+                    accent_color=accent,
+                    variant=html_variant,
+                    width=tg.THUMB_W,
+                    height=tg.THUMB_H,
+                    badge_text=niche["short_label"].upper(),
+                    face_data_uri=face_uri,
+                )
+            if not ok_rendered:
                 canvas = bg.convert("RGB").resize((tg.THUMB_W, tg.THUMB_H), Image.LANCZOS)
                 draw = ImageDraw.Draw(canvas)
                 _, layout_fn = random.choice(registry)
