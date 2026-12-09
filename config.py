@@ -462,6 +462,6 @@ AVATAR_VIDEO_PATH = os.path.join(ASSETS_DIR, "avatar", "avatars.mp4")
 AVATAR_CROP_BOTTOM_PX = 150            # Bottom watermark crop (px) applied to avatar clip if > 0
 
 # YouTube Partner Program (YPP) compliance settings
-DEFAULT_PRIVACY_STATUS = "private"
+DEFAULT_PRIVACY_STATUS = "public"
 ENABLE_TTS_FALLBACK = False
 ENABLE_OFFLINE_TOPIC_FALLBACK = False  # Completely disable fallback to offline topics/scripts

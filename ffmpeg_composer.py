@@ -222,30 +222,61 @@ def _build_circular_pip_assets(work_dir: str, size: int = 250, accent_color=(0, 
     return mask_png, ring_png, pulse_png
 
 
-def _build_speaking_pulse_enable(subtitle_chunks: list, start_sec: float) -> str:
+def _build_avatar_three_windows(audio_duration: float, start_sec: float = 2.2) -> tuple[list[tuple[float, float]], str]:
+    """
+    Computes exactly 3 non-overlapping avatar PiP appearance windows across the video:
+      1. Start  (just after the initial hook, e.g. 2.2s - 5.7s)
+      2. Middle (centered at 50% of audio_duration)
+      3. End    (final ~3.8s CTA/closing beat)
+    Returns (windows_list, ffmpeg_enable_expr).
+    """
+    dur = max(1.0, float(audio_duration))
+    # For very short test clips (<10s), scale window duration so all 3 windows stay distinct
+    win_dur = min(3.5, max(0.8, dur * 0.14))
+    s1 = min(start_sec, max(0.0, dur * 0.10)) if dur < 10.0 else float(start_sec)
+    e1 = min(dur, s1 + win_dur)
+
+    mid_center = dur * 0.50
+    s2 = max(e1 + 0.25, mid_center - win_dur / 2.0)
+    e2 = min(dur, s2 + win_dur)
+
+    s3 = max(e2 + 0.25, dur - win_dur - 0.3)
+    e3 = dur
+
+    windows = []
+    for a, b in ((s1, e1), (s2, e2), (s3, e3)):
+        if b - a >= 0.25:
+            windows.append((round(a, 2), round(b, 2)))
+    if not windows:
+        windows = [(0.0, round(dur, 2))]
+
+    expr = "+".join(f"between(t,{a:.2f},{b:.2f})" for a, b in windows)
+    return windows, f"gt({expr},0)"
+
+
+def _build_speaking_pulse_enable(subtitle_chunks: list, visible_expr: str) -> str:
     """
     Returns an FFmpeg `enable` expression that pulses the outer speaking halo ring
-    during active spoken words (using real word timestamps when available, or rhythmic
-    speaking cadence inside active chunks).
+    ONLY while the avatar is visible (during the 3 start/middle/end windows) AND
+    the narrator is actively speaking.
     """
-    # Collect active speaking windows (merged if < 0.08s apart to keep expression compact)
     windows = []
     for ch in subtitle_chunks or []:
         words = ch.get("words") or []
         if words:
             for w in words:
-                ws = max(start_sec, float(w.get("start", 0.0)))
+                ws = max(0.0, float(w.get("start", 0.0)))
                 we = float(w.get("end", ws + 0.15))
-                if we > start_sec:
+                if we > ws:
                     windows.append((ws, we))
         else:
-            cs = max(start_sec, float(ch.get("start", 0.0)))
+            cs = max(0.0, float(ch.get("start", 0.0)))
             ce = float(ch.get("end", cs + float(ch.get("duration", 1.5))))
-            if ce > start_sec:
+            if ce > cs:
                 windows.append((cs, ce))
 
     if not windows:
-        return f"gte(t,{start_sec:.3f})*gt(sin(t*14),0)"
+        return f"({visible_expr})*gt(sin(t*14),0)"
 
     windows.sort()
     merged = [list(windows[0])]
@@ -255,10 +286,9 @@ def _build_speaking_pulse_enable(subtitle_chunks: list, start_sec: float) -> str
         else:
             merged.append([ws, we])
 
-    # Cap to 18 windows so FFmpeg expression stays fast & clean; modulate with 14 rad/s speaking pulse
     clauses = [f"between(t,{a:.2f},{b:.2f})" for a, b in merged[:18]]
     active_expr = "+".join(clauses)
-    return f"gte(t,{start_sec:.3f})*gt({active_expr},0)*gt(sin(t*14),-0.25)"
+    return f"({visible_expr})*gt({active_expr},0)*gt(sin(t*14),-0.25)"
 
 
 def _append_circular_avatar_pip(
@@ -303,7 +333,8 @@ def _append_circular_avatar_pip(
     ring_y = pip_y - ring_pad
 
     mask_png, ring_png, pulse_png = _build_circular_pip_assets(work_dir, size=size, accent_color=accent_color)
-    pulse_enable = _build_speaking_pulse_enable(subtitle_chunks, start_sec)
+    pip_windows, visible_enable = _build_avatar_three_windows(audio_duration, start_sec=start_sec)
+    pulse_enable = _build_speaking_pulse_enable(subtitle_chunks, visible_enable)
 
     av_idx = next_in_idx
     mask_idx = next_in_idx + 1
@@ -327,12 +358,13 @@ def _append_circular_avatar_pip(
         f"{cur_v}[{pulse_idx}:v]overlay={ring_x}:{ring_y}:shortest=1:enable='{pulse_enable}'[v_pip_p]"
     )
     filter_parts.append(
-        f"[v_pip_p][av_circ]overlay={pip_x}:{pip_y}:shortest=1:enable='gte(t,{start_sec:.3f})'[v_pip_a]"
+        f"[v_pip_p][av_circ]overlay={pip_x}:{pip_y}:shortest=1:enable='{visible_enable}'[v_pip_a]"
     )
     filter_parts.append(
-        f"[v_pip_a][{ring_idx}:v]overlay={ring_x}:{ring_y}:shortest=1:enable='gte(t,{start_sec:.3f})'[v_pip_out]"
+        f"[v_pip_a][{ring_idx}:v]overlay={ring_x}:{ring_y}:shortest=1:enable='{visible_enable}'[v_pip_out]"
     )
-    print(f"🎭 [ffmpeg_composer] Right-bottom circular PiP (full face+hair): {os.path.basename(avatar_path)} @ ({pip_x},{pip_y}) from {start_sec:.1f}s")
+    win_str = ", ".join(f"{a:.1f}-{b:.1f}s" for a, b in pip_windows)
+    print(f"🎭 [ffmpeg_composer] Right-bottom circular PiP (3x: {win_str}): {os.path.basename(avatar_path)} @ ({pip_x},{pip_y})")
     return "[v_pip_out]", next_in_idx + 4
 
 
