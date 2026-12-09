@@ -9,42 +9,50 @@
         "2 மில்லியன் குடும்பங்களுக்கு சோலார் பவர்! 😱 தெரியுமா?",
         "Tamil Nadu solar farms power 2 million homes",
         "⚠️ 3ஆம் நூற்றாண்டு தமிழ்? அதிர்ச்சி உண்மை! 😱",
-        "Tamil Language Holds 3rd Century BCE Literary Records"
+        "Tamil Language Holds 3rd Century BCE Literary Records",
+        "பேட்டரி 10 நிமிடத்தில் 0%? இது தான் காரணம்! 🔋📉",
+        "Why Your Phone Battery Drains So Fast: The Hidden Culprit"
     ],
     "used_keywords": [
-        "தெரியுமா",
-        "prehistoric",
-        "cyber safety tamil",
-        "Did You Know",
-        "Tamil Facts",
         "1930 helpline",
-        "bank fraud",
-        "wangiri scam",
-        "saturn",
+        "Phone Settings",
         "space",
+        "solar",
+        "cyber safety tamil",
         "sharks",
-        "Tamil Nadu",
+        "Tamil Facts",
         "energy",
+        "Tamil Nadu",
+        "Battery Drain Fix",
+        "Did You Know",
+        "missed call scam",
+        "saturn",
         "evolution",
         "fact",
-        "solar",
-        "missed call scam",
-        "did you know"
+        "bank fraud",
+        "தெரியுமா",
+        "Tamil Tech Tips",
+        "prehistoric",
+        "did you know",
+        "wangiri scam",
+        "VJ Videos"
     ],
     "used_categories": {
         "🧠 Mind-Blowing Science Curiosities": 1,
         "📱 Digital Safety, Phone Secrets & Scam Alerts": 2,
-        "🇮🇳 Tamil Nadu & India Did You Know": 2
+        "🇮🇳 Tamil Nadu & India Did You Know": 2,
+        "📱 Tech & Smartphone Hacks": 1
     },
     "last_7_days_stories": [
         "https:// 450 மில்லியன் ஆண்டுகளாக சுறாக்கள் இருக்கிறதா? 🤯",
         "❌ +92 Missed Call Scam ₹300/நிமிடம் தெரியுமா?",
         "❌ Bluetooth ஆன்? உங்க லோகேஷன் லீக்க் ஆகுது! 😱 #shorts",
         "2 மில்லியன் குடும்பங்களுக்கு சோலார் பவர்! 😱 தெரியுமா?",
-        "⚠️ 3ஆம் நூற்றாண்டு தமிழ்? அதிர்ச்சி உண்மை! 😱"
+        "⚠️ 3ஆம் நூற்றாண்டு தமிழ்? அதிர்ச்சி உண்மை! 😱",
+        "பேட்டரி 10 நிமிடத்தில் 0%? இது தான் காரணம்! 🔋📉"
     ],
-    "total_uploaded": 5,
-    "last_upload": "2026-12-08",
+    "total_uploaded": 6,
+    "last_upload": "2026-12-09",
     "history": [
         {
             "date": "2026-12-08",
@@ -122,6 +130,21 @@
             "voice_used": "VJ_Cloned_Voice",
             "youtube_url": "https://youtu.be/gnEnUcJkTHI",
             "source_url": "https://en.wikipedia.org/wiki/Tamil_language#History"
+        },
+        {
+            "date": "2026-12-09",
+            "title": "பேட்டரி 10 நிமிடத்தில் 0%? இது தான் காரணம்! 🔋📉",
+            "news_headline": "Why Your Phone Battery Drains So Fast: The Hidden Culprit",
+            "category": "📱 Tech & Smartphone Hacks",
+            "keywords": [
+                "Tamil Tech Tips",
+                "Battery Drain Fix",
+                "Phone Settings",
+                "VJ Videos"
+            ],
+            "voice_used": "VJ_Cloned_Voice",
+            "youtube_url": "https://youtu.be/hCFGiuv_PEo",
+            "source_url": "https://www.theverge.com/phone-battery-drain"
         }
     ]
 }
