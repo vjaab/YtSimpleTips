@@ -147,3 +147,18 @@ def get_topic_selection_rules(insights_path: str = None) -> str:
         pass
     return TOPIC_SELECTION_RUBRIC + outlier_block
 
+
+LONGFORM_RETENTION_RULES = """
+LONG-FORM YOUTUBE RETENTION PLAYBOOK (from long-form-youtube + retention-scripting-guide):
+1. CONFIRM THE CLICK (First 15-20s):
+   - Cold open with ZERO greetings or throat-clearing. Immediately validate the title/thumbnail promise and state the stakes in plain spoken Tamil.
+   - Plant ONE master bookend mystery loop in Chapter 1 that only pays off in the final chapter.
+2. UNBROKEN OPEN-LOOP CHAIN ACROSS CHAPTERS:
+   - Never close a chapter's question without opening the next chapter's curiosity loop (micro-cliffhanger at the end of every chapter: "ஆனா இதவிட பெரிய ஆச்சரியம் அடுத்த பகுதியில இருக்கு...").
+3. MID-VIDEO SAG-POINT RE-HOOK (~45-60% mark, Chapter 3):
+   - Intentionally drop a counter-intuitive twist, myth-flip, or surprising everyday Tamil Nadu comparison right at the midpoint where viewers normally drop off.
+4. BOOKEND PAYOFF + CRISP OUTRO (Last 10-15s):
+   - Resolve the opening bookend mystery cleanly in the final chapter, then end with ONE short discussion question (no long rambling outro).
+"""
+
+

@@ -20,6 +20,11 @@ from config import GEMINI_FLASH_MODEL, get_gemini_client
 from did_you_know import _grounded_call, _extract_json, _avoid_list
 from longform_niches import LONGFORM_NICHES, LONGFORM_TARGET_SECONDS
 from topic_tracker import check_story_uniqueness
+from viral_skill_rules import (
+    LONGFORM_RETENTION_RULES,
+    YOUTUBE_SEO_METADATA_RULES,
+    get_topic_selection_rules,
+)
 
 FORMAT_ID = "longform"
 
@@ -99,7 +104,7 @@ EVERY topic MUST:
 
 DO NOT REPEAT ANY OF THESE ALREADY-COVERED TOPICS:
 {avoid_str}
-
+{get_topic_selection_rules()}
 Return ONLY a JSON array (no markdown) of 5 objects:
 [
   {{
@@ -320,7 +325,7 @@ STYLE (100% NATIVE SPOKEN TAMIL & UNIVERSAL TANGLISH):
 - Use commas for natural pauses and "..." before reveals so the voice-over breathes.
 - Short punchy sentences (mostly under 12 words). Write numbers as digits.
 - STRICT LENGTH: {min_words}-{max_words} words total across all chapters.
-
+""" + LONGFORM_RETENTION_RULES + """
 OUTPUT: Only the chapter headers ("### Title") and narration text. No brackets, emojis, timestamps, bullet points or extra commentary."""
 
 
@@ -605,7 +610,7 @@ Return ONLY JSON (no markdown):
 def generate_metadata(topic, niche, hook, category=""):
     res = _llm_json(LONGFORM_METADATA_PROMPT.format(
         niche_label=niche["label"], title=topic.get("title", ""), premise=topic.get("premise", ""), hook=hook,
-    ), category=category, task_type="metadata")
+    ) + "\n" + YOUTUBE_SEO_METADATA_RULES, category=category, task_type="metadata")
     res = res if isinstance(res, dict) else {}
 
     titles = [str(t).replace("<", "").replace(">", "").strip() for t in (res.get("title_variants") or []) if str(t).strip()]
