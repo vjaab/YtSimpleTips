@@ -440,7 +440,68 @@ def create_longform_video(audio_path, script_data, chunks, output_path=None):
     except Exception:
         pass
 
+    # ── STEP 5: Overlay Right-Bottom Circular Audio-Reactive Avatar PiP (3x: Start, Middle, End) ──
     if os.path.exists(output_path) and os.path.getsize(output_path) > 100000:
+        try:
+            import shutil, subprocess, tempfile
+            from config import ENABLE_CIRCULAR_AVATAR_PIP, AVATAR_PIP_SIZE
+            from ffmpeg_composer import (
+                pick_next_avatar_video,
+                _build_circular_pip_assets,
+                _build_avatar_three_windows,
+                _build_speaking_pulse_enable,
+            )
+            if ENABLE_CIRCULAR_AVATAR_PIP:
+                avatar_path = script_json.get("avatar_video_path") or pick_next_avatar_video()
+                if avatar_path and os.path.exists(avatar_path):
+                    work_dir = tempfile.mkdtemp(prefix="lf_pip_", dir=OUTPUT_DIR)
+                    try:
+                        size = int(AVATAR_PIP_SIZE)  # 260x260
+                        pip_x = FRAME_W - size - 48   # 1612 (right side on 1920x1080)
+                        pip_y = FRAME_H - size - 60   # 760  (right-bottom)
+                        ring_pad = 15
+                        ring_x = pip_x - ring_pad
+                        ring_y = pip_y - ring_pad
+                        mask_png, ring_png, pulse_png = _build_circular_pip_assets(work_dir, size=size, accent_color=accent_color)
+                        pip_windows, visible_enable = _build_avatar_three_windows(total_audio_duration, start_sec=3.0)
+                        pulse_enable = _build_speaking_pulse_enable(chunks, visible_enable)
+
+                        pip_out = os.path.join(work_dir, "longform_with_pip.mp4")
+                        fc_parts = [
+                            f"[1:v:0]crop='min(iw,ih)*0.92':'min(iw,ih)*0.92':'(iw-min(iw,ih)*0.92)/2':'ih*0.01',"
+                            f"scale={size}:{size}:flags=lanczos,fps=30,format=rgba,setsar=1[av_sq]",
+                            "[2:v]format=gray[av_m]",
+                            "[av_sq][av_m]alphamerge[av_circ]",
+                            f"[0:v][4:v]overlay={ring_x}:{ring_y}:shortest=1:enable='{pulse_enable}'[v_p1]",
+                            f"[v_p1][av_circ]overlay={pip_x}:{pip_y}:shortest=1:enable='{visible_enable}'[v_p2]",
+                            f"[v_p2][3:v]overlay={ring_x}:{ring_y}:shortest=1:enable='{visible_enable}'[v_out]",
+                        ]
+                        cmd = [
+                            "ffmpeg", "-y", "-v", "error",
+                            "-i", output_path,
+                            "-stream_loop", "-1", "-i", avatar_path,
+                            "-loop", "1", "-i", mask_png,
+                            "-loop", "1", "-i", ring_png,
+                            "-loop", "1", "-i", pulse_png,
+                            "-filter_complex", ";".join(fc_parts),
+                            "-map", "[v_out]", "-map", "0:a:0",
+                            "-c:v", "libx264", "-preset", "fast", "-crf", "20", "-pix_fmt", "yuv420p",
+                            "-c:a", "copy", "-movflags", "+faststart",
+                            pip_out,
+                        ]
+                        win_str = ", ".join(f"{a:.1f}-{b:.1f}s" for a, b in pip_windows)
+                        print(f"🎭 [longform_video] Adding right-bottom circular PiP (3x: {win_str}): {os.path.basename(avatar_path)} @ ({pip_x},{pip_y})...")
+                        res = subprocess.run(cmd, capture_output=True, text=True)
+                        if res.returncode == 0 and os.path.exists(pip_out) and os.path.getsize(pip_out) > 100000:
+                            os.replace(pip_out, output_path)
+                            print("✅ [longform_video] Right-bottom circular Avatar PiP applied!")
+                        else:
+                            print(f"⚠️ [longform_video] Circular PiP pass failed (keeping base video): {(res.stderr or '')[-250:]}")
+                    finally:
+                        shutil.rmtree(work_dir, ignore_errors=True)
+        except Exception as pip_err:
+            print(f"⚠️ [longform_video] Circular PiP skipped (keeping base video): {pip_err}")
+
         file_mb = os.path.getsize(output_path) / (1024 * 1024)
         print(f"🎉 [longform_video] Video rendering COMPLETE: {output_path} ({file_mb:.1f} MB)")
         return output_path

@@ -24,12 +24,12 @@ on:
       privacy:
         description: "YouTube upload privacy status"
         required: false
-        default: "unlisted"
+        default: "public"
         type: choice
         options:
+          - public
           - unlisted
           - private
-          - public
       dry_run:
         description: "Dry run (test compilation without uploading)"
         required: false
@@ -72,7 +72,7 @@ jobs:
       - name: Install System Dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-noto-cjk espeak-ng wget
+          sudo apt-get install -y ffmpeg fonts-noto-cjk fonts-noto-core libraqm0 libfribidi0 libharfbuzz0b espeak-ng wget
 
       - name: Verify FFmpeg Installation
         run: ffmpeg -version
@@ -118,7 +118,7 @@ jobs:
           fi
           # Model priorities
           echo "MODEL_PRIORITY_1=nvidia/nemotron-3-ultra-550b-a55b:free" >> .env
-          echo "MODEL_PRIORITY_2=poolside/laguna-s-2.1:free" >> .env
+          echo "MODEL_PRIORITY_2=qwen/qwen3-coder:free" >> .env
           echo "MODEL_PRIORITY_3=nvidia/nemotron-3.5-lightning:free" >> .env
           echo "MODEL_PRIORITY_4=inclusionai/ling-3.0-flash-fin:free" >> .env
           echo "MODEL_PRIORITY_5=Existing Gemini" >> .env
@@ -155,6 +155,7 @@ jobs:
           git add facts_log.json || echo "Facts log missing"
           if [ -d "logs" ]; then
             git add -f logs/*.txt 2>/dev/null || echo "No logs to commit"
+            git add -f logs/avatar_video_cursor.json 2>/dev/null || true
           fi
 
           if ! git diff --cached --quiet; then

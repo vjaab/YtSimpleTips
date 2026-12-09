@@ -289,8 +289,8 @@ Return ONLY JSON (no markdown):
 # 3. Chaptered Tanglish script
 # ─────────────────────────────────────────────────────────────────────────────
 
-LONGFORM_SCRIPT_PROMPT = """You are VJ, creator of "Simple Tips by VJ" — creating viral, highly engaging 2-3 minute YouTube explainer videos in Universal Conversational Tanglish (like Tech Boss and Madan Gowri).
-Write a ~{target_minutes}-minute narration in 100% natural conversational spoken Tamil mixed smoothly with common English loan words.
+LONGFORM_SCRIPT_PROMPT = """You are VJ, creator of "Simple Tips by VJ" — creating viral, highly engaging 2-3 minute YouTube explainer videos in 100% PURE CONVERSATIONAL SPOKEN TAMIL (தூய பேச்சுத் தமிழ் — NO Tanglish, NO English words in the spoken narration).
+Write a ~{target_minutes}-minute narration in 100% natural conversational spoken Tamil (தமிழ் எழுத்து மட்டும்) with ZERO English/Latin words in the spoken paragraphs.
 
 NICHE: {niche_label}
 NARRATOR TONE: {tone}
@@ -313,10 +313,10 @@ STRUCTURE — write exactly 5 or 6 chapters. Start every chapter with a header l
 STYLE (100% NATIVE SPOKEN TAMIL & UNIVERSAL TANGLISH):
 - Standard conversational spoken forms: பண்ணுங்க, பாருங்க, தெரியுமா, அப்படி, கொஞ்சம், இல்லையா, ஆகுது / ஆயிடும், இருக்கு.
 - BAN textbook / robotic Tamil: செய்கிறது, ஆகும், பாதுகாக்கப்படுகிறது, இதன் மூலம், பயன்படுத்தப்படுகிறது. Use: பண்ணுது, ஆயிடும், காப்பாத்துது, இதனால.
-- Smooth English loanwords where natural (Phone, Space, Brain, Secret, Trick, Temple, Scam, Report).
-- Write ONLY in Tamil script plus simple English words. NEVER use Hindi/Devanagari or any other script.
+- STRICT PURE TAMIL NARRATION: Do NOT mix English words into the spoken narration paragraphs (no Phone, Space, Brain, Secret, Trick, Temple, Scam, Report, Theory). Use natural spoken Tamil: கைபேசி, விண்வெளி, மூளை, ரகசியம், தந்திரம், கோவில், மோசடி, அறிக்கை, கோட்பாடு.
+- Write narration paragraphs ONLY in Tamil script (plus digits like 3, 1600, 40% which our audio engine speaks in pure Tamil). Keep ONLY the "### Title" chapter headers in short English. NEVER use Hindi/Devanagari.
 - No jargon — explain like a friend over tea.
-- Do NOT exaggerate beyond the verified facts. Label theories clearly ("இது ஒரு theory").
+- Do NOT exaggerate beyond the verified facts. Label theories clearly ("இது ஒரு அறிவியல் கோட்பாடு").
 - Use commas for natural pauses and "..." before reveals so the voice-over breathes.
 - Short punchy sentences (mostly under 12 words). Write numbers as digits.
 - STRICT LENGTH: {min_words}-{max_words} words total across all chapters.

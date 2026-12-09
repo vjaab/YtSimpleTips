@@ -322,7 +322,7 @@ def run_longform_pipeline(forced_niche=None, dry_run=False, privacy_status="unli
     return True
 
 
-def run_local(niche=None, dry_run=False, privacy="unlisted"):
+def run_local(niche=None, dry_run=False, privacy="public"):
     success = run_longform_pipeline(forced_niche=niche, dry_run=dry_run, privacy_status=privacy)
     if not success:
         print("❌ Longform pipeline failed.")
@@ -338,9 +338,9 @@ if __name__ == "__main__":
     )
     parser.add_argument("--dry-run", action="store_true", help="Simulate without uploading to YouTube.")
     parser.add_argument(
-        "--privacy", type=str, choices=["unlisted", "private", "public"],
-        default=os.environ.get("LONGFORM_PRIVACY", "unlisted").strip().lower() or "unlisted",
-        help="YouTube upload privacy status (default: 'unlisted' for manual review)"
+        "--privacy", type=str, choices=["public", "unlisted", "private"],
+        default=os.environ.get("LONGFORM_PRIVACY", "public").strip().lower() or "public",
+        help="YouTube upload privacy status (default: 'public')"
     )
     args = parser.parse_args()
 
