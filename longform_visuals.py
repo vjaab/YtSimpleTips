@@ -219,34 +219,52 @@ def resolve_longform_visuals(chunks, script_data):
 # ─────────────────────────────────────────────────────────────────────────────
 
 def generate_longform_thumbnails(script_data):
-    """Two 1280x720 thumbnail variants [A, B] with documentary backgrounds. Returns a list of paths."""
+    """
+    Two 1280x720 thumbnail variants [A, B] rendered via Playwright HTML/CSS
+    (with HarfBuzz Tamil shaping, non-duplicating text lint, presenter face badge,
+    Pillow fallback, and 320px feed-size legibility ranking). Returns ranked paths.
+    """
     import thumbnail_gen as tg
 
     niche = LONGFORM_NICHES.get(script_data.get("niche"), next(iter(LONGFORM_NICHES.values())))
     accent = tuple(niche["accent"])
     secondary = (15, 15, 22)
-    headline = script_data.get("original_news_headline") or script_data.get("title", "")
-    text = script_data.get("thumbnail_text") or niche["short_label"].upper()
+    title = script_data.get("title", "")
+    headline = script_data.get("original_news_headline") or title
+    text = tg.pick_non_duplicating_thumb_text(title, script_data)
+    face_uri = tg._extract_presenter_face_data_uri(script_data)
     stamp = time.strftime("%Y%m%d_%H%M%S")
 
     variants = [
-        (f"{headline}, {niche['ai_style']}", tg._LAYOUT_REGISTRY),
+        (f"{headline}, {niche['ai_style']}", "hero_left", tg._LAYOUT_REGISTRY),
         (f"dramatic close-up of the key subject of: {headline}, {niche['ai_style']}",
-         [tg._LAYOUT_REGISTRY[0], tg._LAYOUT_REGISTRY[2]]),   # Mystery Box / Spotlight Focus
+         "split_accent", [tg._LAYOUT_REGISTRY[0], tg._LAYOUT_REGISTRY[2]]),
     ]
     paths = []
-    for idx, (bg_prompt, registry) in enumerate(variants):
+    for idx, (bg_prompt, html_variant, registry) in enumerate(variants):
         try:
             bg = tg._generate_imagen_background(bg_prompt)
-            canvas = bg.convert("RGB").resize((tg.THUMB_W, tg.THUMB_H), Image.LANCZOS)
-            draw = ImageDraw.Draw(canvas)
-            _, layout_fn = random.choice(registry)
-            canvas = layout_fn(canvas, draw, text, headline, accent, secondary, niche["emoji"])
-            ImageDraw.Draw(canvas).rectangle([0, tg.THUMB_H - 6, tg.THUMB_W, tg.THUMB_H], fill=accent)
             out = os.path.join(OUTPUT_DIR, f"longform_thumbnail_{stamp}_{'AB'[idx]}.jpg")
-            canvas.convert("RGB").save(out, "JPEG", quality=95)
+            ok_html = tg.render_html_thumbnail_variant(
+                bg_pil=bg,
+                thumb_text=text,
+                out_path=out,
+                accent_color=accent,
+                variant=html_variant,
+                width=tg.THUMB_W,
+                height=tg.THUMB_H,
+                badge_text=niche["short_label"].upper(),
+                face_data_uri=face_uri,
+            )
+            if not ok_html:
+                canvas = bg.convert("RGB").resize((tg.THUMB_W, tg.THUMB_H), Image.LANCZOS)
+                draw = ImageDraw.Draw(canvas)
+                _, layout_fn = random.choice(registry)
+                canvas = layout_fn(canvas, draw, text, headline, accent, secondary, niche["emoji"])
+                ImageDraw.Draw(canvas).rectangle([0, tg.THUMB_H - 6, tg.THUMB_W, tg.THUMB_H], fill=accent)
+                canvas.convert("RGB").save(out, "JPEG", quality=95)
             paths.append(out)
             print(f"✅ [LONGFORM] Thumbnail variant {'AB'[idx]} saved: {out}")
         except Exception as e:
             print(f"⚠️ [LONGFORM] Thumbnail variant {'AB'[idx]} failed: {e}")
-    return paths
+    return tg.rank_thumbnails_by_legibility(paths)

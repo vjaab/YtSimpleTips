@@ -567,72 +567,312 @@ def pick_non_duplicating_thumb_text(title: str, script_json: dict) -> str:
     return "உண்மை இதுதான்!"
 
 
+def _extract_presenter_face_data_uri(script_json: dict = None, size: int = 230) -> str | None:
+    """
+    Extracts frame 0 of the active presenter video (assets/video/*.mp4) with top-aligned
+    full face+hair square framing and returns a base64 PNG data URI for HTML thumbnails.
+    """
+    import base64
+    import io
+    try:
+        import cv2
+        meta = script_json or {}
+        vpath = meta.get("avatar_video_path") or meta.get("kaggle_lipsync_path")
+        if not (vpath and os.path.exists(vpath)):
+            vdir = os.path.join(ASSETS_DIR, "video")
+            if os.path.isdir(vdir):
+                mp4s = sorted(os.path.join(vdir, f) for f in os.listdir(vdir) if f.lower().endswith(".mp4"))
+                vpath = mp4s[0] if mp4s else None
+        if not (vpath and os.path.exists(vpath)):
+            return None
+
+        cap = cv2.VideoCapture(vpath)
+        ok, frame = cap.read()
+        cap.release()
+        if not ok or frame is None:
+            return None
+
+        h, w = frame.shape[:2]
+        side = int(min(w, h) * 0.92)
+        x1 = max(0, (w - side) // 2)
+        y1 = max(0, int(h * 0.01))
+        crop = frame[y1:min(h, y1 + side), x1:min(w, x1 + side)]
+        rgb = cv2.cvtColor(crop, cv2.COLOR_BGR2RGB)
+        pil_face = Image.fromarray(rgb).resize((size, size), Image.LANCZOS)
+        buf = io.BytesIO()
+        pil_face.save(buf, format="PNG")
+        return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+    except Exception:
+        return None
+
+
+def render_html_thumbnail_variant(
+    bg_pil: Image.Image,
+    thumb_text: str,
+    out_path: str,
+    accent_color: tuple = (0, 212, 255),
+    variant: str = "hero_left",
+    width: int = THUMB_W,
+    height: int = THUMB_H,
+    badge_text: str = "",
+    face_data_uri: str = None,
+) -> bool:
+    """
+    Deterministically renders a high-CTR YouTube thumbnail (1280x720 or 1080x1920)
+    via Playwright Chromium HTML/CSS with 100% HarfBuzz NotoSansTamil shaping,
+    safe-zone guards (keeps bottom-right duration pill clear), and optional circular
+    presenter face badge. Returns True on success, False to fall back to Pillow.
+    """
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        return False
+
+    import base64
+    import html as _html
+    import io
+    from config import FONTS_DIR
+
+    r, g, b = accent_color
+    buf = io.BytesIO()
+    bg_pil.convert("RGB").resize((width, height), Image.LANCZOS).save(buf, format="JPEG", quality=90)
+    bg_uri = "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+
+    tamil_font = os.path.abspath(os.path.join(FONTS_DIR, "NotoSansTamil-Bold.ttf"))
+    latin_font = os.path.abspath(os.path.join(FONTS_DIR, "Montserrat-ExtraBold.ttf"))
+    text_esc = _html.escape(str(thumb_text or "").strip())
+    badge_esc = _html.escape(str(badge_text or "").strip()[:26])
+    n_chars = len(str(thumb_text or ""))
+    font_px = 86 if n_chars <= 16 else (72 if n_chars <= 28 else 58)
+
+    if variant == "dramatic_center":
+        align_css = "align-items:center; text-align:center; justify-content:center; padding: 60px 100px 100px;"
+        grad_css = "linear-gradient(180deg, rgba(6,8,16,0.45) 0%, rgba(6,8,16,0.78) 55%, rgba(6,8,16,0.92) 100%)"
+    elif variant == "split_accent":
+        align_css = "align-items:flex-start; text-align:left; justify-content:flex-end; padding: 60px 320px 84px 70px;"
+        grad_css = f"linear-gradient(125deg, rgba(6,8,16,0.92) 0%, rgba(6,8,16,0.68) 55%, rgba({r},{g},{b},0.28) 100%)"
+    else:  # hero_left
+        align_css = "align-items:flex-start; text-align:left; justify-content:center; padding: 60px 340px 90px 72px;"
+        grad_css = "linear-gradient(90deg, rgba(6,8,16,0.94) 0%, rgba(6,8,16,0.72) 56%, rgba(6,8,16,0.22) 100%)"
+
+    face_html = ""
+    if face_data_uri and variant != "dramatic_center":
+        # Positioned upper-right so bottom-right YouTube timestamp badge stays 100% unobstructed
+        face_html = f"""
+        <div class="face-ring">
+          <img src="{face_data_uri}" />
+        </div>"""
+
+    html_doc = f"""<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face {{
+    font-family: 'NotoSansTamil';
+    src: url('file://{tamil_font}') format('truetype');
+    font-weight: 700;
+  }}
+  @font-face {{
+    font-family: 'MontserratExtraBold';
+    src: url('file://{latin_font}') format('truetype');
+    font-weight: 800;
+  }}
+  * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+  html, body {{ width: {width}px; height: {height}px; overflow: hidden; background: #060810; }}
+  .wrap {{
+    position: relative;
+    width: {width}px;
+    height: {height}px;
+    background-image: url('{bg_uri}');
+    background-size: cover;
+    background-position: center;
+    font-family: 'NotoSansTamil', 'MontserratExtraBold', sans-serif;
+  }}
+  .scrim {{
+    position: absolute;
+    inset: 0;
+    background: {grad_css};
+  }}
+  .content {{
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    {align_css}
+  }}
+  .badge {{
+    display: inline-block;
+    padding: 10px 24px;
+    border-radius: 12px;
+    background: rgb({r},{g},{b});
+    color: #080b14;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    box-shadow: 0 8px 24px rgba({r},{g},{b},0.45);
+  }}
+  .headline {{
+    font-size: {font_px}px;
+    font-weight: 800;
+    line-height: 1.18;
+    color: #FFFFFF;
+    text-shadow:
+      -3px -3px 0 rgba(0,0,0,0.95),
+       3px -3px 0 rgba(0,0,0,0.95),
+      -3px  3px 0 rgba(0,0,0,0.95),
+       3px  3px 0 rgba(0,0,0,0.95),
+       0px 10px 28px rgba(0,0,0,0.9);
+  }}
+  .accent-strip {{
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 8px;
+    background: rgb({r},{g},{b});
+    z-index: 3;
+  }}
+  .face-ring {{
+    position: absolute;
+    right: 54px;
+    top: 50%;
+    transform: translateY(-56%);
+    width: 244px;
+    height: 244px;
+    border-radius: 50%;
+    padding: 7px;
+    background: linear-gradient(135deg, rgb({r},{g},{b}), #ffffff);
+    box-shadow: 0 0 38px rgba({r},{g},{b},0.65), 0 18px 42px rgba(0,0,0,0.75);
+    z-index: 3;
+  }}
+  .face-ring img {{
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+  }}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="scrim"></div>
+    <div class="content">
+      {f'<div class="badge">{badge_esc}</div>' if badge_esc else ''}
+      <div class="headline">{text_esc}</div>
+    </div>
+    {face_html}
+    <div class="accent-strip"></div>
+  </div>
+</body>
+</html>"""
+
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            page = browser.new_page(viewport={"width": width, "height": height})
+            page.set_content(html_doc, wait_until="load")
+            page.evaluate("() => document.fonts.ready")
+            page.screenshot(path=out_path, type="jpeg", quality=94)
+            browser.close()
+        return os.path.exists(out_path) and os.path.getsize(out_path) > 5000
+    except Exception as e:
+        print(f"⚠️ [thumbnail_gen] Playwright HTML thumbnail failed ({e}); using Pillow fallback.")
+        return False
+
+
+def score_thumbnail_legibility(image_path: str) -> float:
+    """
+    Automated 320px feed-size contrast & legibility audit (inspired by pm-claude-skills).
+    Downscales thumbnail to YouTube mobile/home feed width (320px) and scores 0-100
+    from luminance contrast, Laplacian edge sharpness, and color vibrancy.
+    """
+    try:
+        import cv2
+        import numpy as np
+        img = cv2.imread(image_path)
+        if img is None:
+            return 0.0
+        h, w = img.shape[:2]
+        feed_w = 320
+        feed_h = max(1, int(round(h * (feed_w / float(w)))))
+        small = cv2.resize(img, (feed_w, feed_h), interpolation=cv2.INTER_AREA)
+
+        gray = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY).astype(np.float32)
+        rms_contrast = float(np.std(gray))  # ideal ~55-85
+        sharpness = float(cv2.Laplacian(gray, cv2.CV_32F).var())  # higher = crisper text edges
+        hsv = cv2.cvtColor(small, cv2.COLOR_BGR2HSV)
+        sat_mean = float(np.mean(hsv[:, :, 1]))  # ideal ~70-150
+
+        c_score = min(45.0, (rms_contrast / 75.0) * 45.0)
+        s_score = min(35.0, (min(sharpness, 1200.0) / 1200.0) * 35.0)
+        v_score = min(20.0, (sat_mean / 120.0) * 20.0)
+        return round(c_score + s_score + v_score, 1)
+    except Exception:
+        return 0.0
+
+
+def rank_thumbnails_by_legibility(paths: list[str]) -> list[str]:
+    """Scores each thumbnail at 320px feed size and returns them ordered best-first."""
+    if not paths:
+        return paths
+    scored = [(score_thumbnail_legibility(p), p) for p in paths]
+    scored.sort(key=lambda x: x[0], reverse=True)
+    summary = ", ".join(f"{os.path.basename(p)}={sc:.1f}" for sc, p in scored)
+    print(f"🔎 [thumbnail_gen] 320px feed-size legibility audit: {summary} → winner: {os.path.basename(scored[0][1])}")
+    return [p for _, p in scored]
+
+
 def generate_thumbnail(script_json):
     """
-    Generates three CTR-boosting infotainment thumbnail variants:
-    - Variant A: Current style (3D cartoon background visual + text layout).
-    - Variant B: Close-up 3D cartoon character face with high-contrast text overlay.
-    - Variant C: Split-screen comparison layout (before/after).
-    Returns [pathA, pathB, pathC].
+    Generates three CTR-boosting infotainment thumbnail variants using Playwright HTML/CSS
+    (with HarfBuzz Tamil shaping + presenter face badge, falling back to Pillow), then
+    ranks them via 320px feed-size legibility audit so index 0 is the sharpest variant.
+    Returns [best_path, ...].
     """
     title = script_json.get("title", "சுவாரசியமான தகவல்")
     headline = script_json.get("original_news_headline", title)
     thumb_text = pick_non_duplicating_thumb_text(title, script_json)
     accent_color, secondary_color, cat_emoji = _get_accent_colors(script_json)
-    
+    face_uri = _extract_presenter_face_data_uri(script_json)
+    badge_text = str(script_json.get("number_hook") or "").strip()
+    if badge_text.lower() == thumb_text.lower():
+        badge_text = "தெரியுமா?"
+
     today_str = datetime.now().strftime("%Y%m%d_%H%M%S")
     paths = []
-    
-    # ── VARIANT A: CURRENT STYLE ──
-    print("🎨 Generating Thumbnail Variant A (Standard)...")
-    bg_a = _generate_imagen_background(headline)
-    canvas_a = bg_a.resize((THUMB_W, THUMB_H), Image.LANCZOS)
-    draw_a = ImageDraw.Draw(canvas_a)
-    layout_name_a, layout_fn_a = random.choice(_LAYOUT_REGISTRY)
-    canvas_a = layout_fn_a(canvas_a, draw_a, thumb_text, headline, accent_color, secondary_color, cat_emoji)
-    
-    # Add bottom accent branding bar
+
+    specs = [
+        ("A", headline, "hero_left", random.choice(_LAYOUT_REGISTRY)[1]),
+        ("B", f"dramatic high-contrast close-up visual of: {headline}, cinematic 8k documentary lighting", "dramatic_center", random.choice([_layout_mystery_box, _layout_spotlight_focus])),
+        ("C", f"split-screen dramatic contrast visual illustrating: {headline}, sharp rim lighting", "split_accent", _layout_split_screen),
+    ]
     r, g, b = accent_color
-    draw_a = ImageDraw.Draw(canvas_a)
-    draw_a.rectangle([0, THUMB_H-6, THUMB_W, THUMB_H], fill=(r, g, b, 255))
-    
-    out_path_a = os.path.join(OUTPUT_DIR, f"thumbnail_{today_str}_A.jpg")
-    canvas_a.save(out_path_a, "JPEG", quality=95)
-    paths.append(out_path_a)
-    print(f"✅ Variant A saved to: {out_path_a}")
-    
-    # ── VARIANT B: CLOSE-UP PORTRAIT ──
-    print("🎨 Generating Thumbnail Variant B (Close-up Face)...")
-    bg_prompt_b = f"Close-up of a shocked South Indian Tamil character looking at the screen, Pixar 3D cartoon style, expressive eyes, clay textures, cinematic lighting, depth of field, {headline}"
-    bg_b = _generate_imagen_background(bg_prompt_b)
-    canvas_b = bg_b.resize((THUMB_W, THUMB_H), Image.LANCZOS)
-    draw_b = ImageDraw.Draw(canvas_b)
-    # For Variant B, use either Spotlight Focus or Mystery Box to highlight the face
-    layout_fn_b = random.choice([_layout_mystery_box, _layout_spotlight_focus])
-    canvas_b = layout_fn_b(canvas_b, draw_b, thumb_text, headline, accent_color, secondary_color, cat_emoji)
-    
-    draw_b = ImageDraw.Draw(canvas_b)
-    draw_b.rectangle([0, THUMB_H-6, THUMB_W, THUMB_H], fill=(r, g, b, 255))
-    
-    out_path_b = os.path.join(OUTPUT_DIR, f"thumbnail_{today_str}_B.jpg")
-    canvas_b.save(out_path_b, "JPEG", quality=95)
-    paths.append(out_path_b)
-    print(f"✅ Variant B saved to: {out_path_b}")
-    
-    # ── VARIANT C: SPLIT-SCREEN COMPARISON ──
-    print("🎨 Generating Thumbnail Variant C (Split-Screen)...")
-    bg_prompt_c = f"A split screen comparison showing a bad state on the left and a perfect good state on the right, Pixar 3D cartoon style, clay textures, high contrast, {headline}"
-    bg_c = _generate_imagen_background(bg_prompt_c)
-    canvas_c = bg_c.resize((THUMB_W, THUMB_H), Image.LANCZOS)
-    draw_c = ImageDraw.Draw(canvas_c)
-    canvas_c = _layout_split_screen(canvas_c, draw_c, thumb_text, headline, accent_color, secondary_color, cat_emoji)
-    
-    draw_c = ImageDraw.Draw(canvas_c)
-    draw_c.rectangle([0, THUMB_H-6, THUMB_W, THUMB_H], fill=(r, g, b, 255))
-    
-    out_path_c = os.path.join(OUTPUT_DIR, f"thumbnail_{today_str}_C.jpg")
-    canvas_c.save(out_path_c, "JPEG", quality=95)
-    paths.append(out_path_c)
-    print(f"✅ Variant C saved to: {out_path_c}")
-    
-    return paths
+    for label, bg_prompt, html_variant, pil_layout_fn in specs:
+        print(f"🎨 Generating Thumbnail Variant {label} ({html_variant})...")
+        bg = _generate_imagen_background(bg_prompt)
+        out_path = os.path.join(OUTPUT_DIR, f"thumbnail_{today_str}_{label}.jpg")
+        ok_html = render_html_thumbnail_variant(
+            bg_pil=bg,
+            thumb_text=thumb_text,
+            out_path=out_path,
+            accent_color=accent_color,
+            variant=html_variant,
+            width=THUMB_W,
+            height=THUMB_H,
+            badge_text=badge_text,
+            face_data_uri=face_uri,
+        )
+        if not ok_html:
+            canvas = bg.resize((THUMB_W, THUMB_H), Image.LANCZOS)
+            draw = ImageDraw.Draw(canvas)
+            canvas = pil_layout_fn(canvas, draw, thumb_text, headline, accent_color, secondary_color, cat_emoji)
+            ImageDraw.Draw(canvas).rectangle([0, THUMB_H - 6, THUMB_W, THUMB_H], fill=(r, g, b, 255))
+            canvas.save(out_path, "JPEG", quality=95)
+        paths.append(out_path)
+        print(f"✅ Variant {label} saved to: {out_path}")
+
+    return rank_thumbnails_by_legibility(paths)
