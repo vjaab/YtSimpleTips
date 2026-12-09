@@ -1300,6 +1300,8 @@ def _mix_and_master_audio(voice_path, bgm_path, output_duration, output_path, sf
                 sfx_gains = {
                     "woosh": -12, "pop": -8, "glitch": -14,
                     "boom": -10, "ding": -11, "drop": -11, "riser": -13, "tick": -12,
+                    "alert": -11, "notify": -10, "chaching": -12, "check": -11,
+                    "buzz": -12, "question": -11, "impact": -10, "appear": -12,
                 }
                 for event in sfx_events:
                     time_ms = int(event["time_ms"])
@@ -1330,6 +1332,8 @@ def _mix_and_master_audio(voice_path, bgm_path, output_duration, output_path, sf
                 sfx_gains = {
                     "woosh": -12, "pop": -8, "glitch": -14,
                     "boom": -10, "ding": -11, "drop": -11, "riser": -13, "tick": -12,
+                    "alert": -11, "notify": -10, "chaching": -12, "check": -11,
+                    "buzz": -12, "question": -11, "impact": -10, "appear": -12,
                 }
                 for event in sfx_events:
                     time_ms = int(event["time_ms"])
@@ -1508,20 +1512,36 @@ def create_video(audio_path, script_json, chunks, output_path=None):
             })
             last_transition_sfx_time = boundary_t
             
-    # ── STORY-BEAT CC0 SFX CUES (boom on hook, riser before twist, drop on reveal, ding on numbers) ──
+    # ── STORY-BEAT CC0 SFX CUES (boom/impact, riser/drop/check, notify/alert/chaching/buzz/question/ding) ──
     if audio_duration >= 6.0:
         sfx_events.append({"time_ms": 150, "type": "boom"})
     if audio_duration >= 15.0:
         sfx_events.append({"time_ms": int(audio_duration * 0.62 * 1000), "type": "riser"})
-        sfx_events.append({"time_ms": int(audio_duration * 0.72 * 1000), "type": "drop"})
+        sfx_events.append({"time_ms": int(audio_duration * 0.72 * 1000), "type": "check"})
 
-    last_ding_time = -9.0
+    last_cue_time = -9.0
     for chunk in chunks:
         c_text = str(chunk.get("text", ""))
+        c_low = c_text.lower()
         c_start = float(chunk.get("start", 0.0))
-        if c_start > 1.5 and re.search(r"\d", c_text) and (c_start - last_ding_time >= 4.0):
-            sfx_events.append({"time_ms": int(c_start * 1000), "type": "ding"})
-            last_ding_time = c_start
+        if c_start <= 1.5 or (c_start - last_cue_time < 3.8):
+            continue
+        cue_type = None
+        if any(k in c_low for k in ("whatsapp", "sms", "otp", "மெசேஜ்", "ஓடிபி", "வாட்ஸ்அப்", "லிங்க்")):
+            cue_type = "notify"
+        elif any(k in c_low for k in ("scam", "fraud", "danger", "alert", "மோசடி", "ஆபத்து", "எச்சரிக்கை")):
+            cue_type = "alert"
+        elif any(k in c_low for k in ("₹", "rupee", "money", "bank", "upi", "ரூபாய்", "பணம்", "கோடி", "லட்சம்", "சேமிப்பு")):
+            cue_type = "chaching"
+        elif any(k in c_low for k in ("wrong", "myth", "fake", "தவறு", "பொய்")):
+            cue_type = "buzz"
+        elif "?" in c_text or "தெரியுமா" in c_text:
+            cue_type = "question"
+        elif re.search(r"\d", c_text):
+            cue_type = "ding"
+        if cue_type:
+            sfx_events.append({"time_ms": int(c_start * 1000), "type": cue_type})
+            last_cue_time = c_start
 
     # Compile Alert/Keyword SFX with 2.0s cooldown
     last_alert_sfx_time = -9.0

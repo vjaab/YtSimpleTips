@@ -88,7 +88,9 @@ def _pick_scene_template(
     txt = str(text or "").lower()
     candidate = None
 
-    if any(k in txt for k in ("space", "planet", "earth", "moon", "sun", "brain", "heart", "science", "விண்வெளி", "பூமி", "நிலா", "மூளை", "இதயம்", "அறிவியல்")):
+    if any(k in txt for k in ("whatsapp", "sms", "otp", "upi", "link", "message", "scam", "fraud", "மோசடி", "மெசேஜ்", "ஓடிபி", "லிங்க்", "வாட்ஸ்அப்")):
+        candidate = "whatsapp_scam_chat"
+    elif any(k in txt for k in ("space", "planet", "earth", "moon", "sun", "brain", "heart", "science", "விண்வெளி", "பூமி", "நிலா", "மூளை", "இதயம்", "அறிவியல்")):
         candidate = "kurzgesagt_space"
     elif any(k in txt for k in ("km", "mile", "city", "route", "map", "country", "india", "world", "travel", "தூரம்", "நகரம்", "நாடு", "பயணம்", "உலகம்")):
         candidate = "map_route"
@@ -416,6 +418,35 @@ def _build_scene_markup(
         </div>
         <div class="glass-card anim-rise">
           <div class="main-text" style="font-size:{f_md}px">{rich_text}</div>
+        </div>
+      </div>
+    </div>"""
+
+    if template == "whatsapp_scam_chat":
+        sender_lbl = anchor_esc if anchor_esc else "UNKNOWN SENDER"
+        return f"""
+    <div id="{cid}" class="clip scene-wrap" data-start="{start:.3f}" data-duration="{dur:.3f}" data-track-index="1">
+      <div class="stage" style="gap:24px">
+        <div class="wa-phone anim-pop">
+          <div class="wa-header">
+            <div class="wa-avatar">!</div>
+            <div class="wa-meta">
+              <div class="wa-name">{sender_lbl}</div>
+              <div class="wa-sub">typing...</div>
+            </div>
+            <div class="wa-dot"></div>
+          </div>
+          <div class="wa-body">
+            <div class="wa-bubble wa-in anim-left">
+              <div class="wa-msg">{rich_text}</div>
+              <div class="wa-time">10:42 AM</div>
+            </div>
+            <div class="wa-bubble wa-reply anim-rise">
+              <div class="wa-msg">Wait... இது உண்மையா? 🤔</div>
+              <div class="wa-time">10:42 AM ✓✓</div>
+            </div>
+          </div>
+          <div class="wa-alert-stamp anim-slam">⚠ SCAM ALERT</div>
         </div>
       </div>
     </div>"""
@@ -1008,6 +1039,106 @@ def _build_full_short_html(
   .stick-arm {{
     transform-origin: 175px 158px;
     animation: kfArmPoint 0.7s ease-in-out 0.15s infinite alternate;
+  }}
+  .wa-phone {{
+    position: relative;
+    width: 100%;
+    max-width: {card_max_w}px;
+    border-radius: 30px;
+    background: #0b141a;
+    border: 2.5px solid rgba(255,255,255,0.16);
+    box-shadow: 0 26px 64px rgba(0,0,0,0.82);
+    overflow: hidden;
+    text-align: left;
+  }}
+  .wa-header {{
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 22px 28px;
+    background: #1f2c34;
+    border-bottom: 1.5px solid rgba(255,255,255,0.08);
+  }}
+  .wa-avatar {{
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: #EF4444;
+    color: #FFFFFF;
+    font-family: 'MontserratExtraBold', sans-serif;
+    font-size: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }}
+  .wa-name {{
+    font-family: 'MontserratExtraBold', 'NotoSansTamil', sans-serif;
+    font-size: 26px;
+    color: #E9EDEF;
+  }}
+  .wa-sub {{
+    font-size: 20px;
+    color: #25D366;
+    margin-top: 2px;
+  }}
+  .wa-dot {{
+    margin-left: auto;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #EF4444;
+    box-shadow: 0 0 16px #EF4444;
+  }}
+  .wa-body {{
+    padding: 32px 28px 44px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }}
+  .wa-bubble {{
+    max-width: 86%;
+    padding: 22px 26px;
+    border-radius: 22px;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.45);
+  }}
+  .wa-in {{
+    align-self: flex-start;
+    background: #202c33;
+    border-top-left-radius: 6px;
+    border-left: 5px solid #EF4444;
+  }}
+  .wa-reply {{
+    align-self: flex-end;
+    background: #005c4b;
+    border-top-right-radius: 6px;
+  }}
+  .wa-msg {{
+    font-size: 38px;
+    font-weight: 800;
+    line-height: 1.35;
+    color: #F8FAFC;
+  }}
+  .wa-time {{
+    font-family: 'MontserratExtraBold', sans-serif;
+    font-size: 18px;
+    color: rgba(255,255,255,0.55);
+    text-align: right;
+    margin-top: 8px;
+  }}
+  .wa-alert-stamp {{
+    position: absolute;
+    right: 26px;
+    bottom: 22px;
+    padding: 10px 24px;
+    border-radius: 12px;
+    background: #DC2626;
+    border: 2.5px solid #FCA5A5;
+    color: #FFFFFF;
+    font-family: 'MontserratExtraBold', sans-serif;
+    font-size: 24px;
+    letter-spacing: 1.6px;
+    transform: rotate(-4deg);
+    box-shadow: 0 10px 28px rgba(220,38,38,0.55);
   }}
 
   @keyframes kfStepRise {{
