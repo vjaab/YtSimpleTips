@@ -25,7 +25,16 @@ from config import (
     GEMINI_API_KEYS, GEMINI_FLASH_MODEL,
 )
 from topic_tracker import load_tracker, check_story_uniqueness
-from viral_skill_rules import VIRAL_SHORTS_SCRIPT_RULES, VIRAL_SHORTS_STORYBOARD_RULES, YOUTUBE_SEO_METADATA_RULES, pick_story_flow, get_topic_selection_rules
+from viral_skill_rules import (
+    VIRAL_SHORTS_SCRIPT_RULES,
+    VIRAL_SHORTS_STORYBOARD_RULES,
+    YOUTUBE_SEO_METADATA_RULES,
+    pick_story_flow,
+    pick_hook_formula,
+    get_channel_voice_rules,
+    score_tamil_hook,
+    get_topic_selection_rules,
+)
 
 FORMAT_ID = "did_you_know"
 
@@ -404,6 +413,7 @@ def _word_count(text):
 def _write_script(client, fact, category):
     from gemini_script import call_gemini_api, sanitize_script_against_ai_cliches
     min_w, max_w = DYK_WORD_RANGE
+    seed = fact.get("title") or fact.get("claim") or category
     prompt = DYK_SCRIPT_PROMPT.format(
         claim=fact.get("claim", ""),
         number_hook=fact.get("number_hook", "") or "(take it from the claim)",
@@ -412,7 +422,7 @@ def _write_script(client, fact, category):
         tamil_connection=fact.get("tamil_connection", "") or "(pick a natural everyday comparison)",
         min_words=min_w,
         max_words=max_w,
-    ) + pick_story_flow(fact.get("title") or fact.get("claim") or category)
+    ) + pick_story_flow(seed) + pick_hook_formula(seed) + get_channel_voice_rules()
     for attempt in range(2):
         raw = call_gemini_api(client, prompt, model=GEMINI_FLASH_MODEL, prefer_fallback=True,
                               category=category, task_type="script_writer", expect_json=False)
@@ -427,6 +437,9 @@ def _write_script(client, fact, category):
             prompt += "\n\nPREVIOUS ATTEMPT CONTAINED HINDI/OTHER SCRIPT CHARACTERS. Use ONLY Tamil script and English."
             continue
         if min_w - 10 <= words <= max_w + 10:
+            first_line = re.split(r"[.!?\n]", text)[0].strip()
+            hs = score_tamil_hook(first_line)
+            print(f"🎯 [DYK:hookscore] {hs['verdict']}/100 ({hs['band']}) | weakest={hs['weakest']}")
             return text
         print(f"⚠️ [DYK] Script length {words} words outside {min_w}-{max_w}. Retrying...")
         prompt += f"\n\nPREVIOUS ATTEMPT HAD {words} WORDS. It MUST be {min_w}-{max_w} words."

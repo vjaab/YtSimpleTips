@@ -12,7 +12,16 @@ from config import (
 )
 from topic_tracker import load_tracker, check_story_uniqueness, check_cooldowns
 from ecosystem_logic import get_slot_info, get_category_prompt_enhancement
-from viral_skill_rules import VIRAL_SHORTS_SCRIPT_RULES, VIRAL_SHORTS_STORYBOARD_RULES, YOUTUBE_SEO_METADATA_RULES, pick_story_flow, get_topic_selection_rules
+from viral_skill_rules import (
+    VIRAL_SHORTS_SCRIPT_RULES,
+    VIRAL_SHORTS_STORYBOARD_RULES,
+    YOUTUBE_SEO_METADATA_RULES,
+    pick_story_flow,
+    pick_hook_formula,
+    get_channel_voice_rules,
+    score_tamil_hook,
+    get_topic_selection_rules,
+)
 
 # ── PROMPT TEMPLATES (NATURAL HUMANIZED TAMIL SHORTS AGENTIC LOOP) ────────────
 
@@ -1096,6 +1105,7 @@ def pick_and_generate_script(articles=None, extra_instruction="", forced_article
             selected_url = topic_data_res.get("source_url", "https://en.wikipedia.org")
             
             # Step 2: Generate script using standard SCRIPT_GENERATION_PROMPT
+            seed_topic = topic_data_res.get("topic") or selected_category
             script_writer_prompt = PIPELINE_PROMPTS["script_writer"].format(
                 topic=topic_data_res.get("topic"),
                 hook_question=topic_data_res.get("hook_question"),
@@ -1103,7 +1113,7 @@ def pick_and_generate_script(articles=None, extra_instruction="", forced_article
                 real_world_example=topic_data_res.get("real_world_example"),
                 surprising_fact=topic_data_res.get("surprising_fact"),
                 target_segment=topic_data_res.get("target_segment", "all")
-            ) + "\n" + VIRAL_SHORTS_SCRIPT_RULES + pick_story_flow(topic_data_res.get("topic") or selected_category)
+            ) + "\n" + VIRAL_SHORTS_SCRIPT_RULES + pick_story_flow(seed_topic) + pick_hook_formula(seed_topic) + get_channel_voice_rules()
             print("📝 [AGENT 1] Script Writer Agent: Generating script via prioritized models...")
             script_text = None
             try:

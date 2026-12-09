@@ -24,6 +24,7 @@ from viral_skill_rules import (
     LONGFORM_RETENTION_RULES,
     YOUTUBE_SEO_METADATA_RULES,
     get_topic_selection_rules,
+    get_channel_voice_rules,
 )
 
 FORMAT_ID = "longform"
@@ -325,7 +326,7 @@ STYLE (100% NATIVE SPOKEN TAMIL & UNIVERSAL TANGLISH):
 - Use commas for natural pauses and "..." before reveals so the voice-over breathes.
 - Short punchy sentences (mostly under 12 words). Write numbers as digits.
 - STRICT LENGTH: {min_words}-{max_words} words total across all chapters.
-""" + LONGFORM_RETENTION_RULES + """
+""" + LONGFORM_RETENTION_RULES + get_channel_voice_rules() + """
 OUTPUT: Only the chapter headers ("### Title") and narration text. No brackets, emojis, timestamps, bullet points or extra commentary."""
 
 

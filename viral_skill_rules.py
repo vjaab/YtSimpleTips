@@ -104,6 +104,117 @@ def pick_story_flow(seed_text: str = "") -> str:
     return f"\nNARRATIVE STORY FLOW FOR THIS VIDEO — '{name}':\n- {guidance}\n"
 
 
+# ── PROVEN HOOK FORMULAS (adapted from Jakeschincariol/youtube-agent-skill hooks.json) ──
+HOOK_FORMULAS = [
+    ("The Statistic", "Open with a surprising verified number stated flat, then immediately state its consequence for the viewer."),
+    ("The Mistake", "Name a common everyday mistake the viewer is probably making right now (phone, money, health, kitchen)."),
+    ("Contrarian Flip", "State widely accepted common advice in one short clause, then sharply flip it with verified truth."),
+    ("The Reveal", "Promise one specific hidden mechanism or proof that will be revealed on screen within seconds."),
+    ("The Warning", "Call out a real cost, scam, or risk the viewer could face today if they ignore one specific detail."),
+    ("The Question", "Ask the exact sharp curiosity question viewers wonder about in daily life, ending on an open loop."),
+    ("Before & After", "Contrast two vivid states (how it looks vs. what actually happens underneath) in the first sentence."),
+    ("The Teardown", "Frame the video as taking apart a familiar object, habit, or system to expose its hidden secret."),
+    ("The Clock", "Bound the surprising payoff in a crisp time window (seconds, minutes, or one daily habit)."),
+    ("The Superlative", "Lead with one verified extreme (fastest, rarest, smallest, oldest) and immediately prove what it beats."),
+    ("Hidden Cost", "Spotlight a tiny overlooked detail that quietly drains money, battery, time, or health."),
+    ("Instant Proof", "Start right at the jaw-dropping outcome first, then rewind to explain how it actually works."),
+]
+
+
+def pick_hook_formula(seed_text: str = "") -> str:
+    """Deterministically selects a proven opening hook formula (from youtube-agent-skill) for variety."""
+    import hashlib
+    from datetime import datetime
+    key = f"hook|{seed_text or ''}|{datetime.now().strftime('%Y-%m-%d')}"
+    idx = int(hashlib.md5(key.encode("utf-8")).hexdigest(), 16) % len(HOOK_FORMULAS)
+    name, shape = HOOK_FORMULAS[idx]
+    return f"\nOPENING HOOK FORMULA FOR THIS VIDEO — '{name}':\n- {shape}\n- Rule: Confirm the title promise in sentence 1, keep ONE concrete idea, and address the viewer directly.\n"
+
+
+_VOICE_CACHE = None
+
+
+def get_channel_voice_rules(voice_path: str = None) -> str:
+    """Loads the channel voice profile from voice.md (youtube-agent-skill pattern) for prompt injection."""
+    global _VOICE_CACHE
+    import os
+    if voice_path is None and _VOICE_CACHE is not None:
+        return _VOICE_CACHE
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    vpath = voice_path or os.path.join(base_dir, "voice.md")
+    if not os.path.exists(vpath):
+        return ""
+    try:
+        with open(vpath, "r", encoding="utf-8") as f:
+            raw = f.read().strip()
+        block = f"\nCHANNEL VOICE PROFILE (strictly follow voice.md):\n{raw}\n"
+        if voice_path is None:
+            _VOICE_CACHE = block
+        return block
+    except Exception:
+        return ""
+
+
+def score_tamil_hook(hook_text: str) -> dict:
+    """
+    Deterministic Tamil + English hook quality scorer adapted from youtube-agent-skill's hookscore.py.
+    Uses weakest-link weighting (0.6 * mean + 0.4 * min) across 5 properties:
+    SPECIFICITY, ADDRESS, STAKES, CURIOSITY, BREVITY.
+    """
+    import re
+    t = str(hook_text or "").strip()
+    if not t:
+        return {"verdict": 0, "band": "WEAK", "weakest": "BREVITY", "parts": {}}
+    words = [w for w in re.split(r"\s+", t) if w]
+    n_words = len(words)
+    low = t.lower()
+
+    # 1. Specificity (numbers, Tamil number words, concrete anchors; penalize generic filler)
+    concrete_hits = len(re.findall(r"\d[\d,\.]*\s*(%|₹|x|k|m|b)?", low))
+    tamil_nums = ("ஒன்று", "ஒரு", "ரெண்டு", "இரண்டு", "மூன்று", "மூணு", "நான்கு", "ஐந்து", "பத்து", "நூறு", "ஆயிரம்", "லட்சம்", "கோடி", "சதவீதம்")
+    concrete_hits += sum(1 for w in tamil_nums if w in t)
+    filler_hits = sum(1 for p in ("வணக்கம்", "நண்பர்களே", "இந்த வீடியோல", "இன்னைக்கு நாம", "subscribe", "welcome", "guys") if p in low)
+    specificity = max(0, min(100, 42 + concrete_hits * 22 - filler_hits * 20))
+
+    # 2. Direct Address ("உங்க", "நீங்க", "நம்ம", "you", "your")
+    addr_terms = ("உங்க", "நீங்க", "நம்ம", "உங்களுக்கு", "நீங்கள்", "you", "your")
+    addr_hits = sum(1 for a in addr_terms if a in low)
+    early_addr = 25 if any(a in " ".join(words[:5]).lower() for a in addr_terms) else 0
+    address = max(0, min(100, 32 + addr_hits * 22 + early_addr))
+
+    # 3. Stakes (loss, danger, money, time, shock, stop/never)
+    stake_terms = ("ஆபத்து", "மோசடி", "பணம்", "இழப்பு", "தவறு", "நிறுத்து", "வேஸ்ட்", "குறை", "அதிகம்", "ரகசியம்", "உண்மை", "scam", "lose", "stop", "cost", "risk", "danger", "secret")
+    stake_hits = sum(1 for s in stake_terms if s in low)
+    stakes = max(0, min(100, 30 + stake_hits * 24 + (14 if concrete_hits else 0)))
+
+    # 4. Curiosity Gap (questions, contrast turns, mystery)
+    cur_terms = ("ஏன்", "எப்படி", "என்ன", "தெரியுமா", "ஆனா", "ஆனால்", "மட்டும்", "உண்மையிலேயே", "why", "how", "what", "but", "nobody")
+    cur_hits = sum(1 for c in cur_terms if c in low)
+    q_bonus = 20 if ("?" in t or "ஆ?" in t or "தா?" in t) else 0
+    curiosity = max(0, min(100, 30 + cur_hits * 18 + q_bonus))
+
+    # 5. Brevity (6-18 words is ideal for a 0-3s spoken Tamil hook)
+    if 6 <= n_words <= 18:
+        brevity = 100
+    elif n_words < 6:
+        brevity = max(35, 100 - (6 - n_words) * 14)
+    else:
+        brevity = max(20, 100 - (n_words - 18) * 6)
+
+    parts = {
+        "SPECIFICITY": specificity,
+        "ADDRESS": address,
+        "STAKES": stakes,
+        "CURIOSITY": curiosity,
+        "BREVITY": brevity,
+    }
+    vals = list(parts.values())
+    verdict = round(0.6 * (sum(vals) / len(vals)) + 0.4 * min(vals))
+    band = "STRONG" if verdict >= 72 else ("WORKABLE" if verdict >= 55 else "WEAK")
+    weakest = min(parts, key=parts.get)
+    return {"verdict": verdict, "band": band, "weakest": weakest, "parts": parts}
+
+
 TOPIC_SELECTION_RUBRIC = """
 VIRAL TOPIC SELECTION GATE (from viral-short-form-ideas + outlier analysis):
 1. ONE-LINE HOOK TEST: If the idea cannot be stated as a single concrete 8-word shock/utility claim with a number or named object, REJECT it.
