@@ -63,6 +63,11 @@ jobs:
           python-version: '3.11'
           cache: 'pip'
 
+      - name: Set up Node.js 22 (HyperFrames Motion Graphics)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
       - name: Cache U2Net model
         uses: actions/cache@v4
         with:
@@ -84,8 +89,10 @@ jobs:
           pip install -r requirements.txt
           pip install --upgrade imageio imageio-ffmpeg moviepy
 
-      - name: Install Playwright Chromium (Screenshot Evidence)
-        run: npx -y playwright install --with-deps chromium
+      - name: Install Playwright Chromium (Screenshot Evidence & Tamil Captions)
+        run: |
+          npx -y playwright install --with-deps chromium
+          python -m playwright install chromium
 
       - name: Setup Environment Secrets (.env)
         run: |

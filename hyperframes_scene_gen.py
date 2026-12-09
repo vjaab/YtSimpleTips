@@ -220,9 +220,12 @@ def _build_full_short_html(
     accent_rgb: tuple = (0, 212, 255),
     primary_rgb: tuple = (255, 184, 0),
     script_json: dict = None,
+    width: int = FRAME_W,
+    height: int = FRAME_H,
 ) -> str:
     """
-    Builds a single multi-scene HyperFrames `index.html` covering the full Short duration.
+    Builds a single multi-scene HyperFrames `index.html` covering the full video duration.
+    Works for both 9:16 Shorts (1080x1920) and 16:9 Longform (1920x1080).
     100% self-contained CSS @keyframes + inline SVG + local NotoSansTamil/Montserrat fonts.
     """
     r, g, b = accent_rgb
@@ -230,6 +233,12 @@ def _build_full_short_html(
     meta = script_json or {}
     num_chunks = len(subtitle_chunks)
     dur_total = max(1.5, float(total_duration))
+    is_landscape = width > height
+    stage_pad = "90px 140px 130px" if is_landscape else "180px 84px 240px"
+    card_max_w = 1380 if is_landscape else 910
+    orb_left = 610 if is_landscape else 190
+    orb_top = 180 if is_landscape else 420
+    ghost_top = 120 if is_landscape else 340
 
     hook_text = str(subtitle_chunks[0].get("text") or subtitle_chunks[0].get("narration") or meta.get("hook") or "").strip()
     hero_stat = _extract_hero_stat(str(meta.get("number_hook") or subtitle_chunks[0].get("english_caption") or ""), hook_text)
@@ -290,15 +299,15 @@ def _build_full_short_html(
   }}
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
   html, body {{
-    width: {FRAME_W}px;
-    height: {FRAME_H}px;
+    width: {width}px;
+    height: {height}px;
     overflow: hidden;
     background: #060810;
   }}
   #root {{
     position: relative;
-    width: {FRAME_W}px;
-    height: {FRAME_H}px;
+    width: {width}px;
+    height: {height}px;
     background: radial-gradient(circle at 50% 35%, rgba({r},{g},{b},0.22) 0%, #090d1a 56%, #04060c 100%);
     overflow: hidden;
     font-family: 'NotoSansTamil', 'MontserratExtraBold', sans-serif;
@@ -314,8 +323,8 @@ def _build_full_short_html(
   }}
   .glow-orb {{
     position: absolute;
-    left: 190px;
-    top: 420px;
+    left: {orb_left}px;
+    top: {orb_top}px;
     width: 700px;
     height: 700px;
     border-radius: 50%;
@@ -343,9 +352,9 @@ def _build_full_short_html(
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 180px 84px 240px;
+    padding: {stage_pad};
     text-align: center;
-    gap: 36px;
+    gap: 32px;
   }}
   .pill-badge {{
     display: inline-block;
@@ -387,7 +396,7 @@ def _build_full_short_html(
   }}
   .glass-card {{
     width: 100%;
-    max-width: 910px;
+    max-width: {card_max_w}px;
     padding: 36px 44px;
     border-radius: 28px;
     background: rgba(14, 19, 34, 0.86);
@@ -397,7 +406,7 @@ def _build_full_short_html(
   .neon-card {{
     position: relative;
     width: 100%;
-    max-width: 910px;
+    max-width: {card_max_w}px;
     padding: 46px 46px;
     border-radius: 30px;
     background: rgba(12, 17, 32, 0.90);
@@ -449,7 +458,7 @@ def _build_full_short_html(
   }}
   .ghost-num {{
     position: absolute;
-    top: 340px;
+    top: {ghost_top}px;
     left: 0;
     right: 0;
     text-align: center;
@@ -573,7 +582,7 @@ def _build_full_short_html(
 </style>
 </head>
 <body>
-  <div id="root" data-composition-id="main" data-no-timeline data-start="0" data-duration="{dur_total:.3f}" data-width="{FRAME_W}" data-height="{FRAME_H}" data-fps="{FPS}">
+  <div id="root" data-composition-id="main" data-no-timeline data-start="0" data-duration="{dur_total:.3f}" data-width="{width}" data-height="{height}" data-fps="{FPS}">
     <div id="bg-layer" class="clip" data-start="0" data-duration="{dur_total:.3f}" data-track-index="0">
       <div class="grid-bg"></div>
       <div class="glow-orb"></div>
@@ -620,11 +629,12 @@ def render_hyperframes_full_short(
     out_mp4: str,
     palette: dict = None,
     script_json: dict = None,
+    width: int = FRAME_W,
+    height: int = FRAME_H,
 ) -> str | None:
     """
-    Renders 100% of the motion-graphics base video for a Tamil Short in a SINGLE HyperFrames pass
-    across 8 animated templates (Hook Stat, Kinetic Type, SVG Gauge, Split Compare, Step Beat,
-    Spotlight Card, Verified Reveal, CTA Loop).
+    Renders the motion-graphics base video in a SINGLE HyperFrames pass across 8 animated templates
+    (supports both 9:16 Shorts 1080x1920 and 16:9 Longform 1920x1080).
     """
     if not subtitle_chunks:
         return None
@@ -637,9 +647,11 @@ def render_hyperframes_full_short(
         accent_rgb=accent,
         primary_rgb=primary,
         script_json=script_json,
+        width=width,
+        height=height,
     )
-    print(f"✨ [hyperframes] Rendering full-timeline motion-graphics Short ({len(subtitle_chunks)} scenes, {total_duration:.2f}s)...")
-    return _render_hyperframes_html(html_str, out_mp4, timeout_sec=300)
+    print(f"✨ [hyperframes] Rendering full-timeline motion-graphics ({width}x{height}, {len(subtitle_chunks)} scenes, {total_duration:.2f}s)...")
+    return _render_hyperframes_html(html_str, out_mp4, timeout_sec=600)
 
 
 def render_hyperframes_hook_card(

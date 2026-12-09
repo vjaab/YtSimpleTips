@@ -337,6 +337,29 @@ def create_longform_video(audio_path, script_data, chunks, output_path=None):
 
     print("🎵 Mixing BGM with dynamic EMA ducking...")
     _mix_and_master_audio(audio_path, bgm_path, total_audio_duration, mastered_wav, sfx_events=sfx_events)
+
+    # ── UNIFIED PURE-FFMPEG + HYPERFRAMES + PLAYWRIGHT TAMIL CAPTIONS ENGINE (same as Shorts) ──
+    from config import ENABLE_FFMPEG_COMPOSER
+    if ENABLE_FFMPEG_COMPOSER:
+        try:
+            from ffmpeg_composer import compose_longform_with_ffmpeg
+            audio.close()
+            palette = {
+                "primary": accent_color,
+                "caption_highlight": accent_color,
+                "progress_bar": accent_color,
+            }
+            return compose_longform_with_ffmpeg(
+                subtitle_chunks=chunks,
+                mastered_audio_path=mastered_wav,
+                audio_duration=total_audio_duration,
+                output_path=output_path,
+                palette=palette,
+                script_json=script_data,
+            )
+        except Exception as ff_err:
+            print(f"⚠️ [longform_video] Unified FFmpeg/HyperFrames renderer failed ({ff_err}). Falling back to MoviePy...")
+
     final_audio = AudioFileClip(mastered_wav)
 
     # ── STEP 2: Assemble visual clips (Background layer) ──

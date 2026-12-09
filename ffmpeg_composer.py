@@ -103,8 +103,9 @@ def _build_static_overlay_png(out_png: str, accent_color=(0, 212, 255)):
     if ENABLE_WATERMARK:
         header_font = get_font_for_text("Simple Tips by VJ", 38, "bold")
         text_x = 50
-        draw.text((text_x + 2, 222), "Simple Tips by VJ", fill=(10, 10, 15, 185), font=header_font)
-        draw.text((text_x, 220), "Simple Tips by VJ", fill=(255, 255, 255, 150), font=header_font)
+        text_y = 48 if FRAME_W > FRAME_H else 220
+        draw.text((text_x + 2, text_y + 2), "Simple Tips by VJ", fill=(10, 10, 15, 185), font=header_font)
+        draw.text((text_x, text_y), "Simple Tips by VJ", fill=(255, 255, 255, 150), font=header_font)
 
     if ENABLE_AI_DISCLOSURE_LABEL:
         ai_text = "AI HUMAN-IN-THE-LOOP PRODUCTION"
@@ -325,9 +326,10 @@ def _append_circular_avatar_pip(
     if audio_duration <= start_sec + 0.4:
         return cur_v, next_in_idx
 
-    # Right-bottom position on 1080x1920 Shorts (above YouTube Shorts bottom UI & AI disclosure pill)
-    pip_x = FRAME_W - size - 36          # 784 (right side with safe margin)
-    pip_y = FRAME_H - size - 200         # 1460 (right-bottom, cleanly below captions at y=1100..1440)
+    # Right-bottom position (adapts cleanly to both 9:16 Shorts 1080x1920 and 16:9 Longform 1920x1080)
+    is_landscape = FRAME_W > FRAME_H
+    pip_x = FRAME_W - size - (48 if is_landscape else 36)
+    pip_y = FRAME_H - size - (60 if is_landscape else 200)
     ring_pad = 15
     ring_x = pip_x - ring_pad
     ring_y = pip_y - ring_pad
@@ -428,7 +430,7 @@ def _render_captions_playwright_python(caption_items: list, accent_color: tuple)
     justify-content: center;
   }}
   .pill {{
-    max-width: 960px;
+    max-width: {int(CAPTION_W * 0.86)}px;
     padding: 20px 36px;
     border-radius: 24px;
     background: rgba(10, 12, 20, 0.76);
@@ -711,8 +713,10 @@ def _render_scene_segment(
             z_expr = "min(zoom+0.0012,1.12)"
         else:
             z_expr = "if(eq(on,1),1.12,max(zoom-0.0012,1.0))"
+        kb_w = int(round(FRAME_W * 1.12))
+        kb_h = int(round(FRAME_H * 1.12))
         vf = (
-            f"scale=1200:2134:force_original_aspect_ratio=increase,crop=1200:2134,"
+            f"scale={kb_w}:{kb_h}:force_original_aspect_ratio=increase,crop={kb_w}:{kb_h},"
             f"zoompan=z='{z_expr}':d={total_frames}:"
             f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s={FRAME_W}x{FRAME_H}:fps={FPS},"
             f"format=yuv420p,setsar=1"
@@ -800,6 +804,8 @@ def compose_short_with_ffmpeg(
                     out_mp4=hf_base_mp4,
                     palette=palette,
                     script_json=script_json,
+                    width=FRAME_W,
+                    height=FRAME_H,
                 )
                 if rendered_base and os.path.exists(rendered_base):
                     overlay_png = _build_static_overlay_png(os.path.join(work_dir, "overlay.png"), accent_color=accent_color)
@@ -1091,3 +1097,35 @@ def compose_short_with_ffmpeg(
         return output_path
     finally:
         shutil.rmtree(work_dir, ignore_errors=True)
+
+
+def compose_longform_with_ffmpeg(
+    subtitle_chunks: list,
+    mastered_audio_path: str,
+    audio_duration: float,
+    output_path: str,
+    palette: dict = None,
+    xfade_duration: float = DEFAULT_XFADE_DURATION,
+    script_json: dict = None,
+) -> str:
+    """
+    Renders a 16:9 widescreen (1920x1080) Longform video using the EXACT SAME
+    Pure-FFmpeg + HyperFrames + Playwright HTML/CSS Tamil Captions + 3x Right-Bottom
+    Circular Avatar PiP engine as Shorts.
+    """
+    global FRAME_W, FRAME_H, CAPTION_W, CAPTION_H, CAPTION_Y
+    prev = (FRAME_W, FRAME_H, CAPTION_W, CAPTION_H, CAPTION_Y)
+    try:
+        FRAME_W, FRAME_H = 1920, 1080
+        CAPTION_W, CAPTION_H, CAPTION_Y = 1920, 240, 800
+        return compose_short_with_ffmpeg(
+            subtitle_chunks=subtitle_chunks,
+            mastered_audio_path=mastered_audio_path,
+            audio_duration=audio_duration,
+            output_path=output_path,
+            palette=palette,
+            xfade_duration=xfade_duration,
+            script_json=script_json,
+        )
+    finally:
+        FRAME_W, FRAME_H, CAPTION_W, CAPTION_H, CAPTION_Y = prev
