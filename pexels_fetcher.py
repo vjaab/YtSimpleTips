@@ -255,9 +255,9 @@ def fetch_all_chunk_visuals(chunks, topic_context="", script_data=None, is_longf
     stock_only = bool(script_data and script_data.get("visual_mode") == "stock_only")
     visual_subjects = [s for s in ((script_data or {}).get("visual_subjects") or []) if isinstance(s, str) and s.strip()]
 
-    # ── 40% HYPERFRAMES + 60% POLLINATIONS / STOCK FOOTAGE MIX ──
+    # ── 30% HYPERFRAMES + 70% POLLINATIONS / STOCK FOOTAGE MIX ──
     # Keep Scene 0 (Hook), ~70% Reveal, and Final CTA as HyperFrames motion graphics;
-    # evenly pick ~60% of scenes to showcase Pexels Stock Video, Pollinations AI Images, and Pexels Stock Photos.
+    # evenly pick ~70% of scenes to showcase Pexels Stock Video, Pollinations AI Images, and Pexels Stock Photos.
     if ENABLE_HYPERFRAMES_FULL_MOTION and not is_longform and len(chunks) >= 1:
         num_chunks = len(chunks)
         reveal_idx = max(2, min(num_chunks - 2, int(num_chunks * 0.70))) if num_chunks >= 5 else -1

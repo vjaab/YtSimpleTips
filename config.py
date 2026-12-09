@@ -448,8 +448,8 @@ TRENDING_NICHE_BIAS = 0.15
 
 # Pure FFmpeg + HyperFrames Motion-Graphics Composer Settings
 ENABLE_FFMPEG_COMPOSER = True          # Pure FFmpeg rendering (faster + immune to MoviePy FFmpegInfosParser bugs)
-ENABLE_HYPERFRAMES_FULL_MOTION = True  # 40% animated HyperFrames motion-graphics + 60% Pollinations AI & Pexels stock footage
-HYPERFRAMES_IMAGE_RATIO = 0.60         # Target 60% Pollinations AI + Pexels stock footage alongside 40% HyperFrames motion graphics
+ENABLE_HYPERFRAMES_FULL_MOTION = True  # 30% animated HyperFrames motion-graphics + 70% Pollinations AI & Pexels stock footage
+HYPERFRAMES_IMAGE_RATIO = 0.70         # Target 70% Pollinations AI + Pexels stock footage alongside 30% HyperFrames motion graphics
 ENABLE_HYPERFRAMES_HERO_SCENES = True  # Fallback hybrid mode: HyperFrames Hook (Scene 0) & Reveal (~70%) cards if full-motion is off
 ENABLE_AB_SPLIT_VISUALS = True         # 50/50 mid-scene visual swap between two Pexels clips (used when full-motion is off)
 ENABLE_AVATAR_INJECTION = True         # Inject optional mascot/avatar video into 1-2 middle scenes when file exists
