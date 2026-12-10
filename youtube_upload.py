@@ -125,12 +125,54 @@ def _build_instagram_caption(title: str, description: str) -> str:
     return caption[:2150]
 
 
+def _discover_instagram_account_id(access_token: str, graph_ver: str = "v21.0"):
+    """
+    Auto-discovers the Instagram Business/Creator numeric Account ID from INSTAGRAM_ACCESS_TOKEN.
+    Supports both Facebook-linked tokens (graph.facebook.com) and Instagram Login tokens (graph.instagram.com).
+    Returns (account_id, api_host) or (None, None).
+    """
+    import requests
+    # 1. Try Facebook Graph API (/me/accounts -> instagram_business_account.id)
+    try:
+        r = requests.get(
+            f"https://graph.facebook.com/{graph_ver}/me/accounts",
+            params={"fields": "name,instagram_business_account", "access_token": access_token},
+            timeout=15,
+        )
+        if r.status_code == 200:
+            for page in (r.json().get("data") or []):
+                ig = page.get("instagram_business_account") or {}
+                if ig.get("id"):
+                    print(f"🔎 [instagram] Auto-discovered Business Account ID {ig['id']} via Page '{page.get('name', '')}'.")
+                    return str(ig["id"]), "graph.facebook.com"
+    except Exception:
+        pass
+
+    # 2. Fallback: Direct Instagram Login token (graph.instagram.com/me)
+    try:
+        r2 = requests.get(
+            f"https://graph.instagram.com/{graph_ver}/me",
+            params={"fields": "id,user_id,username", "access_token": access_token},
+            timeout=15,
+        )
+        if r2.status_code == 200:
+            d = r2.json()
+            ig_id = d.get("user_id") or d.get("id")
+            if ig_id:
+                print(f"🔎 [instagram] Auto-discovered Instagram Account ID {ig_id} (@{d.get('username', '')}).")
+                return str(ig_id), "graph.instagram.com"
+    except Exception:
+        pass
+
+    return None, None
+
+
 def crosspost_to_instagram(video_path, caption):
     """
     Publishes a local 9:16 Short directly to Instagram Reels via Meta Graph API v21.0
     Resumable Upload (`upload_type=resumable` -> `rupload.facebook.com`).
     No external S3/public URL is required (falls back to `PUBLIC_VIDEO_URL` only if set).
-    Requires env vars: INSTAGRAM_ACCESS_TOKEN and INSTAGRAM_BUSINESS_ACCOUNT_ID.
+    Requires env var: INSTAGRAM_ACCESS_TOKEN (INSTAGRAM_BUSINESS_ACCOUNT_ID is auto-discovered if omitted).
     """
     import requests
 
@@ -138,17 +180,28 @@ def crosspost_to_instagram(video_path, caption):
     business_account_id = (os.getenv("INSTAGRAM_BUSINESS_ACCOUNT_ID") or os.getenv("IG_USER_ID") or "").strip()
     public_video_url = (os.getenv("PUBLIC_VIDEO_URL") or "").strip()
 
-    if not access_token or not business_account_id:
-        print("⚠️ Instagram credentials (INSTAGRAM_ACCESS_TOKEN / INSTAGRAM_BUSINESS_ACCOUNT_ID) missing. Skipping Instagram Reels upload.")
+    if not access_token:
+        print("⚠️ INSTAGRAM_ACCESS_TOKEN missing. Skipping Instagram Reels upload.")
         return False, "Credentials missing"
+
+    graph_ver = "v21.0"
+    api_host = "graph.instagram.com" if access_token.startswith("IG") else "graph.facebook.com"
+
+    if not business_account_id:
+        discovered_id, discovered_host = _discover_instagram_account_id(access_token, graph_ver=graph_ver)
+        if not discovered_id:
+            print("⚠️ Could not auto-discover INSTAGRAM_BUSINESS_ACCOUNT_ID from token. Set INSTAGRAM_BUSINESS_ACCOUNT_ID secret explicitly.")
+            return False, "Account ID discovery failed"
+        business_account_id = discovered_id
+        if discovered_host:
+            api_host = discovered_host
 
     if not public_video_url and not (video_path and os.path.exists(video_path)):
         print(f"⚠️ Instagram video file not found: {video_path}")
         return False, "Video file missing"
 
-    graph_ver = "v21.0"
-    create_url = f"https://graph.facebook.com/{graph_ver}/{business_account_id}/media"
-    print(f"📡 Initiating Instagram Reels upload for: {video_path}...")
+    create_url = f"https://{api_host}/{graph_ver}/{business_account_id}/media"
+    print(f"📡 Initiating Instagram Reels upload ({api_host}) for: {video_path}...")
 
     try:
         if public_video_url:
@@ -199,7 +252,7 @@ def crosspost_to_instagram(video_path, caption):
             print("✅ Instagram binary upload complete. Waiting for Meta transcoding...")
 
         # 3. Poll container status until FINISHED
-        poll_url = f"https://graph.facebook.com/{graph_ver}/{container_id}"
+        poll_url = f"https://{api_host}/{graph_ver}/{container_id}"
         params = {"fields": "status_code,status", "access_token": access_token}
         max_polls = 18
         for attempt in range(max_polls):
@@ -221,7 +274,7 @@ def crosspost_to_instagram(video_path, caption):
             return False, "Processing timeout"
 
         # 4. Publish the Reel
-        publish_url = f"https://graph.facebook.com/{graph_ver}/{business_account_id}/media_publish"
+        publish_url = f"https://{api_host}/{graph_ver}/{business_account_id}/media_publish"
         pr = requests.post(
             publish_url,
             data={"creation_id": container_id, "access_token": access_token},
@@ -348,16 +401,24 @@ def upload_video(video_path, title, description, tags, thumbnail_path=None, cate
     except Exception as e:
         print(f"⚠️ Pinned comment failed (non-fatal): {e}")
 
-    # 3. Instagram Reels Cross-Post (Direct Meta Graph API v21.0 Resumable Upload)
+    # 3. Instagram Reels Cross-Post (Direct Meta Graph API v21.0 Resumable Upload — strictly non-fatal)
     if not is_longform:
-        try:
-            reels_video = crop_for_instagram(video_path)
-            ig_caption = _build_instagram_caption(title, description)
-            crosspost_to_instagram(reels_video, ig_caption)
-            if reels_video and os.path.exists(reels_video):
-                os.remove(reels_video)
-        except Exception as ie:
-            print(f"⚠️ Instagram cross-posting failed (non-fatal): {ie}")
+        if not (os.getenv("INSTAGRAM_ACCESS_TOKEN") or os.getenv("IG_ACCESS_TOKEN") or "").strip():
+            print("ℹ️ INSTAGRAM_ACCESS_TOKEN not set. Skipping Instagram Reels cross-posting.")
+        else:
+            reels_video = None
+            try:
+                reels_video = crop_for_instagram(video_path)
+                ig_caption = _build_instagram_caption(title, description)
+                crosspost_to_instagram(reels_video, ig_caption)
+            except Exception as ie:
+                print(f"⚠️ Instagram cross-posting failed (non-fatal): {ie}")
+            finally:
+                if reels_video and os.path.exists(reels_video):
+                    try:
+                        os.remove(reels_video)
+                    except Exception:
+                        pass
     else:
         print("ℹ️ Widescreen longform video detected. Skipping Instagram Reels cross-posting.")
 
