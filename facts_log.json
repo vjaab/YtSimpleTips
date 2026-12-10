@@ -15,38 +15,42 @@
         "⚡ 10 நொடியில் உங்களது போன் பேட்டரி தீர்ந்து போகிறதா? தெரிஞ்சுக்கோங்க!",
         "Hidden background processes drain smartphone batteries by 40 percent daily",
         "2 மடங்கு நினைவு மங்கும்! கதவுக்கு பின் இது நடக்கிறதா? 😱 தெரியுமா?",
-        "Why You Forget Why You Entered a Room: The Doorway Effect"
+        "Why You Forget Why You Entered a Room: The Doorway Effect",
+        "லாப்டாப் சூடு குறைய இந்த 3 ரகசியம்! 💻🔥",
+        "Effective Laptop Cooling Strategies for Better Performance"
     ],
     "used_keywords": [
-        "தெரியுமா",
-        "Phone Settings",
-        "doorway effect",
-        "Did You Know",
-        "VJ Shorts",
-        "Battery Drain Fix",
-        "cyber safety tamil",
-        "memory",
-        "Tamil Facts",
-        "1930 helpline",
-        "Tamil Tech Hacks",
         "space",
         "VJ Videos",
-        "prehistoric",
-        "fact",
-        "bank fraud",
-        "psychology",
-        "Tamil Nadu",
-        "Battery Tips",
-        "solar",
-        "evolution",
-        "saturn",
-        "missed call scam",
-        "energy",
         "sharks",
-        "did you know",
-        "Tamil Tech Tips",
+        "brain facts",
+        "cyber safety tamil",
+        "Battery Drain Fix",
         "wangiri scam",
-        "brain facts"
+        "VJ Shorts",
+        "Tamil Nadu",
+        "Tamil Facts",
+        "energy",
+        "fact",
+        "did you know",
+        "solar",
+        "bank fraud",
+        "memory",
+        "Did You Know",
+        "Tamil Tech Hacks",
+        "Battery Tips",
+        "Phone Settings",
+        "doorway effect",
+        "Laptop Overheating",
+        "1930 helpline",
+        "prehistoric",
+        "Simple Tips by VJ",
+        "Tamil Tech Tips",
+        "missed call scam",
+        "evolution",
+        "psychology",
+        "saturn",
+        "தெரியுமா"
     ],
     "used_categories": {
         "🧠 Mind-Blowing Science Curiosities": 1,
@@ -54,7 +58,8 @@
         "🇮🇳 Tamil Nadu & India Did You Know": 2,
         "📱 Tech & Smartphone Hacks": 1,
         "📱 Technology & Hacks": 1,
-        "🧬 Human Body & Dark Psychology": 1
+        "🧬 Human Body & Dark Psychology": 1,
+        "💻 Tech & Gadgets Tips": 1
     },
     "last_7_days_stories": [
         "https:// 450 மில்லியன் ஆண்டுகளாக சுறாக்கள் இருக்கிறதா? 🤯",
@@ -64,9 +69,10 @@
         "⚠️ 3ஆம் நூற்றாண்டு தமிழ்? அதிர்ச்சி உண்மை! 😱",
         "பேட்டரி 10 நிமிடத்தில் 0%? இது தான் காரணம்! 🔋📉",
         "⚡ 10 நொடியில் உங்களது போன் பேட்டரி தீர்ந்து போகிறதா? தெரிஞ்சுக்கோங்க!",
-        "2 மடங்கு நினைவு மங்கும்! கதவுக்கு பின் இது நடக்கிறதா? 😱 தெரியுமா?"
+        "2 மடங்கு நினைவு மங்கும்! கதவுக்கு பின் இது நடக்கிறதா? 😱 தெரியுமா?",
+        "லாப்டாப் சூடு குறைய இந்த 3 ரகசியம்! 💻🔥"
     ],
-    "total_uploaded": 8,
+    "total_uploaded": 9,
     "last_upload": "2026-12-10",
     "history": [
         {
@@ -194,6 +200,20 @@
             "voice_used": "VJ_Cloned_Voice",
             "youtube_url": "https://youtu.be/UEaIb2aiTcQ",
             "source_url": "https://www.scientificamerican.com/article/why-walking-through-a-doorway-makes-you-forget/"
+        },
+        {
+            "date": "2026-12-10",
+            "title": "லாப்டாப் சூடு குறைய இந்த 3 ரகசியம்! 💻🔥",
+            "news_headline": "Effective Laptop Cooling Strategies for Better Performance",
+            "category": "💻 Tech & Gadgets Tips",
+            "keywords": [
+                "Tamil Tech Tips",
+                "Laptop Overheating",
+                "Simple Tips by VJ"
+            ],
+            "voice_used": "VJ_Cloned_Voice",
+            "youtube_url": "https://youtu.be/dPu3AQQOBsk",
+            "source_url": "https://www.intel.com/content/www/us/en/support/articles/000005597/processors.html"
         }
     ]
 }
