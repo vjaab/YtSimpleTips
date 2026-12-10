@@ -13,41 +13,48 @@
         "பேட்டரி 10 நிமிடத்தில் 0%? இது தான் காரணம்! 🔋📉",
         "Why Your Phone Battery Drains So Fast: The Hidden Culprit",
         "⚡ 10 நொடியில் உங்களது போன் பேட்டரி தீர்ந்து போகிறதா? தெரிஞ்சுக்கோங்க!",
-        "Hidden background processes drain smartphone batteries by 40 percent daily"
+        "Hidden background processes drain smartphone batteries by 40 percent daily",
+        "2 மடங்கு நினைவு மங்கும்! கதவுக்கு பின் இது நடக்கிறதா? 😱 தெரியுமா?",
+        "Why You Forget Why You Entered a Room: The Doorway Effect"
     ],
     "used_keywords": [
-        "sharks",
-        "evolution",
-        "Tamil Facts",
-        "space",
-        "Phone Settings",
-        "Tamil Nadu",
-        "1930 helpline",
         "தெரியுமா",
+        "Phone Settings",
+        "doorway effect",
+        "Did You Know",
+        "VJ Shorts",
+        "Battery Drain Fix",
+        "cyber safety tamil",
+        "memory",
+        "Tamil Facts",
+        "1930 helpline",
+        "Tamil Tech Hacks",
+        "space",
         "VJ Videos",
+        "prehistoric",
+        "fact",
+        "bank fraud",
+        "psychology",
+        "Tamil Nadu",
+        "Battery Tips",
+        "solar",
+        "evolution",
+        "saturn",
+        "missed call scam",
+        "energy",
+        "sharks",
         "did you know",
         "Tamil Tech Tips",
-        "Battery Drain Fix",
         "wangiri scam",
-        "Tamil Tech Hacks",
-        "missed call scam",
-        "fact",
-        "energy",
-        "bank fraud",
-        "solar",
-        "Did You Know",
-        "Battery Tips",
-        "prehistoric",
-        "saturn",
-        "VJ Shorts",
-        "cyber safety tamil"
+        "brain facts"
     ],
     "used_categories": {
         "🧠 Mind-Blowing Science Curiosities": 1,
         "📱 Digital Safety, Phone Secrets & Scam Alerts": 2,
         "🇮🇳 Tamil Nadu & India Did You Know": 2,
         "📱 Tech & Smartphone Hacks": 1,
-        "📱 Technology & Hacks": 1
+        "📱 Technology & Hacks": 1,
+        "🧬 Human Body & Dark Psychology": 1
     },
     "last_7_days_stories": [
         "https:// 450 மில்லியன் ஆண்டுகளாக சுறாக்கள் இருக்கிறதா? 🤯",
@@ -56,10 +63,11 @@
         "2 மில்லியன் குடும்பங்களுக்கு சோலார் பவர்! 😱 தெரியுமா?",
         "⚠️ 3ஆம் நூற்றாண்டு தமிழ்? அதிர்ச்சி உண்மை! 😱",
         "பேட்டரி 10 நிமிடத்தில் 0%? இது தான் காரணம்! 🔋📉",
-        "⚡ 10 நொடியில் உங்களது போன் பேட்டரி தீர்ந்து போகிறதா? தெரிஞ்சுக்கோங்க!"
+        "⚡ 10 நொடியில் உங்களது போன் பேட்டரி தீர்ந்து போகிறதா? தெரிஞ்சுக்கோங்க!",
+        "2 மடங்கு நினைவு மங்கும்! கதவுக்கு பின் இது நடக்கிறதா? 😱 தெரியுமா?"
     ],
-    "total_uploaded": 7,
-    "last_upload": "2026-12-09",
+    "total_uploaded": 8,
+    "last_upload": "2026-12-10",
     "history": [
         {
             "date": "2026-12-08",
@@ -167,6 +175,25 @@
             "voice_used": "VJ_Cloned_Voice",
             "youtube_url": "https://youtu.be/tbUcDX9MdRg",
             "source_url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2586300/"
+        },
+        {
+            "date": "2026-12-10",
+            "title": "2 மடங்கு நினைவு மங்கும்! கதவுக்கு பின் இது நடக்கிறதா? 😱 தெரியுமா?",
+            "news_headline": "Why You Forget Why You Entered a Room: The Doorway Effect",
+            "category": "🧬 Human Body & Dark Psychology",
+            "keywords": [
+                "did you know",
+                "brain facts",
+                "psychology",
+                "memory",
+                "doorway effect",
+                "Did You Know",
+                "Tamil Facts",
+                "தெரியுமா"
+            ],
+            "voice_used": "VJ_Cloned_Voice",
+            "youtube_url": "https://youtu.be/UEaIb2aiTcQ",
+            "source_url": "https://www.scientificamerican.com/article/why-walking-through-a-doorway-makes-you-forget/"
         }
     ]
 }
