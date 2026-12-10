@@ -154,6 +154,12 @@ jobs:
           if [ ! -z "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}" ]; then
             echo "CLOUDFLARE_ACCOUNT_ID=${{ secrets.CLOUDFLARE_ACCOUNT_ID }}" >> .env
           fi
+          if [ ! -z "${{ secrets.INSTAGRAM_ACCESS_TOKEN }}" ]; then
+            echo "INSTAGRAM_ACCESS_TOKEN=${{ secrets.INSTAGRAM_ACCESS_TOKEN }}" >> .env
+          fi
+          if [ ! -z "${{ secrets.INSTAGRAM_BUSINESS_ACCOUNT_ID }}" ]; then
+            echo "INSTAGRAM_BUSINESS_ACCOUNT_ID=${{ secrets.INSTAGRAM_BUSINESS_ACCOUNT_ID }}" >> .env
+          fi
           # ── MODEL PRIORITIES ──
           # Priority 1: nvidia/nemotron-3-ultra-550b-a55b:free -> Main content generation / reasoning
           # Priority 2: qwen/qwen3-coder:free -> Coding + technical topics

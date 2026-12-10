@@ -91,103 +91,149 @@ def get_authenticated_service():
 
 def crop_for_instagram(video_path):
     """
-    Crops the top 80px watermark header strip using FFmpeg.
-    Uses crop=in_w:in_h-80:0:80 to crop the top 80 pixels.
+    Prepares an Instagram-Reels-compliant exact 9:16 (1080x1920) H.264/AAC MP4
+    with +faststart metadata for direct Meta Graph API resumable upload.
     """
     import subprocess
     base, ext = os.path.splitext(video_path)
-    cropped_path = f"{base}_cropped{ext}"
-    
+    reels_path = f"{base}_reels{ext}"
+
     cmd = [
         "ffmpeg", "-y",
         "-i", video_path,
-        "-vf", "crop=in_w:in_h-80:0:80",
-        "-c:a", "copy",
-        cropped_path
+        "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-pix_fmt", "yuv420p",
+        "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2",
+        "-movflags", "+faststart",
+        reels_path,
     ]
-    print(f"🎬 Running FFmpeg crop for Instagram: {' '.join(cmd)}")
+    print(f"🎬 Preparing 1080x1920 Instagram Reels MP4: {reels_path}")
     subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True)
-    return cropped_path
+    return reels_path
 
-def crosspost_to_instagram(cropped_video_path, caption):
+
+def _build_instagram_caption(title: str, description: str) -> str:
+    """Builds an Instagram-native Reels caption (no #Shorts, <=2200 chars, preserves AI disclosure)."""
+    import re
+    clean_title = re.sub(r"#shorts?\b", "", str(title or ""), flags=re.I).strip()
+    clean_desc = re.sub(r"#shorts?\b", "", str(description or ""), flags=re.I).strip()
+    # Keep first ~900 chars of description so caption stays crisp and readable on Reels
+    body_lines = [ln.strip() for ln in clean_desc.splitlines() if ln.strip()]
+    body = "\n".join(body_lines[:8])[:900]
+    tags = "#Reels #TamilReels #TamilFacts #SimpleTipsByVJ #TamilTips"
+    caption = f"{clean_title}\n\n{body}\n\n{tags}".strip()
+    return caption[:2150]
+
+
+def crosspost_to_instagram(video_path, caption):
     """
-    Cross-posts the cropped video to Instagram Reels using the Meta Graph API.
+    Publishes a local 9:16 Short directly to Instagram Reels via Meta Graph API v21.0
+    Resumable Upload (`upload_type=resumable` -> `rupload.facebook.com`).
+    No external S3/public URL is required (falls back to `PUBLIC_VIDEO_URL` only if set).
+    Requires env vars: INSTAGRAM_ACCESS_TOKEN and INSTAGRAM_BUSINESS_ACCOUNT_ID.
     """
     import requests
-    import os
-    
-    access_token = os.getenv("INSTAGRAM_ACCESS_TOKEN", "")
-    business_account_id = os.getenv("INSTAGRAM_BUSINESS_ACCOUNT_ID", "")
-    public_video_url = os.getenv("PUBLIC_VIDEO_URL", "")
-    
+
+    access_token = (os.getenv("INSTAGRAM_ACCESS_TOKEN") or os.getenv("IG_ACCESS_TOKEN") or "").strip()
+    business_account_id = (os.getenv("INSTAGRAM_BUSINESS_ACCOUNT_ID") or os.getenv("IG_USER_ID") or "").strip()
+    public_video_url = (os.getenv("PUBLIC_VIDEO_URL") or "").strip()
+
     if not access_token or not business_account_id:
-        print("⚠️ Instagram credentials (INSTAGRAM_ACCESS_TOKEN/INSTAGRAM_BUSINESS_ACCOUNT_ID) missing. Skipping Instagram cross-posting.")
+        print("⚠️ Instagram credentials (INSTAGRAM_ACCESS_TOKEN / INSTAGRAM_BUSINESS_ACCOUNT_ID) missing. Skipping Instagram Reels upload.")
         return False, "Credentials missing"
-        
-    if not public_video_url:
-        print("⚠️ PUBLIC_VIDEO_URL is missing. Meta Graph API requires a public URL to download the video. Skipping Instagram publish.")
-        return False, "PUBLIC_VIDEO_URL missing"
-        
-    print(f"📡 Initiating Instagram Reels upload container for: {cropped_video_path}...")
-    
-    url = f"https://graph.facebook.com/v19.0/{business_account_id}/media"
-    payload = {
-        "media_type": "REELS",
-        "video_url": public_video_url,
-        "caption": caption,
-        "access_token": access_token
-    }
-    
+
+    if not public_video_url and not (video_path and os.path.exists(video_path)):
+        print(f"⚠️ Instagram video file not found: {video_path}")
+        return False, "Video file missing"
+
+    graph_ver = "v21.0"
+    create_url = f"https://graph.facebook.com/{graph_ver}/{business_account_id}/media"
+    print(f"📡 Initiating Instagram Reels upload for: {video_path}...")
+
     try:
-        r = requests.post(url, data=payload, timeout=20)
-        if r.status_code != 200:
-            print(f"❌ Instagram container creation failed: {r.text}")
-            return False, r.text
-            
-        res = r.json()
-        container_id = res.get("id")
-        print(f"✅ Instagram Reel container created: {container_id}")
-        
-        poll_url = f"https://graph.facebook.com/v19.0/{container_id}"
-        params = {
-            "fields": "status_code",
-            "access_token": access_token
-        }
-        
-        max_polls = 12
+        if public_video_url:
+            payload = {
+                "media_type": "REELS",
+                "video_url": public_video_url,
+                "caption": caption[:2200],
+                "share_to_feed": "true",
+                "access_token": access_token,
+            }
+            r = requests.post(create_url, data=payload, timeout=30)
+            if r.status_code != 200:
+                print(f"❌ Instagram container creation failed: {r.text}")
+                return False, r.text
+            container_id = r.json().get("id")
+        else:
+            # 1. Create Resumable Reels Container (no public URL needed!)
+            payload = {
+                "media_type": "REELS",
+                "upload_type": "resumable",
+                "caption": caption[:2200],
+                "share_to_feed": "true",
+                "access_token": access_token,
+            }
+            r = requests.post(create_url, data=payload, timeout=30)
+            if r.status_code != 200:
+                print(f"❌ Instagram resumable container creation failed: {r.text}")
+                return False, r.text
+            res_json = r.json()
+            container_id = res_json.get("id")
+            upload_uri = res_json.get("uri") or f"https://rupload.facebook.com/ig-api-upload/{graph_ver}/{container_id}"
+            print(f"✅ Instagram Reel resumable container created: {container_id}")
+
+            # 2. Stream raw MP4 bytes directly to Meta rupload endpoint
+            file_size = os.path.getsize(video_path)
+            headers = {
+                "Authorization": f"OAuth {access_token}",
+                "offset": "0",
+                "file_size": str(file_size),
+                "Content-Type": "application/octet-stream",
+            }
+            print(f"📤 Uploading {file_size / (1024 * 1024):.2f} MB to Instagram rupload...")
+            with open(video_path, "rb") as vf:
+                ur = requests.post(upload_uri, headers=headers, data=vf, timeout=180)
+            if ur.status_code != 200:
+                print(f"❌ Instagram binary upload failed ({ur.status_code}): {ur.text}")
+                return False, ur.text
+            print("✅ Instagram binary upload complete. Waiting for Meta transcoding...")
+
+        # 3. Poll container status until FINISHED
+        poll_url = f"https://graph.facebook.com/{graph_ver}/{container_id}"
+        params = {"fields": "status_code,status", "access_token": access_token}
+        max_polls = 18
         for attempt in range(max_polls):
             time.sleep(10)
             pr = requests.get(poll_url, params=params, timeout=15)
             if pr.status_code == 200:
-                status = pr.json().get("status_code", "").upper()
-                print(f"⏳ Reel container status: {status} (attempt {attempt+1}/{max_polls})")
+                pdata = pr.json()
+                status = str(pdata.get("status_code", "")).upper()
+                print(f"⏳ Instagram Reel status: {status} (attempt {attempt + 1}/{max_polls})")
                 if status == "FINISHED":
                     break
-                elif status == "ERROR":
+                if status in ("ERROR", "EXPIRED"):
                     print(f"❌ Instagram processing error: {pr.text}")
-                    return False, "Processing error"
+                    return False, pr.text
             else:
                 print(f"⚠️ Instagram container polling failed: {pr.text}")
         else:
             print("⚠️ Reel processing timed out on Meta servers.")
             return False, "Processing timeout"
-            
-        publish_url = f"https://graph.facebook.com/v19.0/{business_account_id}/media_publish"
-        publish_payload = {
-            "creation_id": container_id,
-            "access_token": access_token
-        }
-        
-        pr = requests.post(publish_url, data=publish_payload, timeout=20)
+
+        # 4. Publish the Reel
+        publish_url = f"https://graph.facebook.com/{graph_ver}/{business_account_id}/media_publish"
+        pr = requests.post(
+            publish_url,
+            data={"creation_id": container_id, "access_token": access_token},
+            timeout=30,
+        )
         if pr.status_code == 200:
-            publish_res = pr.json()
-            media_id = publish_res.get("id")
+            media_id = pr.json().get("id")
             print(f"🎉 Instagram Reel published successfully! Media ID: {media_id}")
             return True, media_id
-        else:
-            print(f"❌ Instagram Reel publish failed: {pr.text}")
-            return False, pr.text
-            
+        print(f"❌ Instagram Reel publish failed: {pr.text}")
+        return False, pr.text
+
     except Exception as e:
         print(f"⚠️ Instagram cross-posting failed with exception: {e}")
         return False, str(e)
@@ -302,13 +348,14 @@ def upload_video(video_path, title, description, tags, thumbnail_path=None, cate
     except Exception as e:
         print(f"⚠️ Pinned comment failed (non-fatal): {e}")
 
-    # 3. Instagram Reels Cross-Post
+    # 3. Instagram Reels Cross-Post (Direct Meta Graph API v21.0 Resumable Upload)
     if not is_longform:
         try:
-            cropped_video = crop_for_instagram(video_path)
-            crosspost_to_instagram(cropped_video, f"{title}\n\n{description[:100]}...")
-            if cropped_video and os.path.exists(cropped_video):
-                os.remove(cropped_video)
+            reels_video = crop_for_instagram(video_path)
+            ig_caption = _build_instagram_caption(title, description)
+            crosspost_to_instagram(reels_video, ig_caption)
+            if reels_video and os.path.exists(reels_video):
+                os.remove(reels_video)
         except Exception as ie:
             print(f"⚠️ Instagram cross-posting failed (non-fatal): {ie}")
     else:
