@@ -1,25 +1,41 @@
 {
     "used_titles": [
         "1.7M ஏக்கர் நீர்! 2000 ஆண்டு Anicut எப்படி செய்கிறது? 😱 தெரியுமா?",
-        "Why the 2,000-year-old Grand Anicut still powers irrigation"
+        "Why the 2,000-year-old Grand Anicut still powers irrigation",
+        "நிலா திடீர்னு மறைஞ்சா என்னாகும்? | What If Moon Disappeared",
+        "What If the Moon Vanished?"
     ],
     "used_keywords": [
-        "fact",
-        "Tamil Facts",
         "did you know",
-        "Tamil",
-        "history",
-        "culture",
+        "Moon Vanished Earth",
+        "நிலா இல்லை என்றால்",
+        "earth without moon",
         "Did You Know",
-        "தெரியுமா"
+        "history",
+        "fact",
+        "Space Facts in Tamil",
+        "What If Moon Disappeared",
+        "Simple Tips by VJ",
+        "Earth Axial Tilt",
+        "Tamil",
+        "Marina Beach Tides",
+        "earth axis tilt",
+        "culture",
+        "tamil science facts",
+        "tidal waves physics",
+        "what if moon vanished",
+        "தெரியுமா",
+        "Tamil Facts"
     ],
     "used_categories": {
-        "🌍 Mysterious History & Culture Secrets": 1
+        "🌍 Mysterious History & Culture Secrets": 1,
+        "🤔 What If? Hypothetical Scenarios": 1
     },
     "last_7_days_stories": [
-        "1.7M ஏக்கர் நீர்! 2000 ஆண்டு Anicut எப்படி செய்கிறது? 😱 தெரியுமா?"
+        "1.7M ஏக்கர் நீர்! 2000 ஆண்டு Anicut எப்படி செய்கிறது? 😱 தெரியுமா?",
+        "நிலா திடீர்னு மறைஞ்சா என்னாகும்? | What If Moon Disappeared"
     ],
-    "total_uploaded": 1,
+    "total_uploaded": 2,
     "last_upload": "2026-12-11",
     "history": [
         {
@@ -40,6 +56,30 @@
             "voice_used": "VJ_Cloned_Voice",
             "youtube_url": "https://youtu.be/eiuVSybT6DI",
             "source_url": "https://en.wikipedia.org/wiki/Grand_Anicut"
+        },
+        {
+            "date": "2026-12-11",
+            "title": "நிலா திடீர்னு மறைஞ்சா என்னாகும்? | What If Moon Disappeared",
+            "news_headline": "What If the Moon Vanished?",
+            "category": "🤔 What If? Hypothetical Scenarios",
+            "keywords": [
+                "What If Moon Disappeared",
+                "நிலா இல்லை என்றால்",
+                "Moon Vanished Earth",
+                "Space Facts in Tamil",
+                "Marina Beach Tides",
+                "Earth Axial Tilt",
+                "Simple Tips by VJ",
+                "what if moon vanished",
+                "earth without moon",
+                "tidal waves physics",
+                "earth axis tilt",
+                "tamil science facts",
+                "Tamil"
+            ],
+            "voice_used": "VJ_Cloned_Voice_Longform",
+            "youtube_url": "https://youtu.be/ryE2uwFEsAk",
+            "source_url": "https://solarsystem.nasa.gov/moons/earth-moon/in-depth/"
         }
     ]
 }
