@@ -137,11 +137,18 @@ def run_longform_pipeline(forced_niche=None, dry_run=False, privacy_status="unli
     duration = 0
     failed_topics = []
 
+    from longform_niches import LONGFORM_NICHES
+    all_niche_ids = list(LONGFORM_NICHES.keys())
+    cur_niche_id = niche_id
+
     while attempts < MAX_RETRY_ATTEMPTS:
         attempts += 1
-        log_message(f"STEP 2 (Attempt {attempts}/{MAX_RETRY_ATTEMPTS}): Researching & Generating Chaptered Script...")
+        if attempts > 2 and not forced_niche:
+            cur_niche_id = all_niche_ids[(all_niche_ids.index(cur_niche_id) + 1) % len(all_niche_ids)]
+            log_message(f"🔄 Rotating longform niche on retry to: {cur_niche_id}")
+        log_message(f"STEP 2 (Attempt {attempts}/{MAX_RETRY_ATTEMPTS}): Researching & Generating Chaptered Script ({cur_niche_id})...")
         
-        script_data = generate_longform_script(niche_id, word_range, failed_topics=failed_topics)
+        script_data = generate_longform_script(cur_niche_id, word_range, failed_topics=failed_topics)
         if not script_data:
             log_message("❌ Script generation or fact-checking failed for this candidate. Retrying with a new topic...")
             time.sleep(3)

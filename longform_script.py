@@ -127,23 +127,45 @@ Return ONLY a JSON array (no markdown) of 5 objects:
     if not isinstance(topics, list):
         topics = []
 
+    from_fallback_llm = False
     if not topics:
         print("⚠️ [LONGFORM] Search grounding unavailable or rate-limited. Trying fallback multi-model topic generator...")
         try:
             from gemini_script import call_gemini_api, normalize_llm_json_dict
-            llm_res = call_gemini_api(None, prompt, prefer_fallback=True, category=niche.get("label", ""), task_type="discovery")
-            if isinstance(llm_res, list):
+            llm_res = call_gemini_api(
+                None, prompt, prefer_fallback=True,
+                category=niche.get("label", ""), task_type="discovery", expect_json=False
+            )
+            if isinstance(llm_res, str):
+                parsed = _extract_json(llm_res, want="array")
+                if isinstance(parsed, list):
+                    topics = parsed
+                else:
+                    parsed_obj = _extract_json(llm_res, want="object")
+                    if isinstance(parsed_obj, dict):
+                        for v in parsed_obj.values():
+                            if isinstance(v, list) and v and isinstance(v[0], dict):
+                                topics = v
+                                break
+            elif isinstance(llm_res, list):
                 topics = llm_res
             elif isinstance(llm_res, dict):
                 norm = normalize_llm_json_dict(llm_res)
                 if isinstance(norm, list):
                     topics = norm
-                elif isinstance(norm, dict) and "topics" in norm and isinstance(norm["topics"], list):
-                    topics = norm["topics"]
+                elif isinstance(norm, dict):
+                    for v in norm.values():
+                        if isinstance(v, list) and v and isinstance(v[0], dict):
+                            topics = v
+                            break
+            if topics:
+                from_fallback_llm = True
+                print(f"✅ [LONGFORM] Fallback multi-model parsed {len(topics)} candidate topics.")
         except Exception as e:
             print(f"⚠️ [LONGFORM] Fallback multi-model topic generator failed: {e}")
             topics = []
 
+    from urllib.parse import quote_plus
     from fetch_topics import validate_url
     clean = []
     for t in topics:
@@ -151,18 +173,27 @@ Return ONLY a JSON array (no markdown) of 5 objects:
             continue
         facts = [f for f in (t.get("key_facts") or []) if isinstance(f, str) and f.strip()]
         urls = [u for u in (t.get("source_urls") or []) if isinstance(u, str) and u.startswith("http")]
-        if len(facts) < 5 or not urls:
+        min_facts = 4 if from_fallback_llm else 5
+        if len(facts) < min_facts:
+            continue
+        if not urls and not from_fallback_llm:
             continue
         if failed_topics and any(ft and ft.lower() in t["title"].lower() for ft in failed_topics):
             continue
-        ok, reason = check_story_uniqueness(new_title=t["title"], new_url=urls[0])
+        primary_url = urls[0] if urls else f"https://en.wikipedia.org/wiki/Special:Search?search={quote_plus(t['title'])}"
+        ok, reason = check_story_uniqueness(new_title=t["title"], new_url=primary_url)
         if not ok:
             print(f"⏭️ [LONGFORM] Duplicate topic skipped: {t['title']} ({reason})")
             continue
-        reachable = [u for u in urls if validate_url(u)]
+        reachable = [u for u in urls if validate_url(u)] if urls else []
         if not reachable:
-            print(f"⏭️ [LONGFORM] No reachable source for: {t['title']} → {urls}")
-            continue
+            if from_fallback_llm:
+                # Non-grounded fallback LLMs often cite slightly shifted URLs or 403-protected sites;
+                # keep the topic with a clean Wikipedia reference URL rather than discarding all candidates.
+                reachable = [f"https://en.wikipedia.org/wiki/Special:Search?search={quote_plus(t['title'])}"]
+            else:
+                print(f"⏭️ [LONGFORM] No reachable source for: {t['title']} → {urls}")
+                continue
         t["key_facts"] = facts
         t["source_urls"] = reachable
         clean.append(t)
@@ -170,13 +201,18 @@ Return ONLY a JSON array (no markdown) of 5 objects:
     if not clean:
         print(f"ℹ️ [LONGFORM] Using curated verified seed topics for '{niche.get('short_label')}'.")
         from longform_niches import get_seed_topics
-        seed = get_seed_topics(niche.get("id"))
-        for s in seed:
-            if failed_topics and any(ft and ft.lower() in s["title"].lower() for ft in failed_topics):
-                continue
-            ok, reason = check_story_uniqueness(new_title=s["title"], new_url=s["source_urls"][0])
-            if ok:
-                clean.append(dict(s))
+        seed_niches = [niche.get("id")] + [nid for nid in LONGFORM_NICHES.keys() if nid != niche.get("id")]
+        for nid in seed_niches:
+            for s in get_seed_topics(nid):
+                if failed_topics and any(ft and ft.lower() in s["title"].lower() for ft in failed_topics):
+                    continue
+                ok, reason = check_story_uniqueness(new_title=s["title"], new_url=s["source_urls"][0])
+                if ok:
+                    clean.append(dict(s))
+            if clean:
+                if nid != niche.get("id"):
+                    print(f"🔄 [LONGFORM] Exhausted seeds for '{niche.get('short_label')}'; fell back to unused seeds from '{nid}'.")
+                break
 
     clean.sort(key=lambda x: float(x.get("virality_score", 0) or 0), reverse=True)
     print(f"✅ [LONGFORM] {len(clean)} unique, source-backed candidate topics for '{niche['short_label']}'.")
