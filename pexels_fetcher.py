@@ -268,12 +268,24 @@ def fetch_all_chunk_visuals(chunks, topic_context="", script_data=None, is_longf
         target_vis_count = max(1, min(len(eligible), int(round(num_chunks * float(HYPERFRAMES_IMAGE_RATIO))))) if eligible else 0
 
         selected_vis_indices = []
+        # Guarantee the chunk active at t=4.0s always gets a Pollinations/stock visual so visuals start immediately at 4s
+        four_sec_idx = None
+        for idx, ch in enumerate(chunks):
+            cs = float(ch.get("start", 0.0))
+            ce = float(chunks[idx + 1].get("start", cs + float(ch.get("duration", 2.0)))) if idx < num_chunks - 1 else cs + float(ch.get("duration", 2.0))
+            if ce > 4.0:
+                four_sec_idx = idx
+                break
+        if four_sec_idx is not None and four_sec_idx != num_chunks - 1:
+            selected_vis_indices.append(four_sec_idx)
+
         if target_vis_count > 0 and eligible:
             step = len(eligible) / float(target_vis_count)
             for k in range(target_vis_count):
                 pick = eligible[min(len(eligible) - 1, int(k * step))]
                 if pick not in selected_vis_indices:
                     selected_vis_indices.append(pick)
+        selected_vis_indices.sort()
 
         hf_pct = int(round(((num_chunks - len(selected_vis_indices)) / max(1, num_chunks)) * 100))
         vis_pct = 100 - hf_pct

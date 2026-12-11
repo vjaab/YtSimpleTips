@@ -812,10 +812,10 @@ def compose_short_with_ffmpeg(
                     bar_png = _build_progress_bar_png(os.path.join(work_dir, "progress_bar.png"), color=accent_color, height=6)
                     dur_safe = max(1.0, float(audio_duration))
 
-                    # Overlay the ~40% Pollinations AI / Pexels stock image scenes (Ken Burns + Tamil captions)
-                    # on top of the 60% HyperFrames motion-graphics timeline!
-                    image_overlays = []
-                    image_chunks_for_caps = []
+                    # Overlay Pollinations AI / Pexels stock footage starting immediately at the 4th second (t=4.0s),
+                    # keeping 0.0s–4.0s as the HyperFrames animated hook and ~70% Pollinations/Stock thereafter.
+                    STOCK_START_SEC = 4.0 if dur_safe > 5.0 else 0.0
+                    raw_overlays = []
                     for c_i, ch in enumerate(subtitle_chunks):
                         cand_v = ch.get("visual_path")
                         if not (cand_v and os.path.exists(cand_v)):
@@ -828,10 +828,28 @@ def compose_short_with_ffmpeg(
                         else:
                             c_end = dur_safe
                         c_end = min(dur_safe, max(c_start + 0.4, c_end))
+                        if c_end <= STOCK_START_SEC:
+                            continue
+                        eff_start = max(STOCK_START_SEC, c_start)
+                        if c_end - eff_start < 0.25:
+                            continue
+                        raw_overlays.append({"cand_v": cand_v, "start": eff_start, "end": c_end, "idx": c_i, "ch": ch})
+
+                    # Ensure the very first Pollinations/stock scene begins immediately at t=4.0s (no gap after 4s)
+                    if raw_overlays and STOCK_START_SEC > 0.0 and raw_overlays[0]["start"] > STOCK_START_SEC:
+                        raw_overlays[0]["start"] = STOCK_START_SEC
+
+                    image_overlays = []
+                    image_chunks_for_caps = []
+                    for ov in raw_overlays:
+                        c_i = ov["idx"]
                         seg_path = os.path.join(work_dir, f"mix_img_{c_i:03d}.mp4")
-                        _render_scene_segment(seg_path, c_end - c_start + 0.15, visual_path=cand_v, scene_idx=c_i)
-                        image_overlays.append({"seg": seg_path, "start": c_start, "end": c_end, "idx": c_i})
-                        image_chunks_for_caps.append(ch)
+                        _render_scene_segment(seg_path, ov["end"] - ov["start"] + 0.15, visual_path=ov["cand_v"], scene_idx=c_i)
+                        image_overlays.append({"seg": seg_path, "start": ov["start"], "end": ov["end"], "idx": c_i})
+                        cap_ch = dict(ov["ch"])
+                        cap_ch["start"] = ov["start"]
+                        cap_ch["duration"] = max(0.3, ov["end"] - ov["start"])
+                        image_chunks_for_caps.append(cap_ch)
 
                     cap_items = (
                         _render_tamil_caption_overlays(image_chunks_for_caps, work_dir, dur_safe, accent_color)
