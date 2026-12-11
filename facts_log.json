@@ -3,39 +3,47 @@
         "1.7M ஏக்கர் நீர்! 2000 ஆண்டு Anicut எப்படி செய்கிறது? 😱 தெரியுமா?",
         "Why the 2,000-year-old Grand Anicut still powers irrigation",
         "நிலா திடீர்னு மறைஞ்சா என்னாகும்? | What If Moon Disappeared",
-        "What If the Moon Vanished?"
+        "What If the Moon Vanished?",
+        "❌ 3× அதிகம் Coffee Beans ஃப்ரீசில்? தெரியுமா?",
+        "Freezing coffee beans preserves flavor 3× longer than airtight jar"
     ],
     "used_keywords": [
-        "did you know",
-        "Moon Vanished Earth",
-        "நிலா இல்லை என்றால்",
-        "earth without moon",
-        "Did You Know",
         "history",
-        "fact",
-        "Space Facts in Tamil",
-        "What If Moon Disappeared",
-        "Simple Tips by VJ",
-        "Earth Axial Tilt",
-        "Tamil",
-        "Marina Beach Tides",
-        "earth axis tilt",
-        "culture",
-        "tamil science facts",
         "tidal waves physics",
         "what if moon vanished",
+        "Tamil Facts",
+        "Did You Know",
+        "tamil science facts",
+        "What If Moon Disappeared",
+        "Moon Vanished Earth",
+        "Simple Tips by VJ",
+        "earth without moon",
+        "earth axis tilt",
+        "science",
+        "coffee",
+        "fact",
+        "storage",
+        "நிலா இல்லை என்றால்",
+        "Tamil",
+        "Earth Axial Tilt",
+        "Space Facts in Tamil",
+        "Marina Beach Tides",
+        "culture",
+        "did you know",
         "தெரியுமா",
-        "Tamil Facts"
+        "food"
     ],
     "used_categories": {
         "🌍 Mysterious History & Culture Secrets": 1,
-        "🤔 What If? Hypothetical Scenarios": 1
+        "🤔 What If? Hypothetical Scenarios": 1,
+        "🍳 Food, Health & Kitchen Science": 1
     },
     "last_7_days_stories": [
         "1.7M ஏக்கர் நீர்! 2000 ஆண்டு Anicut எப்படி செய்கிறது? 😱 தெரியுமா?",
-        "நிலா திடீர்னு மறைஞ்சா என்னாகும்? | What If Moon Disappeared"
+        "நிலா திடீர்னு மறைஞ்சா என்னாகும்? | What If Moon Disappeared",
+        "❌ 3× அதிகம் Coffee Beans ஃப்ரீசில்? தெரியுமா?"
     ],
-    "total_uploaded": 2,
+    "total_uploaded": 3,
     "last_upload": "2026-12-11",
     "history": [
         {
@@ -80,6 +88,25 @@
             "voice_used": "VJ_Cloned_Voice_Longform",
             "youtube_url": "https://youtu.be/ryE2uwFEsAk",
             "source_url": "https://solarsystem.nasa.gov/moons/earth-moon/in-depth/"
+        },
+        {
+            "date": "2026-12-11",
+            "title": "❌ 3× அதிகம் Coffee Beans ஃப்ரீசில்? தெரியுமா?",
+            "news_headline": "Freezing coffee beans preserves flavor 3× longer than airtight jar",
+            "category": "🍳 Food, Health & Kitchen Science",
+            "keywords": [
+                "did you know",
+                "food",
+                "coffee",
+                "science",
+                "storage",
+                "Did You Know",
+                "Tamil Facts",
+                "தெரியுமா"
+            ],
+            "voice_used": "VJ_Cloned_Voice",
+            "youtube_url": "https://youtu.be/OglBoOg0xj0",
+            "source_url": "https://www.scientificamerican.com/article/why-you-should-freeze-coffee-beans/"
         }
     ]
 }
