@@ -18,6 +18,7 @@
         "Why You Forget Why You Entered a Room: The Doorway Effect",
         "லாப்டாப் சூடு குறைய இந்த 3 ரகசியம்! 💻🔥",
         "Effective Laptop Cooling Strategies for Better Performance",
+<<<<<<< Updated upstream
         "❗️ Nellai Temple-ல் 7 ஸ்வரம் Pillars தெரியுமா?",
         "Nellaiappar Temple Pillars Play the 7 Musical Notes (Sapta Swaras)"
     ],
@@ -58,6 +59,55 @@
         "Laptop Overheating",
         "evolution",
         "did you know"
+=======
+        "உங்களுக்கு எல்லாமே தெரியுமா? Dunning-Kruger Effect",
+        "The Dunning-Kruger Effect: Why Incompetent People Are Overconfident"
+    ],
+    "used_keywords": [
+        "அறிவியல் உண்மைகள்",
+        "did you know",
+        "Did You Know",
+        "Tamil",
+        "Laptop Overheating",
+        "space",
+        "saturn",
+        "prehistoric",
+        "missed call scam",
+        "energy",
+        "Tamil Tech Hacks",
+        "Tamil Facts",
+        "bank fraud",
+        "wangiri scam",
+        "மூளை ரகசியங்கள்",
+        "cognitive biases explained",
+        "1930 helpline",
+        "cyber safety tamil",
+        "dunning kruger effect tamil",
+        "doorway effect",
+        "evolution",
+        "Battery Drain Fix",
+        "Simple Tips by VJ",
+        "VJ Videos",
+        "why stupid people are confident",
+        "psychology of overconfidence",
+        "psychology",
+        "Phone Settings",
+        "brain facts",
+        "david dunning study",
+        "Battery Tips",
+        "sharks",
+        "fact",
+        "memory",
+        "VJ Shorts",
+        "தெரியுமா",
+        "Tamil Nadu",
+        "solar",
+        "Tamil Tech Tips",
+        "Dunning Kruger Effect in Tamil",
+        "Mind hacks Tamil",
+        "Overconfidence psychology",
+        "Psychology facts Tamil"
+>>>>>>> Stashed changes
     ],
     "used_categories": {
         "🧠 Mind-Blowing Science Curiosities": 1,
@@ -67,7 +117,11 @@
         "📱 Technology & Hacks": 1,
         "🧬 Human Body & Dark Psychology": 1,
         "💻 Tech & Gadgets Tips": 1,
+<<<<<<< Updated upstream
         "🌍 Mysterious History & Culture Secrets": 1
+=======
+        "🧠 Psychology & Mind Hacks": 1
+>>>>>>> Stashed changes
     },
     "last_7_days_stories": [
         "https:// 450 மில்லியன் ஆண்டுகளாக சுறாக்கள் இருக்கிறதா? 🤯",
@@ -79,7 +133,11 @@
         "⚡ 10 நொடியில் உங்களது போன் பேட்டரி தீர்ந்து போகிறதா? தெரிஞ்சுக்கோங்க!",
         "2 மடங்கு நினைவு மங்கும்! கதவுக்கு பின் இது நடக்கிறதா? 😱 தெரியுமா?",
         "லாப்டாப் சூடு குறைய இந்த 3 ரகசியம்! 💻🔥",
+<<<<<<< Updated upstream
         "❗️ Nellai Temple-ல் 7 ஸ்வரம் Pillars தெரியுமா?"
+=======
+        "உங்களுக்கு எல்லாமே தெரியுமா? Dunning-Kruger Effect"
+>>>>>>> Stashed changes
     ],
     "total_uploaded": 10,
     "last_upload": "2026-12-11",
@@ -226,6 +284,7 @@
         },
         {
             "date": "2026-12-11",
+<<<<<<< Updated upstream
             "title": "❗️ Nellai Temple-ல் 7 ஸ்வரம் Pillars தெரியுமா?",
             "news_headline": "Nellaiappar Temple Pillars Play the 7 Musical Notes (Sapta Swaras)",
             "category": "🌍 Mysterious History & Culture Secrets",
@@ -242,6 +301,29 @@
             "voice_used": "VJ_Cloned_Voice",
             "youtube_url": "https://youtu.be/VpFq5aZz4FY",
             "source_url": "https://en.wikipedia.org/wiki/Nellaiappar_Temple"
+=======
+            "title": "உங்களுக்கு எல்லாமே தெரியுமா? Dunning-Kruger Effect",
+            "news_headline": "The Dunning-Kruger Effect: Why Incompetent People Are Overconfident",
+            "category": "🧠 Psychology & Mind Hacks",
+            "keywords": [
+                "Dunning Kruger Effect in Tamil",
+                "Psychology facts Tamil",
+                "Mind hacks Tamil",
+                "Overconfidence psychology",
+                "Simple Tips by VJ",
+                "மூளை ரகசியங்கள்",
+                "அறிவியல் உண்மைகள்",
+                "dunning kruger effect tamil",
+                "why stupid people are confident",
+                "david dunning study",
+                "psychology of overconfidence",
+                "cognitive biases explained",
+                "Tamil"
+            ],
+            "voice_used": "VJ_Cloned_Voice_Longform",
+            "youtube_url": "https://youtu.be/jve1tLINbHM",
+            "source_url": "https://en.wikipedia.org/wiki/Dunning%E2%80%93Kruger_effect"
+>>>>>>> Stashed changes
         }
     ]
 }
