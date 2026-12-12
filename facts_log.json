@@ -11,52 +11,58 @@
         "3,300 ஆண்டுகள் பழைய தேன் 😱 இன்னும் சாப்பிடலாமா? தெரியுமா?",
         "3,000-Year-Old Honey Found in Tombs Is Still Edible",
         "வீட்டு வாடகை இனி Free! 😱 Credit Card Trick #shorts",
-        "Pay Rent With Credit Card Rewards, Save 10%"
+        "Pay Rent With Credit Card Rewards, Save 10%",
+        "உங்க போன்ல இந்த 1 செட்டிங் இருக்கா? 📱",
+        "Hidden Android Developer Setting Speeds Up Lagging Phones"
     ],
     "used_keywords": [
-        "culture",
-        "did you know",
-        "Earth Axial Tilt",
-        "food safety",
-        "Tamil Facts",
-        "Credit Card Rewards",
-        "Money Saving",
-        "fact",
-        "earth without moon",
-        "health tip",
+        "food",
         "நிலா இல்லை என்றால்",
-        "Space Facts in Tamil",
-        "coffee",
-        "what if moon vanished",
+        "food preservation",
+        "Tamil Facts",
         "chicken",
-        "Tamil",
+        "Rent Hacks",
+        "Credit Card Rewards",
         "What If Moon Disappeared",
-        "tidal waves physics",
+        "Earth Axial Tilt",
         "kitchen hack",
         "honey",
+        "Tamil Tech Tips",
+        "health tip",
+        "Space Facts in Tamil",
+        "tamil science facts",
+        "culture",
+        "history",
+        "tidal waves physics",
+        "ancient egypt",
+        "storage",
+        "earth without moon",
+        "what if moon vanished",
+        "Tamil",
+        "earth axis tilt",
         "shelf life",
         "Moon Vanished Earth",
-        "food",
-        "science",
-        "Marina Beach Tides",
+        "Phone Speed Trick",
+        "fact",
         "bacteria",
-        "history fact",
-        "food preservation",
-        "earth axis tilt",
         "தெரியுமா",
-        "Simple Tips by VJ",
-        "Rent Hacks",
-        "tamil science facts",
         "Did You Know",
-        "storage",
-        "history",
-        "ancient egypt"
+        "did you know",
+        "Android Secrets",
+        "Money Saving",
+        "coffee",
+        "history fact",
+        "Simple Tips by VJ",
+        "science",
+        "food safety",
+        "Marina Beach Tides"
     ],
     "used_categories": {
         "🌍 Mysterious History & Culture Secrets": 1,
         "🤔 What If? Hypothetical Scenarios": 1,
         "🍳 Food, Health & Kitchen Science": 3,
-        "💰 Money-Saving & Smart Living Tricks": 1
+        "💰 Money-Saving & Smart Living Tricks": 1,
+        "💡 Tech & Gadgets": 1
     },
     "last_7_days_stories": [
         "1.7M ஏக்கர் நீர்! 2000 ஆண்டு Anicut எப்படி செய்கிறது? 😱 தெரியுமா?",
@@ -64,9 +70,10 @@
         "❌ 3× அதிகம் Coffee Beans ஃப்ரீசில்? தெரியுமா?",
         "🐔 80 செமீ வரை பாக்டீரியா பறக்குது! தெரியுமா? 😱",
         "3,300 ஆண்டுகள் பழைய தேன் 😱 இன்னும் சாப்பிடலாமா? தெரியுமா?",
-        "வீட்டு வாடகை இனி Free! 😱 Credit Card Trick #shorts"
+        "வீட்டு வாடகை இனி Free! 😱 Credit Card Trick #shorts",
+        "உங்க போன்ல இந்த 1 செட்டிங் இருக்கா? 📱"
     ],
-    "total_uploaded": 6,
+    "total_uploaded": 7,
     "last_upload": "2026-12-12",
     "history": [
         {
@@ -183,6 +190,20 @@
             "voice_used": "VJ_Cloned_Voice",
             "youtube_url": "https://youtu.be/xKe1-QPFQhA",
             "source_url": "https://www.nerdwallet.com/article/credit-cards/pay-rent-with-credit-card-rewards"
+        },
+        {
+            "date": "2026-12-12",
+            "title": "உங்க போன்ல இந்த 1 செட்டிங் இருக்கா? 📱",
+            "news_headline": "Hidden Android Developer Setting Speeds Up Lagging Phones",
+            "category": "💡 Tech & Gadgets",
+            "keywords": [
+                "Tamil Tech Tips",
+                "Phone Speed Trick",
+                "Android Secrets"
+            ],
+            "voice_used": "VJ_Cloned_Voice",
+            "youtube_url": "https://youtu.be/SoNWerxYRh0",
+            "source_url": "https://support.google.com/android"
         }
     ]
 }
