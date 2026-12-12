@@ -16,12 +16,109 @@ import pytz
 
 from config import TIMEZONE
 
-# Hard bounds for the finished narration (user spec: 2 to 3 minutes)
-LONGFORM_DURATION_BOUNDS = (120, 180)
-# Duration the script writer aims for (middle of the window gives room for pacing drift)
-LONGFORM_TARGET_SECONDS = 150
+# Hard bounds for the finished narration (8 to 11 minutes — optimized for YouTube watch hours & mid-roll eligibility)
+LONGFORM_DURATION_BOUNDS = (480, 660)
+# Duration the script writer aims for (~9 minutes; sweet spot for retention + watch time)
+LONGFORM_TARGET_SECONDS = 540
 
 LONGFORM_NICHES = {
+    "tamil_achievers": {
+        "label": "🏆 Tamil & Indian Achievers — Success Stories",
+        "short_label": "Success Stories",
+        "emoji": "🏆",
+        "accent": (255, 193, 69),
+        "angle": (
+            "inspiring, 100% true comeback biographies of Tamil and Indian scientists, pioneers, and visionaries "
+            "(APJ Abdul Kalam, Dr. K. Sivan, Sridhar Vembu / Zoho, Sarath Babu, Dr. Muthulakshmi Reddy, Mylswamy Annadurai, Sundar Pichai) "
+            "— focusing on humble beginnings, real rejections, turning points, and practical lessons"
+        ),
+        "safety": (
+            "Use ONLY verified biographical facts, real years, and documented milestones from reputable sources "
+            "(Wikipedia, BBC, The Hindu, ISRO, official biographies). NEVER fabricate dramatic quotes or exaggerate struggles."
+        ),
+        "hook_style": "Open at the single most dramatic crisis or turning-point moment of their life (first 15s), then rewind to their humble beginning.",
+        "visual_mix": {"stock": 40, "ai_image": 40, "infographic": 15, "screenshot": 5},
+        "ai_style": (
+            "warm cinematic biographical documentary frame, golden sunrise rim lighting, shallow depth of field, "
+            "inspiring South Indian atmosphere, 35mm film grain, photorealistic"
+        ),
+        "stock_hint": "tamil nadu village sunrise, student studying lamp, rocket launch, office laptop, graduation, crowd applause, mountain peak",
+        "hashtags": ["#TamilMotivation", "#SuccessStories", "#TamilAchievers", "#LifeLessonsTamil"],
+        "tone": "warm, deeply expressive, inspiring Tamil storyteller speaking like an elder brother/friend",
+    },
+    "wealth_stories": {
+        "label": "💰 Zero-to-Crore Wealth & Business Stories",
+        "short_label": "Wealth Stories",
+        "emoji": "💰",
+        "accent": (34, 197, 94),
+        "angle": (
+            "verified 'from nothing to crore-rupee empire' entrepreneurship and wealth-building stories "
+            "(PC Musthafa / iD Fresh, Ratan Tata, Dhirubhai Ambani, Sridhar Vembu, C.K. Ranganathan / CavinKare, "
+            "P. Rajagopal / Patricia Narayan, Warren Buffett) — highlighting the exact business insight and money lesson"
+        ),
+        "safety": (
+            "Stick strictly to documented revenue milestones, founding years, and verified facts. "
+            "No get-rich-quick hype or fabricated net-worth figures. Focus on repeatable business/money principles."
+        ),
+        "hook_style": "Open with the stark contrast between their ₹0 starting point and their massive documented outcome, then reveal the turning point.",
+        "visual_mix": {"stock": 40, "ai_image": 40, "infographic": 15, "screenshot": 5},
+        "ai_style": (
+            "sleek cinematic business documentary still, warm amber and emerald contrast, moody office and bustling Indian street light, "
+            "sharp photorealistic detail"
+        ),
+        "stock_hint": "indian street shop, entrepreneur working night, stock chart rising, modern office skyline, coins rupees, factory production",
+        "hashtags": ["#BusinessStoryTamil", "#WealthMindset", "#SuccessStories", "#TamilMotivation"],
+        "tone": "sharp, grounded, motivating Tamil business storyteller who turns real stories into practical money lessons",
+    },
+    "inventor_comebacks": {
+        "label": "🔬 Scientists, Tech & Inventor Comebacks",
+        "short_label": "Inventor Stories",
+        "emoji": "🔬",
+        "accent": (56, 189, 248),
+        "angle": (
+            "true stories of scientists, engineers, and tech founders who failed repeatedly before changing the world "
+            "(SpaceX 3 failed rockets before Falcon 1, Thomas Edison, Marie Curie, Wright Brothers, Steve Jobs comeback, "
+            "ISRO Chandrayaan-2 failure to Chandrayaan-3 triumph, James Dyson's 5,126 prototypes)"
+        ),
+        "safety": (
+            "Cite verified historical, scientific, and engineering milestones (NASA, ISRO, Britannica, Wikipedia). "
+            "Never invent failure counts or fake dialogues."
+        ),
+        "hook_style": "Open right at the brink of total failure (final rocket, last rupee, final prototype), then trace how science and grit won.",
+        "visual_mix": {"stock": 40, "ai_image": 40, "infographic": 15, "screenshot": 5},
+        "ai_style": (
+            "cinematic science and engineering documentary still, dramatic tungsten workshop light and deep blue shadows, "
+            "IMAX photorealistic detail"
+        ),
+        "stock_hint": "rocket launch pad, science laboratory, engineer blueprint, workshop sparks, telescope night sky, computer server",
+        "hashtags": ["#ScienceStoriesTamil", "#TechMotivation", "#NeverGiveUp", "#SuccessStories"],
+        "tone": "energetic, awe-inspired storyteller blending real science facts with unstoppable grit",
+    },
+    "health_mindset": {
+        "label": "💪 Health & Mindset Transformation Stories",
+        "short_label": "Health & Mindset",
+        "emoji": "💪",
+        "accent": (167, 139, 250),
+        "angle": (
+            "true human resilience, physical comeback, and science-backed habit/mindset transformation stories "
+            "(Arunima Sinha climbing Everest after losing a leg, Sudha Chandran dancing with a Jaipur foot, "
+            "Murlikant Petkar India's first Paralympic gold, David Goggins / habit-compounding psychology studies) "
+            "— ending with an actionable daily health or focus lesson"
+        ),
+        "safety": (
+            "Verify all biographical facts and medical/psychology claims. Never give unverified medical cures; "
+            "focus on documented human resilience and evidence-based habits."
+        ),
+        "hook_style": "Open with the moment doctors or the world said 'impossible', then walk through the exact turning point that proved them wrong.",
+        "visual_mix": {"stock": 40, "ai_image": 40, "infographic": 15, "screenshot": 5},
+        "ai_style": (
+            "inspiring cinematic human-interest documentary frame, dramatic dawn light, crisp emotional focus, "
+            "warm natural color grade, photorealistic"
+        ),
+        "stock_hint": "sunrise running track, mountain summit climb, morning workout, person writing journal, calm meditation sunrise, stadium victory",
+        "hashtags": ["#MindsetTamil", "#HealthTransformation", "#TamilMotivation", "#NeverGiveUp"],
+        "tone": "empathetic, steady, uplifting Tamil narrator who leaves viewers feeling genuinely stronger",
+    },
     "mystery": {
         "label": "🕵️ Mysteries, True Crime & Unexplained",
         "short_label": "Mystery",
@@ -185,15 +282,15 @@ LONGFORM_NICHES = {
 for _k, _n in LONGFORM_NICHES.items():
     _n["id"] = _k
 
-# Monday..Sunday rotation (1 longform per day). Order chosen so adjacent days never share a niche.
+# Monday..Sunday rotation across the 4 Motivational & Achiever Story pillars (2x/week scheduled Wed & Sun).
 WEEKDAY_NICHE = {
-    "Mon": "mystery",
-    "Tue": "tamil_history",
-    "Wed": "space_science",
-    "Thu": "psychology",
-    "Fri": "what_if",
-    "Sat": "smart_living",
-    "Sun": "nature_food_body",
+    "Mon": "inventor_comebacks",
+    "Tue": "health_mindset",
+    "Wed": "tamil_achievers",
+    "Thu": "wealth_stories",
+    "Fri": "inventor_comebacks",
+    "Sat": "health_mindset",
+    "Sun": "wealth_stories",
 }
 
 
@@ -201,13 +298,151 @@ def get_niche_for_today(forced=None):
     """Returns (day_name, niche_id, niche_dict). `forced` may be a niche id or None."""
     ist_now = datetime.datetime.now(pytz.timezone(TIMEZONE))
     day_name = ist_now.strftime("%a")
-    niche_id = forced if forced in LONGFORM_NICHES else WEEKDAY_NICHE.get(day_name, "space_science")
+    niche_id = forced if forced in LONGFORM_NICHES else WEEKDAY_NICHE.get(day_name, "tamil_achievers")
     return day_name, niche_id, LONGFORM_NICHES[niche_id]
 
 
 # Curated seed topics with verified facts and reachable Wikipedia references.
 # Used when Search Grounding or LLM discovery hits 429 quota exhaustion.
 SEED_TOPICS = {
+    "tamil_achievers": [
+        {
+            "title": "Dr. K. Sivan: From Barefoot Tamil Village Boy to ISRO Chairman",
+            "premise": "Born to a mango farmer in Kanyakumari who couldn't afford shoes or engineering college at first, K. Sivan rose to lead ISRO and guide India's Chandrayaan-2 mission.",
+            "key_facts": [
+                "Kailasavadivoo Sivan was born on April 14, 1957, in Sarakkalvilai village near Nagercoil in Kanyakumari district, Tamil Nadu, to a small mango farmer.",
+                "He studied in Tamil-medium government schools and went to school barefoot, helping his father in the fields before and after classes.",
+                "He was the first graduate in his entire family, earning a B.Sc. in Mathematics from South Travancore Hindu College with 100% marks in mathematics.",
+                "Because his father initially could not afford an engineering degree, Sivan completed B.Sc. first; his father later sold a small piece of land so Sivan could study aeronautical engineering at MIT Chennai in 1980.",
+                "He joined ISRO in 1982 and contributed to the PSLV project, later earning a PhD in aerospace engineering from IIT Bombay in 2006.",
+                "Known as the 'Rocket Man of India', he developed the 6D trajectory simulation software SITARA and helped ISRO launch a world-record 104 satellites on a single PSLV rocket in February 2017.",
+                "He became Chairman of ISRO in January 2018 and led the historic Chandrayaan-2 mission, inspiring millions when he rebuilt morale after the 2019 lander setback."
+            ],
+            "chapter_beats": ["Barefoot boy to Rocket Man hook", "Kanyakumari farm struggles", "Selling land for MIT Chennai", "Joining ISRO and SITARA breakthrough", "104 satellites world record", "Chandrayaan resilience lesson"],
+            "tamil_connection": "Walking barefoot to a government school in Kanyakumari and never letting lack of English or money stop your dream.",
+            "visual_subjects": ["tamil nadu village farm", "student studying books", "aerospace engineer blueprint", "rocket launch fire", "space control room", "indian flag pride"],
+            "ai_image_ideas": [
+                "Young Tamil village boy studying under a warm oil lamp beside mango trees at dawn, cinematic 16:9",
+                "Massive Indian PSLV rocket lifting off into golden sky with dramatic smoke plumes, photorealistic 16:9",
+                "Mission control room glowing with orbital trajectory screens, cinematic documentary lighting"
+            ],
+            "source_urls": ["https://en.wikipedia.org/wiki/K._Sivan"],
+            "source_name": "Wikipedia / ISRO Official Biography",
+            "keywords": ["K Sivan", "ISRO Chairman", "Tamil achiever", "Rocket Man", "Tamil motivation story"],
+            "virality_score": 9.8,
+            "already_verified": True
+        },
+        {
+            "title": "Sridhar Vembu: Leaving Silicon Valley to Build Zoho from a Tamil Village",
+            "premise": "After earning a PhD from Princeton and working in Silicon Valley, Sridhar Vembu rejected venture capital and moved to Tenkasi in Tamil Nadu to build a global software giant.",
+            "key_facts": [
+                "Sridhar Vembu was born in 1968 in a modest family in Thanjavur district, Tamil Nadu, and graduated from IIT Madras in 1989.",
+                "He earned his PhD in Electrical Engineering from Princeton University in 1994 and worked as a wireless engineer at Qualcomm in San Diego.",
+                "In 1996, he co-founded AdventNet (later renamed Zoho Corporation) with his brothers and Tony Thomas without taking external venture capital.",
+                "During the 2000 dot-com crash when rivals collapsed, Zoho survived by staying profitable and pivoting toward cloud software for small businesses.",
+                "In 2005, he founded Zoho Schools of Learning to train rural Tamil Nadu students without formal college degrees into world-class software engineers.",
+                "In 2019, Vembu relocated permanently to Mathalamparai village near Tenkasi, cycling to rural offices and proving world-class tech can be built from villages.",
+                "Zoho crossed 100 million global users and over $1 billion in annual revenue while remaining 100% bootstrapped, earning Vembu the Padma Shri in 2021."
+            ],
+            "chapter_beats": ["Billion-dollar founder cycling in Tenkasi", "IIT Madras to Silicon Valley", "Surviving the dot-com crash bootstrapped", "Building Zoho Schools for rural youth", "Moving HQ mindset to Tamil villages", "Lessons on patience and self-reliance"],
+            "tamil_connection": "Proving that you don't need to leave Tamil Nadu or own a fancy degree to build global-level technology.",
+            "visual_subjects": ["tamil nadu green village", "bicycle rural road", "software coding laptop", "silicon valley skyline", "students learning computers", "modern tech office"],
+            "ai_image_ideas": [
+                "Software engineer cycling down a misty green palm-lined road in Tenkasi Tamil Nadu at sunrise, 16:9",
+                "Rural Tamil Nadu students coding on sleek laptops inside a bright sunlit village tech hub, 16:9",
+                "Global network connections glowing over a map of South India, cinematic documentary style"
+            ],
+            "source_urls": ["https://en.wikipedia.org/wiki/Sridhar_Vembu"],
+            "source_name": "Wikipedia / Zoho Corporation Archives",
+            "keywords": ["Sridhar Vembu", "Zoho story", "Tenkasi tech", "Tamil entrepreneur", "Success Stories Tamil"],
+            "virality_score": 9.8,
+            "already_verified": True
+        }
+    ],
+    "wealth_stories": [
+        {
+            "title": "PC Musthafa: From Coolie's Son Who Failed Class 6 to ₹2000 Crore iD Fresh Empire",
+            "premise": "Starting with ₹50,000 and a single grinder in a tiny Bengaluru shop selling 100 packets of idli-dosa batter, PC Musthafa built a global ₹2,000+ crore fresh-food brand.",
+            "key_facts": [
+                "PC Musthafa was born in Chennalode, a remote village in Wayanad, Kerala, where his father worked as a daily-wage coolie in a coffee plantation.",
+                "Struggling with poverty and working alongside his father after school, Musthafa failed Class 6 and nearly dropped out forever until his teacher Matthew convinced him to return.",
+                "He topped his school in Class 10, graduated in Computer Science from NIT Calicut, and landed high-paying tech jobs in Europe and Dubai.",
+                "In 2005, he returned to India and invested ₹50,000 with his cousins to open a 50-square-foot kitchen in Bengaluru making preservative-free idli and dosa batter.",
+                "For the first 9 months, they delivered packets on a scooter to local kirana stores, facing skepticism and daily losses until demand suddenly surged.",
+                "Musthafa later completed his MBA from IIM Bangalore while scaling iD Fresh Food across India, the UAE, the UK, and the US.",
+                "By focusing strictly on 100% natural, preservative-free everyday kitchen staples, iD Fresh reached a valuation of over ₹2,000 crore."
+            ],
+            "chapter_beats": ["₹50,000 grinder to ₹2000 crore hook", "Failing Class 6 in Wayanad", "One teacher changing everything", "Leaving Dubai salary for a tiny kitchen", "The turning point in Bengaluru kirana shops", "3 wealth lessons from solving everyday problems"],
+            "tamil_connection": "Turning everyday South Indian idli-dosa batter in every Tamil kitchen into a ₹2,000 crore global business.",
+            "visual_subjects": ["south indian idli dosa", "indian village coffee farm", "entrepreneur kitchen startup", "scooter delivery city", "supermarket shelves", "business growth chart"],
+            "ai_image_ideas": [
+                "Humble 50 sq ft Indian startup kitchen with a wet grinder and stacked fresh batter packets under warm tungsten light, 16:9",
+                "Young boy studying by lantern in a misty South Indian hill village, cinematic documentary 16:9",
+                "Modern automated hygienic food packaging facility glowing with clean lighting, photorealistic 16:9"
+            ],
+            "source_urls": ["https://en.wikipedia.org/wiki/PC_Musthafa"],
+            "source_name": "Wikipedia / Business Press Profiles",
+            "keywords": ["PC Musthafa", "iD Fresh Food story", "zero to crore", "Tamil business motivation", "Success Stories"],
+            "virality_score": 9.7,
+            "already_verified": True
+        }
+    ],
+    "inventor_comebacks": [
+        {
+            "title": "3 Rockets Exploded, Last Dollar Left: How SpaceX Survived Its 4th Launch",
+            "premise": "In 2008, after three straight rocket failures drained almost every dollar Elon Musk owned, SpaceX had money for one final Falcon 1 launch — and it changed space history forever.",
+            "key_facts": [
+                "Elon Musk founded SpaceX in 2002 using $100 million from the sale of PayPal, aiming to build reusable rockets at a fraction of traditional cost.",
+                "Falcon 1's first launch in March 2006 failed within 33 seconds due to a corroded aluminum nut causing a fuel leak and engine fire.",
+                "The second launch in March 2007 failed after reaching space when fuel sloshing caused the upper stage to spin out of control.",
+                "The third launch in August 2008 failed during stage separation, destroying NASA satellites and leaving SpaceX nearly bankrupt during the 2008 financial crisis.",
+                "With personal funds almost gone and Tesla also on the brink of collapse, SpaceX scraped together enough parts and cash for exactly one fourth attempt.",
+                "On September 28, 2008, Falcon 1 Flight 4 reached orbit successfully, becoming the first privately developed liquid-fuel rocket to orbit Earth.",
+                "Less than three months later, in December 2008, NASA awarded SpaceX a $1.6 billion Commercial Resupply contract that saved the company."
+            ],
+            "chapter_beats": ["One rocket left from bankruptcy", "The $100M gamble everyone laughed at", "Three devastating explosions in a row", "September 28 2008 do-or-die launch", "The $1.6 billion NASA call", "Why engineering from first principles beats quitting"],
+            "tamil_connection": "Putting your last savings on one final exam or business attempt after failing three times in front of everyone.",
+            "visual_subjects": ["rocket launch ocean island", "rocket explosion fire", "aerospace engineers workshop", "earth orbit from space", "mission control celebration", "night sky stars"],
+            "ai_image_ideas": [
+                "Slender white rocket standing on a remote tropical Pacific island launchpad at dusk before a stormy sky, 16:9",
+                "Exhausted aerospace engineers staring at glowing telemetry monitors in a dim launch control room, cinematic 16:9",
+                "Rocket second stage igniting cleanly above Earth's glowing blue horizon in space, IMAX photorealistic 16:9"
+            ],
+            "source_urls": ["https://en.wikipedia.org/wiki/Falcon_1"],
+            "source_name": "Wikipedia / NASA Commercial Orbital Archives",
+            "keywords": ["SpaceX Falcon 1", "Elon Musk failure comeback", "never give up story", "Tamil tech motivation"],
+            "virality_score": 9.7,
+            "already_verified": True
+        }
+    ],
+    "health_mindset": [
+        {
+            "title": "Arunima Sinha: From Losing a Leg on a Train Track to Standing on Mount Everest",
+            "premise": "After robbers threw national-level volleyball player Arunima Sinha off a moving train and she lost her left leg, she made an unthinkable vow on her hospital bed — to climb Mount Everest.",
+            "key_facts": [
+                "Arunima Sinha was a national-level volleyball player from Uttar Pradesh before a life-altering attack on April 11, 2011.",
+                "While traveling on the Padmavati Express, robbers pushed her off the moving train when she resisted them, and an oncoming train crushed her left leg below the knee.",
+                "She lay injured beside the railway tracks through the night until villagers found her and rushed her to hospital, where doctors had to amputate her left leg.",
+                "While still recovering in AIIMS Delhi with a prosthetic leg and a steel rod in her right leg, she declared her goal to climb Mount Everest.",
+                "Many people doubted her, but legendary mountaineer Bachendri Pal — the first Indian woman to climb Everest — agreed to train her.",
+                "During her 52-day Everest expedition, her prosthetic leg repeatedly twisted and caused severe bleeding, yet she refused to turn back.",
+                "On May 21, 2013, Arunima Sinha reached the 8,848-meter summit of Mount Everest, becoming the world's first female amputee to conquer the peak, and later received the Padma Shri in 2015."
+            ],
+            "chapter_beats": ["Standing on Everest with a prosthetic leg", "The night on the railway track", "The impossible vow on a hospital bed", "Training with Bachendri Pal", "52 days in the Death Zone", "Mindset lesson: your mind quits before your body"],
+            "tamil_connection": "When life takes away what you thought was your biggest strength, your decision in the darkest hour writes your future.",
+            "visual_subjects": ["mount everest snow summit", "train tracks night", "mountain climber ice axe", "hospital recovery determination", "sunrise mountain peak", "indian flag summit"],
+            "ai_image_ideas": [
+                "Lone mountaineer climbing a steep sunlit snowy ridge high on Mount Everest against a deep blue sky, 16:9",
+                "Dramatic golden sunrise breaking over Himalayan snow peaks symbolizing unstoppable determination, photorealistic 16:9",
+                "Close-up of crampons gripping glacial ice during a fierce mountain climb, cinematic documentary 16:9"
+            ],
+            "source_urls": ["https://en.wikipedia.org/wiki/Arunima_Sinha"],
+            "source_name": "Wikipedia / Padma Shri Citation Records",
+            "keywords": ["Arunima Sinha", "Mount Everest comeback", "Tamil motivation story", "mindset transformation"],
+            "virality_score": 9.8,
+            "already_verified": True
+        }
+    ],
     "mystery": [
         {
             "title": "The Ghost Ship Mystery of Mary Celeste",

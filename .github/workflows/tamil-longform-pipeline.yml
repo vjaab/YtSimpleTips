@@ -1,19 +1,23 @@
 name: Simple Tips by VJ Tamil Longform Pipeline
 
 on:
-  # schedule: # Disabled — uncomment to re-enable daily scheduled longform videos
-  #   # ── 1 LONGFORM VIDEO PER DAY (2-3 MINS) — PRIME EVENING WINDOW IN INDIA (IST / UTC+5:30) ──
-  #   # Triggers daily at 14:00 UTC (07:30 PM IST)
-  #   - cron: '0 14 * * *'
+  schedule:
+    # ── 2 LONGFORM MOTIVATIONAL STORIES PER WEEK (8-10 MINS) — WED & SUN 07:30 PM IST ──
+    # Triggers every Wednesday and Sunday at 14:00 UTC (07:30 PM IST)
+    - cron: '0 14 * * 3,0'
   workflow_dispatch: # Allow manual triggers from GitHub Actions UI
     inputs:
       niche:
-        description: "Infotainment niche (or 'auto' for today's weekday schedule)"
+        description: "Story niche (or 'auto' for today's schedule)"
         required: false
         default: "auto"
         type: choice
         options:
           - auto
+          - tamil_achievers
+          - wealth_stories
+          - inventor_comebacks
+          - health_mindset
           - mystery
           - tamil_history
           - space_science

@@ -100,8 +100,47 @@ def format_longform_description(script_data, chapters, source_urls):
     return desc.strip()
 
 
-def run_longform_pipeline(forced_niche=None, dry_run=False, privacy_status="unlisted"):
-    log_message("=== STARTING 2-3 MINUTE TAMIL LONGFORM PIPELINE — SIMPLE TIPS BY VJ ===")
+def export_teaser_short(longform_video_path: str, out_path: str, teaser_sec: float = 38.0) -> str | None:
+    """
+    Cuts the dramatic opening ~38 seconds (hook + cliffhanger) of a 16:9 longform video
+    into a vertical 9:16 (1080x1920) Teaser Short using FFmpeg (blurred backdrop + crisp center frame)
+    to funnel Shorts viewers into the full 8-10 minute video.
+    """
+    import subprocess
+    if not (longform_video_path and os.path.exists(longform_video_path)):
+        return None
+    dur = max(15.0, min(42.0, float(teaser_sec)))
+    fade_out_t = max(1.0, dur - 0.6)
+    vf = (
+        "split=2[bg][fg];"
+        "[bg]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=24:6,eq=brightness=-0.12[bgb];"
+        "[fg]scale=1080:-2[fgs];"
+        "[bgb][fgs]overlay=(W-w)/2:(H-h)/2,"
+        f"fade=t=out:st={fade_out_t:.2f}:d=0.6,setsar=1"
+    )
+    af = f"afade=t=out:st={fade_out_t:.2f}:d=0.6"
+    cmd = [
+        "ffmpeg", "-y", "-v", "error",
+        "-i", longform_video_path,
+        "-t", f"{dur:.2f}",
+        "-vf", vf,
+        "-af", af,
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-pix_fmt", "yuv420p",
+        "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2",
+        "-movflags", "+faststart",
+        out_path,
+    ]
+    try:
+        subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True, timeout=180)
+        if os.path.exists(out_path) and os.path.getsize(out_path) > 50_000:
+            return out_path
+    except Exception as e:
+        print(f"⚠️ [LONGFORM] Teaser Short export failed (non-fatal): {e}")
+    return None
+
+
+def run_longform_pipeline(forced_niche=None, dry_run=False, privacy_status="public"):
+    log_message("=== STARTING 8-10 MINUTE TAMIL MOTIVATIONAL STORY LONGFORM PIPELINE — SIMPLE TIPS BY VJ ===")
     
     # ── Clean output folder before starting ──
     if os.path.exists(OUTPUT_DIR):
@@ -298,15 +337,46 @@ def run_longform_pipeline(forced_niche=None, dry_run=False, privacy_status="unli
     youtube_url = f"https://youtu.be/{result}" if not dry_run else "https://youtu.be/dry_run_longform_id"
     log_message(f"🎉 Longform YouTube upload SUCCESS: {youtube_url} ({privacy_status.upper()})")
 
-    # ── STEP 11: Telegram Notification (Review Prompt) ──
+    # ── STEP 10b: Auto-Cut & Upload 38s Cliffhanger Teaser Short (Funnel to Longform) ──
+    teaser_url = None
+    try:
+        teaser_path = os.path.join(OUTPUT_DIR, f"teaser_short_{timestamp}.mp4")
+        teaser_out = export_teaser_short(video_path, teaser_path, teaser_sec=38.0)
+        if teaser_out:
+            log_message(f"🎞️ Exported 38s cliffhanger Teaser Short: {teaser_out}")
+            if not dry_run:
+                teaser_title = f"{selected_title[:72].rstrip()} | முழு கதை 👇 #Shorts"
+                teaser_desc = (
+                    f"🔥 முழு {duration/60:.0f} நிமிட கதையை இங்கே பாருங்க 👉 {youtube_url}\n\n"
+                    f"📌 {selected_title}\n"
+                    f"💬 இந்த கதை உங்களை எப்படி பாதிச்சது? கமெண்ட்ல சொல்லுங்க!\n\n"
+                    f"#Shorts #TamilMotivation #SuccessStories #SimpleTipsByVJ"
+                )
+                t_ok, t_res = upload_video(
+                    teaser_out,
+                    teaser_title[:100],
+                    teaser_desc,
+                    tags,
+                    comment_bait_question=f"👇 முழு கதையை இங்கே பாருங்க: {youtube_url}",
+                    is_longform=False,
+                    privacy_status=privacy_status,
+                )
+                if t_ok:
+                    teaser_url = f"https://youtu.be/{t_res}"
+                    log_message(f"🚀 Teaser Short uploaded to funnel viewers to Longform: {teaser_url}")
+    except Exception as te:
+        log_message(f"⚠️ Teaser Short step skipped (non-fatal): {te}")
+
+    # ── STEP 11: Telegram Notification ──
     if not dry_run:
+        teaser_line = f"\n📱 <b>38s Teaser Short (link as Related Video):</b>\n🔗 {teaser_url}\n" if teaser_url else ""
         review_msg = (
-            f"🎬 <b>New Longform Video Uploaded ({privacy_status.upper()})</b>\n\n"
+            f"🎬 <b>New 8-10 Min Longform Story Uploaded ({privacy_status.upper()})</b>\n\n"
             f"📌 <b>{selected_title}</b>\n"
             f"⏱️ Duration: {duration:.1f}s ({duration/60:.2f} mins)\n"
             f"🏷️ Niche: {niche['label']}\n\n"
-            f"👀 <b>Review in YouTube Studio:</b>\n🔗 {youtube_url}\n\n"
-            f"<i>Uploaded as {privacy_status.upper()} so you can review before setting to Public!</i>"
+            f"🔗 <b>Full Video:</b> {youtube_url}\n"
+            f"{teaser_line}"
         )
         notify_telegram(review_msg, "🎬")
 

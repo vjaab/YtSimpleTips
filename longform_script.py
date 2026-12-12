@@ -331,13 +331,13 @@ Return ONLY JSON (no markdown):
 # 3. Chaptered Tanglish script
 # ─────────────────────────────────────────────────────────────────────────────
 
-LONGFORM_SCRIPT_PROMPT = """You are VJ, creator of "Simple Tips by VJ" — creating viral, highly engaging 2-3 minute YouTube explainer videos in 100% PURE CONVERSATIONAL SPOKEN TAMIL (தூய பேச்சுத் தமிழ் — NO Tanglish, NO English words in the spoken narration).
+LONGFORM_SCRIPT_PROMPT = """You are VJ, creator of "Simple Tips by VJ" — creating gripping, deeply inspiring {target_minutes}-minute YouTube motivational storytelling & achiever documentary videos in 100% PURE CONVERSATIONAL SPOKEN TAMIL (தூய பேச்சுத் தமிழ் — NO Tanglish, NO English words in the spoken narration).
 Write a ~{target_minutes}-minute narration in 100% natural conversational spoken Tamil (தமிழ் எழுத்து மட்டும்) with ZERO English/Latin words in the spoken paragraphs.
 
 NICHE: {niche_label}
 NARRATOR TONE: {tone}
 
-VERIFIED FACTS (use ONLY these — never invent extra numbers, names, dates or quotes):
+VERIFIED FACTS (use ONLY these — never invent extra numbers, names, dates, or fake quotes):
 {facts}
 
 TOPIC: {title}
@@ -345,22 +345,24 @@ PREMISE: {premise}
 Tamil-life comparison idea: {tamil_connection}
 SAFETY RULES: {safety}
 
-STRUCTURE — write exactly 5 or 6 chapters. Start every chapter with a header line "### <English chapter title, 2-5 words>", then the narration paragraph:
-1. HOOK chapter (first ~15 seconds, 35-50 words): {hook_style} NEVER start with "வணக்கம்", "இந்த வீடியோல", "ஒரு விஷயம் தெரியுமா", "Did you know", "Welcome". End with an open loop that makes people stay.
-2. CONTEXT chapter: set the scene in simple words.
-3. REVEAL chapters (2-3): escalating, each uses the verified facts and ONE everyday Tamil Nadu comparison; re-hook every ~20 seconds ("ஆனா இங்கதான் twist...").
-4. TWIST/PAYOFF chapter: the final wow or the most important takeaway.
-5. OUTRO chapter (last ~12 seconds): ONE debate/comment question + one short line to subscribe "Simple Tips by VJ". No long goodbye.
+STRUCTURE — write 6 to 8 chapters. Start every chapter with a header line "### <English chapter title, 2-5 words>", then the rich spoken Tamil narration:
+1. ### Dramatic Hook (first ~15 seconds, 35-55 words): {hook_style} Open at the MOST DRAMATIC crisis or turning point of the story, then rewind ("ஆனா இந்த இடத்துக்கு வரதுக்கு முன்னாடி என்ன நடந்தது தெரியுமா?"). NEVER start with "வணக்கம்", "இந்த வீடியோல", "ஒரு விஷயம் தெரியுமா".
+2. ### Humble Beginnings (~1.5 min): Paint their real-life starting point, family constraints, and everyday struggle with relatable Tamil Nadu imagery. End with a mini-cliffhanger.
+3. ### The First Wall (~1.5 min): The painful setbacks, rejections, or failures that would make 99% of people quit. End with a sharp re-hook ("ஆனா அடுத்து நடந்த ஒரு சம்பவம் எல்லாத்தையும் மாத்துச்சு...").
+4. ### The Turning Point (~1.5 min, ~45-55% mark): The pivotal decision, experiment, or breakthrough that flipped the trajectory — intentionally re-engage viewers at the midpoint!
+5. ### Against All Odds (~1.5 min): How they executed step-by-step using the verified facts, numbers, and discipline.
+6. ### The Result (~1 min): The measurable, documented achievement and impact on the world / India / Tamil Nadu.
+7. ### Practical Lesson (~1 min): Bridge the story back to the viewer's own life, money, health, science, or career with 2 concrete, actionable takeaways.
+8. ### Outro (~15 seconds): ONE thoughtful comment question ("இந்த கதையில உங்களை ரொம்ப பாதிச்ச விஷயம் எது? கமெண்ட்ல சொல்லுங்க!") + one short line to subscribe to "Simple Tips by VJ". No long goodbye.
 
-STYLE (100% NATIVE SPOKEN TAMIL & UNIVERSAL TANGLISH):
-- Standard conversational spoken forms: பண்ணுங்க, பாருங்க, தெரியுமா, அப்படி, கொஞ்சம், இல்லையா, ஆகுது / ஆயிடும், இருக்கு.
-- BAN textbook / robotic Tamil: செய்கிறது, ஆகும், பாதுகாக்கப்படுகிறது, இதன் மூலம், பயன்படுத்தப்படுகிறது. Use: பண்ணுது, ஆயிடும், காப்பாத்துது, இதனால.
-- STRICT PURE TAMIL NARRATION: Do NOT mix English words into the spoken narration paragraphs (no Phone, Space, Brain, Secret, Trick, Temple, Scam, Report, Theory). Use natural spoken Tamil: கைபேசி, விண்வெளி, மூளை, ரகசியம், தந்திரம், கோவில், மோசடி, அறிக்கை, கோட்பாடு.
-- Write narration paragraphs ONLY in Tamil script (plus digits like 3, 1600, 40% which our audio engine speaks in pure Tamil). Keep ONLY the "### Title" chapter headers in short English. NEVER use Hindi/Devanagari.
-- No jargon — explain like a friend over tea.
-- Do NOT exaggerate beyond the verified facts. Label theories clearly ("இது ஒரு அறிவியல் கோட்பாடு").
-- Use commas for natural pauses and "..." before reveals so the voice-over breathes.
-- Short punchy sentences (mostly under 12 words). Write numbers as digits.
+RETENTION & PACING RULES FOR 8-10 MIN WATCH HOURS:
+- Plant a mini-cliffhanger / open loop every 2-3 minutes ("ஆனா அதுக்கு அப்புறம் நடந்த திருப்பம் யாரும் எதிர்பார்க்கல...").
+- Tell the story like a warm, expressive Tamil friend narrating over tea — emotional pacing, not a dry Wikipedia summary.
+- Standard conversational spoken Tamil: பண்ணுங்க, பாருங்க, தெரியுமா, அப்படி, கொஞ்சம், இல்லையா, ஆகுது / ஆயிடும், இருக்கு.
+- BAN textbook / robotic Tamil: செய்கிறது, ஆகும், பாதுகாக்கப்படுகிறது, இதன் மூலம், பயன்படுத்தப்படுகிறது.
+- STRICT PURE TAMIL NARRATION: Do NOT mix English words into spoken paragraphs. Write numbers as digits (e.g., 2008, 104, 50,000) which our audio engine pronounces naturally in Tamil. Keep ONLY the "### Title" chapter headers in short English. NEVER use Hindi/Devanagari.
+- Use commas for natural pauses and "..." before dramatic reveals so the voiceover breathes.
+- Short punchy sentences (mostly under 14 words).
 - STRICT LENGTH: {min_words}-{max_words} words total across all chapters.
 """ + LONGFORM_RETENTION_RULES + get_channel_voice_rules() + """
 OUTPUT: Only the chapter headers ("### Title") and narration text. No brackets, emojis, timestamps, bullet points or extra commentary."""
@@ -411,12 +413,12 @@ def write_script(topic, niche, word_range, category=""):
         # Tamil is U+0B80–U+0BFF; anything in the neighbouring Indic blocks (Devanagari, Telugu, Kannada, Malayalam…) is foreign
         if re.search(r"[\u0900-\u0B7F\u0C00-\u0D7F]", "".join(c["text"] for c in chapters)):
             problem = "SCRIPT CONTAINED HINDI/OTHER-SCRIPT CHARACTERS. Use ONLY Tamil script and English."
-        if not problem and not (4 <= len(chapters) <= 7):
-            problem = f"HAD {len(chapters)} CHAPTERS. It MUST have 5 or 6 chapters, each starting with '### Title'."
-        if not problem and not (min_w - 15 <= total <= max_w + 15):
+        if not problem and not (5 <= len(chapters) <= 9):
+            problem = f"HAD {len(chapters)} CHAPTERS. It MUST have 6 to 8 chapters, each starting with '### Title'."
+        if not problem and not (min_w - 150 <= total <= max_w + 180):
             problem = f"HAD {total} WORDS. It MUST be {min_w}-{max_w} words."
-        if not problem and word_count(chapters[0]["text"]) > 70:
-            problem = "HOOK CHAPTER WAS TOO LONG. Keep it 35-50 words."
+        if not problem and word_count(chapters[0]["text"]) > 85:
+            problem = "HOOK CHAPTER WAS TOO LONG. Keep it 35-55 words."
         if not problem:
             return chapters
         print(f"⚠️ [LONGFORM] Script attempt {attempt + 1}/3 rejected: {problem}")
@@ -625,21 +627,27 @@ def plan_visuals(scenes, topic, niche, category=""):
 # 6. Metadata
 # ─────────────────────────────────────────────────────────────────────────────
 
-LONGFORM_METADATA_PROMPT = """You are a YouTube SEO expert for the Tamil channel "Simple Tips by VJ".
-Create metadata for a 2-3 minute Tamil explainer video.
+LONGFORM_METADATA_PROMPT = """You are a YouTube SEO & packaging expert for the Tamil channel "Simple Tips by VJ".
+Create high-CTR packaging for an 8-10 minute Tamil motivational / true-story documentary video.
 
 NICHE: {niche_label}
 TOPIC: {title}
 PREMISE: {premise}
 HOOK LINE: {hook}
 
+TITLE PACKAGING RULES:
+- Promise a REAL STORY + DRAMATIC OUTCOME (e.g., "ஒரு விவசாயி மகன் எப்படி ISRO தலைவர் ஆனார்? | Success Stories").
+- NEVER use generic titles like "Best Motivation Video" or "Inspiring Story".
+- Include a bingeable series tag like "| Success Stories" on at least 1 variant.
+- Thumbnail text MUST be 2-4 BIG PUNCHY TAMIL WORDS that contrast with the title (never repeat the title verbatim).
+
 Return ONLY JSON (no markdown):
 {{
-  "title_variants": ["3 curiosity-driven titles, Tamil/Tanglish + English keywords, 45-70 chars each, no clickbait lies, no < or >"],
-  "description": "2-3 sentence Tanglish summary of what viewers will learn (no hashtags)",
+  "title_variants": ["3 story+outcome curiosity titles in Tamil + 1 searchable English name/keyword, 48-78 chars each, no < or >"],
+  "description": "2-3 sentence Tamil summary of the true story and life lesson viewers will learn (no hashtags)",
   "hashtags": ["4-6 hashtags, mix of Tamil and English, each starting with #"],
-  "thumbnail_text": "1-4 word ENGLISH UPPERCASE punchy thumbnail text",
-  "comment_bait_question": "ONE Tanglish debate question for the pinned comment",
+  "thumbnail_text": "2-4 BIG PUNCHY TAMIL WORDS for the thumbnail (e.g. '₹0 முதல் ₹2000 கோடி!')",
+  "comment_bait_question": "ONE warm Tamil reflection/debate question for the pinned comment",
   "keywords": ["6-10 English + Tamil search keywords"]
 }}"""
 
