@@ -7,51 +7,59 @@
         "❌ 3× அதிகம் Coffee Beans ஃப்ரீசில்? தெரியுமா?",
         "Freezing coffee beans preserves flavor 3× longer than airtight jar",
         "🐔 80 செமீ வரை பாக்டீரியா பறக்குது! தெரியுமா? 😱",
-        "Washing Raw Chicken Spreads Deadly Bacteria 50cm Around Your Sink"
+        "Washing Raw Chicken Spreads Deadly Bacteria 50cm Around Your Sink",
+        "3,300 ஆண்டுகள் பழைய தேன் 😱 இன்னும் சாப்பிடலாமா? தெரியுமா?",
+        "3,000-Year-Old Honey Found in Tombs Is Still Edible"
     ],
     "used_keywords": [
-        "Space Facts in Tamil",
-        "நிலா இல்லை என்றால்",
-        "earth axis tilt",
-        "storage",
-        "Simple Tips by VJ",
-        "what if moon vanished",
-        "Tamil Facts",
-        "Marina Beach Tides",
         "health tip",
-        "tidal waves physics",
-        "earth without moon",
-        "Tamil",
-        "What If Moon Disappeared",
-        "தெரியுமா",
-        "Did You Know",
-        "kitchen hack",
-        "coffee",
-        "culture",
-        "Moon Vanished Earth",
-        "food safety",
-        "did you know",
-        "history",
-        "Earth Axial Tilt",
-        "chicken",
-        "food",
+        "நிலா இல்லை என்றால்",
         "fact",
+        "Space Facts in Tamil",
+        "Earth Axial Tilt",
+        "food",
         "science",
+        "food preservation",
+        "honey",
+        "did you know",
+        "earth without moon",
+        "food safety",
+        "chicken",
+        "earth axis tilt",
+        "Tamil",
+        "kitchen hack",
+        "what if moon vanished",
+        "shelf life",
+        "Marina Beach Tides",
+        "tamil science facts",
+        "history",
+        "Tamil Facts",
+        "What If Moon Disappeared",
+        "storage",
+        "culture",
+        "history fact",
         "bacteria",
-        "tamil science facts"
+        "coffee",
+        "Did You Know",
+        "ancient egypt",
+        "tidal waves physics",
+        "தெரியுமா",
+        "Moon Vanished Earth",
+        "Simple Tips by VJ"
     ],
     "used_categories": {
         "🌍 Mysterious History & Culture Secrets": 1,
         "🤔 What If? Hypothetical Scenarios": 1,
-        "🍳 Food, Health & Kitchen Science": 2
+        "🍳 Food, Health & Kitchen Science": 3
     },
     "last_7_days_stories": [
         "1.7M ஏக்கர் நீர்! 2000 ஆண்டு Anicut எப்படி செய்கிறது? 😱 தெரியுமா?",
         "நிலா திடீர்னு மறைஞ்சா என்னாகும்? | What If Moon Disappeared",
         "❌ 3× அதிகம் Coffee Beans ஃப்ரீசில்? தெரியுமா?",
-        "🐔 80 செமீ வரை பாக்டீரியா பறக்குது! தெரியுமா? 😱"
+        "🐔 80 செமீ வரை பாக்டீரியா பறக்குது! தெரியுமா? 😱",
+        "3,300 ஆண்டுகள் பழைய தேன் 😱 இன்னும் சாப்பிடலாமா? தெரியுமா?"
     ],
-    "total_uploaded": 4,
+    "total_uploaded": 5,
     "last_upload": "2026-12-12",
     "history": [
         {
@@ -134,6 +142,25 @@
             "voice_used": "VJ_Cloned_Voice",
             "youtube_url": "https://youtu.be/kCOG0oGGQ5g",
             "source_url": "https://www.cdc.gov/foodsafety/chicken.html"
+        },
+        {
+            "date": "2026-12-12",
+            "title": "3,300 ஆண்டுகள் பழைய தேன் 😱 இன்னும் சாப்பிடலாமா? தெரியுமா?",
+            "news_headline": "3,000-Year-Old Honey Found in Tombs Is Still Edible",
+            "category": "🍳 Food, Health & Kitchen Science",
+            "keywords": [
+                "honey",
+                "ancient egypt",
+                "food preservation",
+                "shelf life",
+                "history fact",
+                "Did You Know",
+                "Tamil Facts",
+                "தெரியுமா"
+            ],
+            "voice_used": "VJ_Cloned_Voice",
+            "youtube_url": "https://youtu.be/3KxyHcOnKiA",
+            "source_url": "https://www.smithsonianmag.com/science-nature/the-science-behind-honeys-eternal-shelf-life-1218690/"
         }
     ]
 }
