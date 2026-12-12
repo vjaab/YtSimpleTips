@@ -5,46 +5,54 @@
         "நிலா திடீர்னு மறைஞ்சா என்னாகும்? | What If Moon Disappeared",
         "What If the Moon Vanished?",
         "❌ 3× அதிகம் Coffee Beans ஃப்ரீசில்? தெரியுமா?",
-        "Freezing coffee beans preserves flavor 3× longer than airtight jar"
+        "Freezing coffee beans preserves flavor 3× longer than airtight jar",
+        "🐔 80 செமீ வரை பாக்டீரியா பறக்குது! தெரியுமா? 😱",
+        "Washing Raw Chicken Spreads Deadly Bacteria 50cm Around Your Sink"
     ],
     "used_keywords": [
-        "history",
-        "tidal waves physics",
+        "Space Facts in Tamil",
+        "நிலா இல்லை என்றால்",
+        "earth axis tilt",
+        "storage",
+        "Simple Tips by VJ",
         "what if moon vanished",
         "Tamil Facts",
-        "Did You Know",
-        "tamil science facts",
-        "What If Moon Disappeared",
-        "Moon Vanished Earth",
-        "Simple Tips by VJ",
-        "earth without moon",
-        "earth axis tilt",
-        "science",
-        "coffee",
-        "fact",
-        "storage",
-        "நிலா இல்லை என்றால்",
-        "Tamil",
-        "Earth Axial Tilt",
-        "Space Facts in Tamil",
         "Marina Beach Tides",
-        "culture",
-        "did you know",
+        "health tip",
+        "tidal waves physics",
+        "earth without moon",
+        "Tamil",
+        "What If Moon Disappeared",
         "தெரியுமா",
-        "food"
+        "Did You Know",
+        "kitchen hack",
+        "coffee",
+        "culture",
+        "Moon Vanished Earth",
+        "food safety",
+        "did you know",
+        "history",
+        "Earth Axial Tilt",
+        "chicken",
+        "food",
+        "fact",
+        "science",
+        "bacteria",
+        "tamil science facts"
     ],
     "used_categories": {
         "🌍 Mysterious History & Culture Secrets": 1,
         "🤔 What If? Hypothetical Scenarios": 1,
-        "🍳 Food, Health & Kitchen Science": 1
+        "🍳 Food, Health & Kitchen Science": 2
     },
     "last_7_days_stories": [
         "1.7M ஏக்கர் நீர்! 2000 ஆண்டு Anicut எப்படி செய்கிறது? 😱 தெரியுமா?",
         "நிலா திடீர்னு மறைஞ்சா என்னாகும்? | What If Moon Disappeared",
-        "❌ 3× அதிகம் Coffee Beans ஃப்ரீசில்? தெரியுமா?"
+        "❌ 3× அதிகம் Coffee Beans ஃப்ரீசில்? தெரியுமா?",
+        "🐔 80 செமீ வரை பாக்டீரியா பறக்குது! தெரியுமா? 😱"
     ],
-    "total_uploaded": 3,
-    "last_upload": "2026-12-11",
+    "total_uploaded": 4,
+    "last_upload": "2026-12-12",
     "history": [
         {
             "date": "2026-12-11",
@@ -107,6 +115,25 @@
             "voice_used": "VJ_Cloned_Voice",
             "youtube_url": "https://youtu.be/OglBoOg0xj0",
             "source_url": "https://www.scientificamerican.com/article/why-you-should-freeze-coffee-beans/"
+        },
+        {
+            "date": "2026-12-12",
+            "title": "🐔 80 செமீ வரை பாக்டீரியா பறக்குது! தெரியுமா? 😱",
+            "news_headline": "Washing Raw Chicken Spreads Deadly Bacteria 50cm Around Your Sink",
+            "category": "🍳 Food, Health & Kitchen Science",
+            "keywords": [
+                "food safety",
+                "kitchen hack",
+                "health tip",
+                "chicken",
+                "bacteria",
+                "Did You Know",
+                "Tamil Facts",
+                "தெரியுமா"
+            ],
+            "voice_used": "VJ_Cloned_Voice",
+            "youtube_url": "https://youtu.be/kCOG0oGGQ5g",
+            "source_url": "https://www.cdc.gov/foodsafety/chicken.html"
         }
     ]
 }
