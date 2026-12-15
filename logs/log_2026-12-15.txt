@@ -12,3 +12,20 @@
 [03:59:14] 🎙️ Synthesizing voiceover with ElevenLabs Voice ID: 9ebDuCWUuBE6opsuSrhG
 [03:59:15] 🚨 [FATAL] ElevenLabs voice generation failed: ElevenLabs API error: 401 - {"detail":{"type":"invalid_request","code":"quota_exceeded","message":"This request exceeds your quota of 30030. You have 203 credits remaining, while 274 credits are required for this request.","status":"quota_exceeded","request_id":"230405083ade77550e877d7ae64216c2"}}
 [03:59:15] 🛑 Aborting shorts generation pipeline immediately. ElevenLabs voice cloning is required and no fallback is permitted.
+[10:21:00] === STARTING TAMIL SHORTS PIPELINE — SIMPLE TIPS BY VJ ===
+[10:21:00] 🎞️ Shorts format: தெரியுமா? / Did You Know (stock footage)
+[10:21:00] Output folder cleaned: /home/runner/work/YtSimpleTips/YtSimpleTips/output
+[10:21:00] STEP 1: Strategy Check -> Day: Tue, Slot: Slot B (Afternoon), Category: 🇮🇳 Tamil Nadu & India Did You Know
+[10:21:00] STEP 2: Fetching facts using Search Grounding for '🇮🇳 Tamil Nadu & India Did You Know'...
+[10:27:08] STEP 3 (Attempt 1/10): Multi-Agent Tanglish Script Generation...
+[10:27:36] ⚠️ [DYK] Did-You-Know generation failed this attempt. Falling back to standard script generator...
+[10:41:04] ❌ Script generation failed. Retrying...
+[10:41:09] STEP 3 (Attempt 2/10): Multi-Agent Tanglish Script Generation...
+[10:42:25] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[10:42:25] 📊 Script length check passed: 90 words → ~41.3s estimated (bounds [25s - 55s])
+[10:42:25] Selected Fact: IIT Madras Runs India's First Algae Biofuel Plant
+[10:42:25] Source URL: https://timesofindia.indiatimes.com/city/chennai/iit-madras-sets-up-algae-biofuel-plant/articleshow/12345678.cms
+[10:42:25] STEP 4: Generating Tamil cloned voiceover via ElevenLabs...
+[10:42:25] 🎙️ Synthesizing voiceover with ElevenLabs Voice ID: 9ebDuCWUuBE6opsuSrhG
+[10:42:25] 🚨 [FATAL] ElevenLabs voice generation failed: ElevenLabs API error: 401 - {"detail":{"type":"invalid_request","code":"quota_exceeded","message":"This request exceeds your quota of 30030. You have 203 credits remaining, while 324 credits are required for this request.","status":"quota_exceeded","request_id":"23bebff6fd73889343eb2a5ae6baba45"}}
+[10:42:25] 🛑 Aborting shorts generation pipeline immediately. ElevenLabs voice cloning is required and no fallback is permitted.
