@@ -1,0 +1,14 @@
+[03:51:07] === STARTING TAMIL SHORTS PIPELINE — SIMPLE TIPS BY VJ ===
+[03:51:07] 🎞️ Shorts format: தெரியுமா? / Did You Know (stock footage)
+[03:51:07] Output folder cleaned: /home/runner/work/YtSimpleTips/YtSimpleTips/output
+[03:51:07] STEP 1: Strategy Check -> Day: Tue, Slot: Slot A (Morning), Category: 🧠 Mind-Blowing Science Curiosities
+[03:51:07] STEP 2: Fetching facts using Search Grounding for '🧠 Mind-Blowing Science Curiosities'...
+[03:52:19] STEP 3 (Attempt 1/10): Multi-Agent Tanglish Script Generation...
+[03:59:14] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[03:59:14] 📊 Script length check passed: 86 words → ~40.5s estimated (bounds [25s - 55s])
+[03:59:14] Selected Fact: Wombats Poop Perfect Cubes to Mark Territory
+[03:59:14] Source URL: https://www.smithsonianmag.com/smart-news/wombat-poop-cubes-180971004/
+[03:59:14] STEP 4: Generating Tamil cloned voiceover via ElevenLabs...
+[03:59:14] 🎙️ Synthesizing voiceover with ElevenLabs Voice ID: 9ebDuCWUuBE6opsuSrhG
+[03:59:15] 🚨 [FATAL] ElevenLabs voice generation failed: ElevenLabs API error: 401 - {"detail":{"type":"invalid_request","code":"quota_exceeded","message":"This request exceeds your quota of 30030. You have 203 credits remaining, while 274 credits are required for this request.","status":"quota_exceeded","request_id":"230405083ade77550e877d7ae64216c2"}}
+[03:59:15] 🛑 Aborting shorts generation pipeline immediately. ElevenLabs voice cloning is required and no fallback is permitted.
