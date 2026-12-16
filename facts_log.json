@@ -31,7 +31,9 @@
         "தெண்கொட்டை செய்யும் மாயம்! 🤯 தெரியுமா?",
         "This Ancient Seed Turns Muddy Water Crystal Clear in 1 Hour",
         "2000 ஆண்டுகளுக்கு முன் தமிழ் வர்த்தகம் எகிப்தில்? 😱 தெரியுமா?",
-        "Ancient Tamil Script Discovered in an Egyptian Port"
+        "Ancient Tamil Script Discovered in an Egyptian Port",
+        "கண்ணாடி 1500° வெப்பத்துல கரையுமா? 🤯 #தெரியுமா",
+        "Wootz Steel: Ancient Tamil Cradle of Nanostructured Damascus Steel"
     ],
     "used_keywords": [
         "Marine Life",
@@ -121,7 +123,7 @@
         "earth axis tilt"
     ],
     "used_categories": {
-        "🌍 Mysterious History & Culture Secrets": 1,
+        "🌍 Mysterious History & Culture Secrets": 2,
         "🤔 What If? Hypothetical Scenarios": 2,
         "🍳 Food, Health & Kitchen Science": 3,
         "💰 Money-Saving & Smart Living Tricks": 1,
@@ -131,7 +133,6 @@
         "🇮🇳 Tamil Nadu & India Did You Know": 4
     },
     "last_7_days_stories": [
-        "❌ 3× அதிகம் Coffee Beans ஃப்ரீசில்? தெரியுமா?",
         "🐔 80 செமீ வரை பாக்டீரியா பறக்குது! தெரியுமா? 😱",
         "3,300 ஆண்டுகள் பழைய தேன் 😱 இன்னும் சாப்பிடலாமா? தெரியுமா?",
         "வீட்டு வாடகை இனி Free! 😱 Credit Card Trick #shorts",
@@ -144,9 +145,10 @@
         "100+ English Words from Tamil? 😱 தெரியுமா? #shorts",
         "❌ வாழைக்கொம்பை பிளாஸ்டிக் மூடி, 2 மடங்கு تازா! 😱",
         "தெண்கொட்டை செய்யும் மாயம்! 🤯 தெரியுமா?",
-        "2000 ஆண்டுகளுக்கு முன் தமிழ் வர்த்தகம் எகிப்தில்? 😱 தெரியுமா?"
+        "2000 ஆண்டுகளுக்கு முன் தமிழ் வர்த்தகம் எகிப்தில்? 😱 தெரியுமா?",
+        "கண்ணாடி 1500° வெப்பத்துல கரையுமா? 🤯 #தெரியுமா"
     ],
-    "total_uploaded": 16,
+    "total_uploaded": 17,
     "last_upload": "2026-12-16",
     "history": [
         {
@@ -445,6 +447,16 @@
             "voice_used": "VJ_Cloned_Voice",
             "youtube_url": "https://youtu.be/KYSUwwnxvp8",
             "source_url": "https://www.thehindu.com/news/national/tamil-brahmi-script-found-in-egypt/article67400000.ece"
+        },
+        {
+            "date": "2026-12-16",
+            "title": "கண்ணாடி 1500° வெப்பத்துல கரையுமா? 🤯 #தெரியுமா",
+            "news_headline": "Wootz Steel: Ancient Tamil Cradle of Nanostructured Damascus Steel",
+            "category": "🌍 Mysterious History & Culture Secrets",
+            "keywords": [],
+            "voice_used": "VJ_Cloned_Voice",
+            "youtube_url": "https://youtu.be/4laCqkPJhgM",
+            "source_url": "https://en.wikipedia.org/wiki/Wootz_steel"
         }
     ]
 }
