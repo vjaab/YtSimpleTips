@@ -36,3 +36,33 @@
 [13:58:08] 🎙️ Synthesizing voiceover with ElevenLabs Voice ID: 9ebDuCWUuBE6opsuSrhG
 [13:58:09] 🚨 [FATAL] ElevenLabs voice generation failed: ElevenLabs API error: 401 - {"detail":{"type":"payment_required","code":"payment_issue","message":"Your subscription has a failed or incomplete payment. Complete the latest invoice to continue usage.","status":"payment_issue","request_id":"4463b0393270f51b02f014be407d6412"}}
 [13:58:09] 🛑 Aborting shorts generation pipeline immediately. ElevenLabs voice cloning is required and no fallback is permitted.
+[17:20:37] === STARTING TAMIL SHORTS PIPELINE — SIMPLE TIPS BY VJ ===
+[17:20:37] 🎞️ Shorts format: தெரியுமா? / Did You Know (stock footage)
+[17:20:37] Output folder cleaned: /home/runner/work/YtSimpleTips/YtSimpleTips/output
+[17:20:37] STEP 1: Strategy Check -> Day: Sat, Slot: Slot C (Evening), Category: 🇮🇳 Tamil Nadu & India Did You Know
+[17:20:37] STEP 2: Fetching facts using Search Grounding for '🇮🇳 Tamil Nadu & India Did You Know'...
+[17:24:08] STEP 3 (Attempt 1/10): Multi-Agent Tanglish Script Generation...
+[17:24:41] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[17:24:41] 📊 Script length check passed: 100 words → ~48.4s estimated (bounds [25s - 55s])
+[17:24:41] Selected Fact: Madurai: 2,500‑Year‑Old City Still Thriving Today
+[17:24:41] Source URL: https://en.wikipedia.org/wiki/Madurai
+[17:24:41] ❌ [main.py] Duplicate topic rejected: '2,500 ஆண்டுகள்! Madurai இன்னும் உயிர்? 😱 தெரியுமா?' / 'Madurai: 2,500‑Year‑Old City Still Thriving Today'. Reason: Distinctive keywords (old, இன்னும், ஆண்டுகள்) overlap with: '3,300 ஆண்டுகள் பழைய தேன் 😱 இன்னும் சாப்பிடலாமா? தெரியுமா?'
+[17:24:43] STEP 3 (Attempt 2/10): Multi-Agent Tanglish Script Generation...
+[17:25:19] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[17:25:19] 📊 Script length check passed: 98 words → ~44.7s estimated (bounds [25s - 55s])
+[17:25:19] Selected Fact: Pongal Marks Sun’s Northward Turn – Rare Astronomical Harvest
+[17:25:19] Source URL: https://en.wikipedia.org/wiki/Pongal
+[17:25:19] ❌ [main.py] Duplicate topic rejected: '❌ Pongal 14-ம் தேதி தான்? 😱 தெரியுமா?' / 'Pongal Marks Sun’s Northward Turn – Rare Astronomical Harvest'. Reason: Keyword overlap (tamil facts, did you know, culture) with story: '1.7M ஏக்கர் நீர்! 2000 ஆண்டு Anicut எப்படி செய்கிறது? 😱 தெரியுமா?'
+[17:25:21] STEP 3 (Attempt 3/10): Multi-Agent Tanglish Script Generation...
+[17:25:21] ⚠️ [DYK] Did-You-Know generation failed this attempt. Falling back to standard script generator...
+[17:26:42] ❌ Script generation failed. Retrying...
+[17:26:47] STEP 3 (Attempt 4/10): Multi-Agent Tanglish Script Generation...
+[17:26:47] ⚠️ [DYK] Did-You-Know generation failed this attempt. Falling back to standard script generator...
+[17:27:33] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[17:27:33] 📊 Script length check passed: 107 words → ~50.2s estimated (bounds [25s - 55s])
+[17:27:33] Selected Fact: Faucet Aerators Slash Water Bill 25% Installed
+[17:27:33] Source URL: https://www.epa.gov/watersense/aerators
+[17:27:33] STEP 4: Generating Tamil cloned voiceover via ElevenLabs...
+[17:27:33] 🎙️ Synthesizing voiceover with ElevenLabs Voice ID: 9ebDuCWUuBE6opsuSrhG
+[17:27:33] 🚨 [FATAL] ElevenLabs voice generation failed: ElevenLabs API error: 401 - {"detail":{"type":"payment_required","code":"payment_issue","message":"Your subscription has a failed or incomplete payment. Complete the latest invoice to continue usage.","status":"payment_issue","request_id":"2381edf015dce0bbf456517ccc3b4f01"}}
+[17:27:33] 🛑 Aborting shorts generation pipeline immediately. ElevenLabs voice cloning is required and no fallback is permitted.
