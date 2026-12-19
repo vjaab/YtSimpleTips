@@ -12,3 +12,27 @@
 [08:47:05] 🎙️ Synthesizing voiceover with ElevenLabs Voice ID: 9ebDuCWUuBE6opsuSrhG
 [08:47:05] 🚨 [FATAL] ElevenLabs voice generation failed: ElevenLabs API error: 401 - {"detail":{"type":"payment_required","code":"payment_issue","message":"Your subscription has a failed or incomplete payment. Complete the latest invoice to continue usage.","status":"payment_issue","request_id":"0b53c29f0ee9ab1fbcd14fb4c4128fad"}}
 [08:47:05] 🛑 Aborting shorts generation pipeline immediately. ElevenLabs voice cloning is required and no fallback is permitted.
+[13:27:26] === STARTING TAMIL SHORTS PIPELINE — SIMPLE TIPS BY VJ ===
+[13:27:26] 🎞️ Shorts format: தெரியுமா? / Did You Know (stock footage)
+[13:27:26] Output folder cleaned: /home/runner/work/YtSimpleTips/YtSimpleTips/output
+[13:27:26] STEP 1: Strategy Check -> Day: Sat, Slot: Slot C (Evening), Category: 🇮🇳 Tamil Nadu & India Did You Know
+[13:27:26] STEP 2: Fetching facts using Search Grounding for '🇮🇳 Tamil Nadu & India Did You Know'...
+[13:31:06] STEP 3 (Attempt 1/10): Multi-Agent Tanglish Script Generation...
+[13:31:26] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[13:31:26] 📊 Script length check passed: 110 words → ~51.0s estimated (bounds [25s - 55s])
+[13:31:26] Selected Fact: Marina Beach Is World's Longest Natural Urban Beach
+[13:31:26] Source URL: https://en.wikipedia.org/wiki/Marina_Beach
+[13:31:26] ❌ [main.py] Duplicate topic rejected: '❌ 13 km Marina Beach 🌊 உலகின் நீளமான Urban Beach தெரியுமா?' / 'Marina Beach Is World's Longest Natural Urban Beach'. Reason: Keyword overlap (did you know, tamil facts) with story: '1.7M ஏக்கர் நீர்! 2000 ஆண்டு Anicut எப்படி செய்கிறது? 😱 தெரியுமா?'
+[13:31:28] STEP 3 (Attempt 2/10): Multi-Agent Tanglish Script Generation...
+[13:31:44] ⚠️ [DYK] Did-You-Know generation failed this attempt. Falling back to standard script generator...
+[13:44:02] ❌ Script generation failed. Retrying...
+[13:44:07] STEP 3 (Attempt 3/10): Multi-Agent Tanglish Script Generation...
+[13:44:08] ⚠️ [DYK] Did-You-Know generation failed this attempt. Falling back to standard script generator...
+[13:58:08] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[13:58:08] 📊 Script length check passed: 100 words → ~49.1s estimated (bounds [25s - 55s])
+[13:58:08] Selected Fact: மூளை மற்றும் உடல் ஆற்றல் ரகசியம்
+[13:58:08] Source URL: https://en.wikipedia.org/wiki/Brain
+[13:58:08] STEP 4: Generating Tamil cloned voiceover via ElevenLabs...
+[13:58:08] 🎙️ Synthesizing voiceover with ElevenLabs Voice ID: 9ebDuCWUuBE6opsuSrhG
+[13:58:09] 🚨 [FATAL] ElevenLabs voice generation failed: ElevenLabs API error: 401 - {"detail":{"type":"payment_required","code":"payment_issue","message":"Your subscription has a failed or incomplete payment. Complete the latest invoice to continue usage.","status":"payment_issue","request_id":"4463b0393270f51b02f014be407d6412"}}
+[13:58:09] 🛑 Aborting shorts generation pipeline immediately. ElevenLabs voice cloning is required and no fallback is permitted.
