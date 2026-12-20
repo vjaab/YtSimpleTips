@@ -21,3 +21,37 @@
 [09:00:20] 🎙️ Synthesizing voiceover with ElevenLabs Voice ID: 9ebDuCWUuBE6opsuSrhG
 [09:00:20] 🚨 [FATAL] ElevenLabs voice generation failed: ElevenLabs API error: 401 - {"detail":{"type":"payment_required","code":"payment_issue","message":"Your subscription has a failed or incomplete payment. Complete the latest invoice to continue usage.","status":"payment_issue","request_id":"1154287435aff1618653a977edf441a0"}}
 [09:00:20] 🛑 Aborting shorts generation pipeline immediately. ElevenLabs voice cloning is required and no fallback is permitted.
+[13:29:59] === STARTING TAMIL SHORTS PIPELINE — SIMPLE TIPS BY VJ ===
+[13:29:59] 🎞️ Shorts format: தெரியுமா? / Did You Know (stock footage)
+[13:29:59] Output folder cleaned: /home/runner/work/YtSimpleTips/YtSimpleTips/output
+[13:29:59] STEP 1: Strategy Check -> Day: Sun, Slot: Slot C (Evening), Category: 📱 Digital Safety, Phone Secrets & Scam Alerts
+[13:29:59] STEP 2: Fetching facts using Search Grounding for '📱 Digital Safety, Phone Secrets & Scam Alerts'...
+[13:32:43] STEP 3 (Attempt 1/10): Multi-Agent Tanglish Script Generation...
+[13:33:10] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[13:33:10] 📊 Script length check passed: 87 words → ~40.0s estimated (bounds [25s - 55s])
+[13:33:10] Selected Fact: Disable Unknown Sources install to prevent hidden malware
+[13:33:10] Source URL: https://support.google.com/android/answer/2819582
+[13:33:10] ❌ [main.py] Duplicate topic rejected: '1️⃣ வழி Unknown Sources ஐ ஆப் பிளாக் செய்யலாம்? 😱 தெரியுமா?' / 'Disable Unknown Sources install to prevent hidden malware'. Reason: Keyword overlap (tamil facts, digital safety, did you know) with story: '*#21# & *#62# ரீடைரெக்ட்? 🔥 தெரியுமா?'
+[13:33:12] STEP 3 (Attempt 2/10): Multi-Agent Tanglish Script Generation...
+[13:36:20] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[13:36:20] 📊 Script length check passed: 94 words → ~43.1s estimated (bounds [25s - 55s])
+[13:36:20] Selected Fact: Activate WhatsApp two‑factor authentication to stop OTP hijacking
+[13:36:20] Source URL: https://faq.whatsapp.com/26000115
+[13:36:20] ❌ [main.py] Duplicate topic rejected: '6 இலக்க PIN! WhatsApp ஹேக் நிறுத்து 😱 தெரியுமா?' / 'Activate WhatsApp two‑factor authentication to stop OTP hijacking'. Reason: Keyword overlap (tamil facts, digital safety, did you know) with story: '*#21# & *#62# ரீடைரெக்ட்? 🔥 தெரியுமா?'
+[13:36:22] STEP 3 (Attempt 3/10): Multi-Agent Tanglish Script Generation...
+[13:36:22] ⚠️ [DYK] Did-You-Know generation failed this attempt. Falling back to standard script generator...
+[13:39:22] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[13:39:22] 📊 Script length check passed: 96 words → ~44.0s estimated (bounds [25s - 55s])
+[13:39:22] Selected Fact: Your Phone Can See You in the Dark
+[13:39:22] Source URL: https://en.wikipedia.org/wiki/Infrared
+[13:39:22] ❌ [main.py] Duplicate topic rejected: '❌ உங்கள் போன் இருளில் உங்களை பார்க்குமா? 😱 #shorts' / 'Your Phone Can See You in the Dark'. Reason: Keyword overlap (tamil facts, did you know) with story: '1.7M ஏக்கர் நீர்! 2000 ஆண்டு Anicut எப்படி செய்கிறது? 😱 தெரியுமா?'
+[13:39:24] STEP 3 (Attempt 4/10): Multi-Agent Tanglish Script Generation...
+[13:39:24] ⚠️ [DYK] Did-You-Know generation failed this attempt. Falling back to standard script generator...
+[13:50:13] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[13:50:13] 📊 Script length check passed: 66 words → ~29.9s estimated (bounds [25s - 55s])
+[13:50:13] Selected Fact: iMessage Secret: 'Read' Doesn't Always Mean Read
+[13:50:13] Source URL: https://support.apple.com/en-in/118426
+[13:50:13] STEP 4: Generating Tamil cloned voiceover via ElevenLabs...
+[13:50:13] 🎙️ Synthesizing voiceover with ElevenLabs Voice ID: 9ebDuCWUuBE6opsuSrhG
+[13:50:13] 🚨 [FATAL] ElevenLabs voice generation failed: ElevenLabs API error: 401 - {"detail":{"type":"payment_required","code":"payment_issue","message":"Your subscription has a failed or incomplete payment. Complete the latest invoice to continue usage.","status":"payment_issue","request_id":"47354474233b173032a675a191cfb6fa"}}
+[13:50:13] 🛑 Aborting shorts generation pipeline immediately. ElevenLabs voice cloning is required and no fallback is permitted.
