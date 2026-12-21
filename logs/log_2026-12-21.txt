@@ -34,3 +34,28 @@
 [10:38:34] 🎙️ Synthesizing voiceover with ElevenLabs Voice ID: 9ebDuCWUuBE6opsuSrhG
 [10:38:35] 🚨 [FATAL] ElevenLabs voice generation failed: ElevenLabs API error: 401 - {"detail":{"type":"payment_required","code":"payment_issue","message":"Your subscription has a failed or incomplete payment. Complete the latest invoice to continue usage.","status":"payment_issue","request_id":"de5f87013c4580c87a8ee760f356a077"}}
 [10:38:35] 🛑 Aborting shorts generation pipeline immediately. ElevenLabs voice cloning is required and no fallback is permitted.
+[17:04:37] === STARTING TAMIL SHORTS PIPELINE — SIMPLE TIPS BY VJ ===
+[17:04:37] 🎞️ Shorts format: தெரியுமா? / Did You Know (stock footage)
+[17:04:37] Output folder cleaned: /home/runner/work/YtSimpleTips/YtSimpleTips/output
+[17:04:37] STEP 1: Strategy Check -> Day: Mon, Slot: Slot C (Evening), Category: 🇮🇳 Tamil Nadu & India Did You Know
+[17:04:37] STEP 2: Fetching facts using Search Grounding for '🇮🇳 Tamil Nadu & India Did You Know'...
+[17:07:48] STEP 3 (Attempt 1/10): Multi-Agent Tanglish Script Generation...
+[17:08:21] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[17:08:21] 📊 Script length check passed: 89 words → ~41.6s estimated (bounds [25s - 55s])
+[17:08:21] Selected Fact: World's Highest Tea Estate: Kolukkumalai, Tamil Nadu
+[17:08:21] Source URL: https://en.wikipedia.org/wiki/Kolukkumalai_Tea_Estate
+[17:08:21] ❌ [main.py] Duplicate topic rejected: '7,900 அடி உயரம்! உலகின் மிக உயர்ந்த தேயிலை தோட்டம் 😱 தெரியுமா?' / 'World's Highest Tea Estate: Kolukkumalai, Tamil Nadu'. Reason: Keyword overlap (tamil nadu, tamil facts, did you know) with story: 'தெண்கொட்டை செய்யும் மாயம்! 🤯 தெரியுமா?'
+[17:08:23] STEP 3 (Attempt 2/10): Multi-Agent Tanglish Script Generation...
+[17:09:14] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[17:09:14] 📊 Script length check passed: 92 words → ~43.3s estimated (bounds [25s - 55s])
+[17:09:14] Selected Fact: Mahamaham Festival: 12‑Year Sacred Bath
+[17:09:14] Source URL: https://en.wikipedia.org/wiki/Mahamaham
+[17:09:14] ❌ [main.py] Duplicate topic rejected: '12 வருஷத்துக்கு ஒருமுறை 10M மக்கள்! 😱 #shorts' / 'Mahamaham Festival: 12‑Year Sacred Bath'. Reason: Keyword overlap (culture, tamil facts, did you know) with story: '1.7M ஏக்கர் நீர்! 2000 ஆண்டு Anicut எப்படி செய்கிறது? 😱 தெரியுமா?'
+[17:09:16] STEP 3 (Attempt 3/10): Multi-Agent Tanglish Script Generation...
+[17:09:55] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[17:09:55] 📊 Script length check passed: 91 words → ~42.3s estimated (bounds [25s - 55s])
+[17:09:55] Selected Fact: Oldest Tamil Script Found at Mangulam Caves
+[17:09:55] Source URL: https://en.wikipedia.org/wiki/Mangulam
+[17:09:55] ❌ [main.py] Duplicate topic rejected: 'Oldest Tamil Script Found at Mangulam Caves தெரியுமா? 🤯' / 'Oldest Tamil Script Found at Mangulam Caves'. Reason: Keyword overlap (did you know, tamil facts, history) with story: '1.7M ஏக்கர் நீர்! 2000 ஆண்டு Anicut எப்படி செய்கிறது? 😱 தெரியுமா?'
+[17:09:57] 🔴 [OFFLINE MODE] Max attempts (3) reached. Stopping.
+[17:09:57] 🚨 Pipeline failed to build core assets after multiple attempts.
