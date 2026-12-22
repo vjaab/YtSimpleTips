@@ -26,3 +26,17 @@
 [15:23:21] 🎙️ Synthesizing voiceover with ElevenLabs Voice ID: 9ebDuCWUuBE6opsuSrhG
 [15:23:21] 🚨 [FATAL] ElevenLabs voice generation failed: ElevenLabs API error: 401 - {"detail":{"type":"payment_required","code":"payment_issue","message":"Your subscription has a failed or incomplete payment. Complete the latest invoice to continue usage.","status":"payment_issue","request_id":"2e1a5c65808a36f658e9509fe301141a"}}
 [15:23:21] 🛑 Aborting shorts generation pipeline immediately. ElevenLabs voice cloning is required and no fallback is permitted.
+[19:41:28] === STARTING TAMIL SHORTS PIPELINE — SIMPLE TIPS BY VJ ===
+[19:41:28] 🎞️ Shorts format: தெரியுமா? / Did You Know (stock footage)
+[19:41:28] Output folder cleaned: /home/runner/work/YtSimpleTips/YtSimpleTips/output
+[19:41:28] STEP 1: Strategy Check -> Day: Wed, Slot: Slot A (Morning), Category: 🇮🇳 Tamil Nadu & India Did You Know
+[19:41:28] STEP 2: Fetching facts using Search Grounding for '🇮🇳 Tamil Nadu & India Did You Know'...
+[19:42:38] STEP 3 (Attempt 1/10): Multi-Agent Tanglish Script Generation...
+[19:49:07] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[19:49:07] 📊 Script length check passed: 92 words → ~41.2s estimated (bounds [25s - 55s])
+[19:49:07] Selected Fact: Madurai Professor's 'Plastic Road' Tech Now Paves 1 Lakh+ Km Across India
+[19:49:07] Source URL: https://www.indiascienceandtechnology.gov.in/listingpage/innovative-technology-use-waste-plastic-road-construction
+[19:49:07] STEP 4: Generating Tamil cloned voiceover via ElevenLabs...
+[19:49:07] 🎙️ Synthesizing voiceover with ElevenLabs Voice ID: 9ebDuCWUuBE6opsuSrhG
+[19:49:07] 🚨 [FATAL] ElevenLabs voice generation failed: ElevenLabs API error: 401 - {"detail":{"type":"payment_required","code":"payment_issue","message":"Your subscription has a failed or incomplete payment. Complete the latest invoice to continue usage.","status":"payment_issue","request_id":"7f65456d7841542bcba948fdf4220ed3"}}
+[19:49:07] 🛑 Aborting shorts generation pipeline immediately. ElevenLabs voice cloning is required and no fallback is permitted.
