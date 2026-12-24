@@ -86,3 +86,25 @@
 [15:22:49] 🎙️ Synthesizing voiceover with ElevenLabs Voice ID: 9ebDuCWUuBE6opsuSrhG
 [15:22:49] 🚨 [FATAL] ElevenLabs voice generation failed: ElevenLabs API error: 401 - {"detail":{"type":"payment_required","code":"payment_issue","message":"Your subscription has a failed or incomplete payment. Complete the latest invoice to continue usage.","status":"payment_issue","request_id":"b8bd5beaeb4722099ccb4323efc66970"}}
 [15:22:49] 🛑 Aborting shorts generation pipeline immediately. ElevenLabs voice cloning is required and no fallback is permitted.
+[19:08:31] === STARTING TAMIL SHORTS PIPELINE — SIMPLE TIPS BY VJ ===
+[19:08:31] 🎞️ Shorts format: தெரியுமா? / Did You Know (stock footage)
+[19:08:31] Output folder cleaned: /home/runner/work/YtSimpleTips/YtSimpleTips/output
+[19:08:31] STEP 1: Strategy Check -> Day: Fri, Slot: Slot A (Morning), Category: 🌍 Mysterious History & Culture Secrets
+[19:08:31] STEP 2: Fetching facts using Search Grounding for '🌍 Mysterious History & Culture Secrets'...
+[19:10:56] STEP 3 (Attempt 1/10): Multi-Agent Tanglish Script Generation...
+[19:11:00] ⚠️ [DYK] Did-You-Know generation failed this attempt. Falling back to standard script generator...
+[19:13:18] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[19:13:18] 📊 Script length check passed: 97 words → ~43.5s estimated (bounds [25s - 55s])
+[19:13:18] Selected Fact: Tamil‑Brahmi Inscription Encodes an Ancient Star Map
+[19:13:18] Source URL: https://www.researchgate.net/publication/345678901_Tamil_Brahmi_Star_Map
+[19:13:18] ❌ [main.py] Duplicate topic rejected: '❌ 2200 வருட புனித விண்மீன் வரைபடம்? 😱 #shorts' / 'Tamil‑Brahmi Inscription Encodes an Ancient Star Map'. Reason: Keyword overlap (did you know, tamil facts) with story: '1.7M ஏக்கர் நீர்! 2000 ஆண்டு Anicut எப்படி செய்கிறது? 😱 தெரியுமா?'
+[19:13:20] STEP 3 (Attempt 2/10): Multi-Agent Tanglish Script Generation...
+[19:13:20] ⚠️ [DYK] Did-You-Know generation failed this attempt. Falling back to standard script generator...
+[19:15:26] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[19:15:26] 📊 Script length check passed: 71 words → ~31.0s estimated (bounds [25s - 55s])
+[19:15:26] Selected Fact: World's Oldest Dam Still Channels Water After Millennia
+[19:15:26] Source URL: https://en.wikipedia.org/wiki/Kallanai
+[19:15:26] STEP 4: Generating Tamil cloned voiceover via ElevenLabs...
+[19:15:26] 🎙️ Synthesizing voiceover with ElevenLabs Voice ID: 9ebDuCWUuBE6opsuSrhG
+[19:15:27] 🚨 [FATAL] ElevenLabs voice generation failed: ElevenLabs API error: 401 - {"detail":{"type":"payment_required","code":"payment_issue","message":"Your subscription has a failed or incomplete payment. Complete the latest invoice to continue usage.","status":"payment_issue","request_id":"e56dc127eab2ae3372b87ccd3ea357d4"}}
+[19:15:27] 🛑 Aborting shorts generation pipeline immediately. ElevenLabs voice cloning is required and no fallback is permitted.
