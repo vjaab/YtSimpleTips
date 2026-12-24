@@ -25,3 +25,64 @@
 [09:46:46] 🎙️ Synthesizing voiceover with ElevenLabs Voice ID: 9ebDuCWUuBE6opsuSrhG
 [09:46:46] 🚨 [FATAL] ElevenLabs voice generation failed: ElevenLabs API error: 401 - {"detail":{"type":"payment_required","code":"payment_issue","message":"Your subscription has a failed or incomplete payment. Complete the latest invoice to continue usage.","status":"payment_issue","request_id":"71ba9d262450d9aa8aad2e5bbfad1080"}}
 [09:46:46] 🛑 Aborting shorts generation pipeline immediately. ElevenLabs voice cloning is required and no fallback is permitted.
+[15:02:58] === STARTING TAMIL SHORTS PIPELINE — SIMPLE TIPS BY VJ ===
+[15:02:58] 🎞️ Shorts format: தெரியுமா? / Did You Know (stock footage)
+[15:02:58] Output folder cleaned: /home/runner/work/YtSimpleTips/YtSimpleTips/output
+[15:02:58] STEP 1: Strategy Check -> Day: Thu, Slot: Slot C (Evening), Category: 🧠 Mind-Blowing Science Curiosities
+[15:02:58] STEP 2: Fetching facts using Search Grounding for '🧠 Mind-Blowing Science Curiosities'...
+[15:10:42] STEP 3 (Attempt 1/10): Multi-Agent Tanglish Script Generation...
+[15:11:09] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[15:11:09] 📊 Script length check passed: 87 words → ~39.7s estimated (bounds [25s - 55s])
+[15:11:09] Selected Fact: Your Stomach Renews Its Lining Every Three Days
+[15:11:09] Source URL: https://www.health.harvard.edu/staying-healthy/how-your-stomach-protects-itself-from-acid
+[15:11:09] ❌ [main.py] Duplicate topic rejected: '72 hrs-ல் Stomach புதுப்பிப்பு! 😱 தெரியுமா?' / 'Your Stomach Renews Its Lining Every Three Days'. Reason: Keyword overlap (did you know, tamil facts) with story: '1.7M ஏக்கர் நீர்! 2000 ஆண்டு Anicut எப்படி செய்கிறது? 😱 தெரியுமா?'
+[15:11:11] STEP 3 (Attempt 2/10): Multi-Agent Tanglish Script Generation...
+[15:13:36] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[15:13:36] 📊 Script length check passed: 92 words → ~41.5s estimated (bounds [25s - 55s])
+[15:13:36] Selected Fact: One Gram of DNA Can Store 215 Petabytes of Data
+[15:13:36] Source URL: https://en.wikipedia.org/wiki/DNA_data_storage
+[15:13:36] ❌ [main.py] Duplicate topic rejected: '1 Gram DNA = 215 Petabytes Data! 🤯 தெரியுமா?' / 'One Gram of DNA Can Store 215 Petabytes of Data'. Reason: Keyword overlap (did you know, tamil facts) with story: '1.7M ஏக்கர் நீர்! 2000 ஆண்டு Anicut எப்படி செய்கிறது? 😱 தெரியுமா?'
+[15:13:38] STEP 3 (Attempt 3/10): Multi-Agent Tanglish Script Generation...
+[15:14:29] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[15:14:29] 📊 Script length check passed: 83 words → ~36.9s estimated (bounds [25s - 55s])
+[15:14:29] Selected Fact: Fold a Sheet of Paper 42 Times and Reach the Moon
+[15:14:29] Source URL: https://en.wikipedia.org/wiki/Exponential_growth#Paper_folding_paradox
+[15:14:29] ❌ [main.py] Duplicate topic rejected: '42 மடியில் காகிதம்! 😱 சந்திரம் எட்டுமா தெரியுமா?' / 'Fold a Sheet of Paper 42 Times and Reach the Moon'. Reason: Keyword overlap (did you know, tamil facts) with story: '1.7M ஏக்கர் நீர்! 2000 ஆண்டு Anicut எப்படி செய்கிறது? 😱 தெரியுமா?'
+[15:14:31] STEP 3 (Attempt 4/10): Multi-Agent Tanglish Script Generation...
+[15:14:34] ⚠️ [DYK] Did-You-Know generation failed this attempt. Falling back to standard script generator...
+[15:15:37] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[15:15:37] 📊 Script length check passed: 96 words → ~44.8s estimated (bounds [25s - 55s])
+[15:15:37] Selected Fact: Pineapples Digest Your Tongue While You Eat Them
+[15:15:37] Source URL: https://en.wikipedia.org/wiki/Bromelain
+[15:15:37] ❌ [main.py] Duplicate topic rejected: '❌ Pineapple நாக்கு குத்துமா? 😱 #shorts' / 'Pineapples Digest Your Tongue While You Eat Them'. Reason: Keyword overlap (tamil facts, did you know) with story: '1.7M ஏக்கர் நீர்! 2000 ஆண்டு Anicut எப்படி செய்கிறது? 😱 தெரியுமா?'
+[15:15:39] STEP 3 (Attempt 5/10): Multi-Agent Tanglish Script Generation...
+[15:15:39] ⚠️ [DYK] Did-You-Know generation failed this attempt. Falling back to standard script generator...
+[15:16:21] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[15:16:21] 📊 Script length check passed: 97 words → ~44.6s estimated (bounds [25s - 55s])
+[15:16:21] Selected Fact: Your Brain Uses 20% of Energy Like a Laptop CPU
+[15:16:21] Source URL: https://www.bbc.com/future/article/20180530-the-brain-on-a-budget
+[15:16:21] ❌ [main.py] Duplicate topic rejected: '🧠 2% மூளை 20% எனர்ஜி எடுக்குமா?! 😱 #TamilFacts' / 'Your Brain Uses 20% of Energy Like a Laptop CPU'. Reason: Keyword overlap (did you know, tamil facts) with story: '1.7M ஏக்கர் நீர்! 2000 ஆண்டு Anicut எப்படி செய்கிறது? 😱 தெரியுமா?'
+[15:16:23] STEP 3 (Attempt 6/10): Multi-Agent Tanglish Script Generation...
+[15:16:23] ⚠️ [DYK] Did-You-Know generation failed this attempt. Falling back to standard script generator...
+[15:17:02] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[15:17:02] 📊 Script length check passed: 77 words → ~36.7s estimated (bounds [25s - 55s])
+[15:17:02] Selected Fact: Sperm Whale Can Hear a Grain of Sand
+[15:17:02] Source URL: https://www.science.org/doi/10.1126/science.283.5402.1690
+[15:17:02] ❌ [main.py] Duplicate topic rejected: '❌ ஸ்பெர்ம் வால் சுண்ணாம்பு கேட்கும்? 😱' / 'Sperm Whale Can Hear a Grain of Sand'. Reason: Keyword overlap (tamil facts, did you know) with story: '1.7M ஏக்கர் நீர்! 2000 ஆண்டு Anicut எப்படி செய்கிறது? 😱 தெரியுமா?'
+[15:17:04] STEP 3 (Attempt 7/10): Multi-Agent Tanglish Script Generation...
+[15:17:04] ⚠️ [DYK] Did-You-Know generation failed this attempt. Falling back to standard script generator...
+[15:19:26] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[15:19:26] 📊 Script length check passed: 99 words → ~49.3s estimated (bounds [25s - 55s])
+[15:19:26] Selected Fact: Smartphone Battery Optimization Techniques for Long Life
+[15:19:26] Source URL: https://www.support.apple.com/en-in/HT201678
+[15:19:26] ❌ [main.py] Duplicate topic rejected: '⚡ போன் பேட்டரி சீக்கிரம் தீருதா? இந்த 1 ரகசியம் தெரிஞ்சுக்கோங்க!' / 'Smartphone Battery Optimization Techniques for Long Life'. Reason: Exact normalized title match in history: 'உங்கள் போன் பேட்டரி சீக்கிரம் தீருதா? 🔋 இந்த 1 ரகசியம் தெரியுமா?'
+[15:19:28] STEP 3 (Attempt 8/10): Multi-Agent Tanglish Script Generation...
+[15:19:28] ⚠️ [DYK] Did-You-Know generation failed this attempt. Falling back to standard script generator...
+[15:22:49] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[15:22:49] 📊 Script length check passed: 79 words → ~41.5s estimated (bounds [25s - 55s])
+[15:22:49] Selected Fact: Smart charging habits dramatically improve lithium ion battery lifespan
+[15:22:49] Source URL: https://www.batteryuniversity.com
+[15:22:49] STEP 4: Generating Tamil cloned voiceover via ElevenLabs...
+[15:22:49] 🎙️ Synthesizing voiceover with ElevenLabs Voice ID: 9ebDuCWUuBE6opsuSrhG
+[15:22:49] 🚨 [FATAL] ElevenLabs voice generation failed: ElevenLabs API error: 401 - {"detail":{"type":"payment_required","code":"payment_issue","message":"Your subscription has a failed or incomplete payment. Complete the latest invoice to continue usage.","status":"payment_issue","request_id":"b8bd5beaeb4722099ccb4323efc66970"}}
+[15:22:49] 🛑 Aborting shorts generation pipeline immediately. ElevenLabs voice cloning is required and no fallback is permitted.
