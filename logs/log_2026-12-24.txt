@@ -1,0 +1,27 @@
+[09:25:40] === STARTING TAMIL SHORTS PIPELINE — SIMPLE TIPS BY VJ ===
+[09:25:40] 🎞️ Shorts format: தெரியுமா? / Did You Know (stock footage)
+[09:25:40] Output folder cleaned: /home/runner/work/YtSimpleTips/YtSimpleTips/output
+[09:25:40] STEP 1: Strategy Check -> Day: Thu, Slot: Slot B (Afternoon), Category: 🌍 Mysterious History & Culture Secrets
+[09:25:40] STEP 2: Fetching facts using Search Grounding for '🌍 Mysterious History & Culture Secrets'...
+[09:27:25] STEP 3 (Attempt 1/10): Multi-Agent Tanglish Script Generation...
+[09:32:23] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[09:32:23] 📊 Script length check passed: 92 words → ~41.5s estimated (bounds [25s - 55s])
+[09:32:23] Selected Fact: Ancient Tamil Inscription in Anuradhapura Shows 2000‑Year‑Old Trade
+[09:32:23] Source URL: https://en.wikipedia.org/wiki/Tamil_inscriptions_in_Sri_Lanka
+[09:32:23] ❌ [main.py] Duplicate topic rejected: '❌ 2000‑வருட தமிழ் இன்ச்கிரிப்ஷன்! தெரியுமா?' / 'Ancient Tamil Inscription in Anuradhapura Shows 2000‑Year‑Old Trade'. Reason: Distinctive keywords (2000, தமிழ், ancient) overlap with: '2000 ஆண்டுகளுக்கு முன் தமிழ் வர்த்தகம் எகிப்தில்? 😱 தெரியுமா?'
+[09:32:25] STEP 3 (Attempt 2/10): Multi-Agent Tanglish Script Generation...
+[09:33:30] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[09:33:30] 📊 Script length check passed: 96 words → ~44.0s estimated (bounds [25s - 55s])
+[09:33:30] Selected Fact: Ancient Tamil Copper Plates Granted Women Land Rights
+[09:33:30] Source URL: https://en.wikipedia.org/wiki/Tamil_copper-plate_inscriptions
+[09:33:30] ❌ [main.py] Duplicate topic rejected: '1000 yrs Ku munnadi Penngaluku nila urimai! 😱' / 'Ancient Tamil Copper Plates Granted Women Land Rights'. Reason: Keyword overlap (did you know, history, tamil facts) with story: '1.7M ஏக்கர் நீர்! 2000 ஆண்டு Anicut எப்படி செய்கிறது? 😱 தெரியுமா?'
+[09:33:32] STEP 3 (Attempt 3/10): Multi-Agent Tanglish Script Generation...
+[09:33:32] ⚠️ [DYK] Did-You-Know generation failed this attempt. Falling back to standard script generator...
+[09:46:46] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[09:46:46] 📊 Script length check passed: 101 words → ~45.2s estimated (bounds [25s - 55s])
+[09:46:46] Selected Fact: Ancient Kallanai dam continues to irrigate delta after 2000 years
+[09:46:46] Source URL: https://en.wikipedia.org/wiki/Kallanai_Dam
+[09:46:46] STEP 4: Generating Tamil cloned voiceover via ElevenLabs...
+[09:46:46] 🎙️ Synthesizing voiceover with ElevenLabs Voice ID: 9ebDuCWUuBE6opsuSrhG
+[09:46:46] 🚨 [FATAL] ElevenLabs voice generation failed: ElevenLabs API error: 401 - {"detail":{"type":"payment_required","code":"payment_issue","message":"Your subscription has a failed or incomplete payment. Complete the latest invoice to continue usage.","status":"payment_issue","request_id":"71ba9d262450d9aa8aad2e5bbfad1080"}}
+[09:46:46] 🛑 Aborting shorts generation pipeline immediately. ElevenLabs voice cloning is required and no fallback is permitted.
