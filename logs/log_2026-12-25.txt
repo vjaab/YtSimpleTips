@@ -59,3 +59,18 @@
 [15:28:03] 🎙️ Synthesizing voiceover with ElevenLabs Voice ID: 9ebDuCWUuBE6opsuSrhG
 [15:28:04] 🚨 [FATAL] ElevenLabs voice generation failed: ElevenLabs API error: 401 - {"detail":{"type":"payment_required","code":"payment_issue","message":"Your subscription has a failed or incomplete payment. Complete the latest invoice to continue usage.","status":"payment_issue","request_id":"cbe1830b35962401e121c154d40880d8"}}
 [15:28:04] 🛑 Aborting shorts generation pipeline immediately. ElevenLabs voice cloning is required and no fallback is permitted.
+[19:00:30] === STARTING TAMIL SHORTS PIPELINE — SIMPLE TIPS BY VJ ===
+[19:00:30] 🎞️ Shorts format: தெரியுமா? / Did You Know (stock footage)
+[19:00:30] Output folder cleaned: /home/runner/work/YtSimpleTips/YtSimpleTips/output
+[19:00:30] STEP 1: Strategy Check -> Day: Sat, Slot: Slot A (Morning), Category: 🍳 Food, Health & Kitchen Science
+[19:00:30] STEP 2: Fetching facts using Search Grounding for '🍳 Food, Health & Kitchen Science'...
+[19:02:51] STEP 3 (Attempt 1/10): Multi-Agent Tanglish Script Generation...
+[19:02:54] ⚠️ [DYK] Did-You-Know generation failed this attempt. Falling back to standard script generator...
+[19:25:20] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[19:25:20] 📊 Script length check passed: 101 words → ~49.5s estimated (bounds [25s - 55s])
+[19:25:20] Selected Fact: Caffeine Vasoconstriction and Rehydration Timing in Daily Coffee Consumers
+[19:25:20] Source URL: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3005510/
+[19:25:20] STEP 4: Generating Tamil cloned voiceover via ElevenLabs...
+[19:25:20] 🎙️ Synthesizing voiceover with ElevenLabs Voice ID: 9ebDuCWUuBE6opsuSrhG
+[19:25:20] 🚨 [FATAL] ElevenLabs voice generation failed: ElevenLabs API error: 401 - {"detail":{"type":"payment_required","code":"payment_issue","message":"Your subscription has a failed or incomplete payment. Complete the latest invoice to continue usage.","status":"payment_issue","request_id":"c24f33dd65895943d01b16e6373df347"}}
+[19:25:20] 🛑 Aborting shorts generation pipeline immediately. ElevenLabs voice cloning is required and no fallback is permitted.
