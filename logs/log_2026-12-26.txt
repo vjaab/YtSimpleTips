@@ -28,3 +28,36 @@
 [09:20:12] 🎙️ Synthesizing voiceover with ElevenLabs Voice ID: 9ebDuCWUuBE6opsuSrhG
 [09:20:12] 🚨 [FATAL] ElevenLabs voice generation failed: ElevenLabs API error: 401 - {"detail":{"type":"payment_required","code":"payment_issue","message":"Your subscription has a failed or incomplete payment. Complete the latest invoice to continue usage.","status":"payment_issue","request_id":"e4db66007efcd494ac0ab7b7f5535801"}}
 [09:20:12] 🛑 Aborting shorts generation pipeline immediately. ElevenLabs voice cloning is required and no fallback is permitted.
+[14:20:59] === STARTING TAMIL SHORTS PIPELINE — SIMPLE TIPS BY VJ ===
+[14:20:59] 🎞️ Shorts format: தெரியுமா? / Did You Know (stock footage)
+[14:20:59] Output folder cleaned: /home/runner/work/YtSimpleTips/YtSimpleTips/output
+[14:20:59] STEP 1: Strategy Check -> Day: Sat, Slot: Slot C (Evening), Category: 🇮🇳 Tamil Nadu & India Did You Know
+[14:20:59] STEP 2: Fetching facts using Search Grounding for '🇮🇳 Tamil Nadu & India Did You Know'...
+[14:23:25] STEP 3 (Attempt 1/10): Multi-Agent Tanglish Script Generation...
+[14:24:01] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[14:24:01] 📊 Script length check passed: 85 words → ~40.5s estimated (bounds [25s - 55s])
+[14:24:01] Selected Fact: Srirangam Temple: 156‑Acre Largest Active Hindu Complex
+[14:24:01] Source URL: https://en.wikipedia.org/wiki/Sri_Ranganathaswamy_Temple
+[14:24:01] ❌ [main.py] Duplicate topic rejected: '156 ஏக்கர் temple? 😱 தெரியுமா?' / 'Srirangam Temple: 156‑Acre Largest Active Hindu Complex'. Reason: Keyword overlap (did you know, culture, tamil facts) with story: '1.7M ஏக்கர் நீர்! 2000 ஆண்டு Anicut எப்படி செய்கிறது? 😱 தெரியுமா?'
+[14:24:03] STEP 3 (Attempt 2/10): Multi-Agent Tanglish Script Generation...
+[14:24:45] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[14:24:45] 📊 Script length check passed: 90 words → ~41.9s estimated (bounds [25s - 55s])
+[14:24:45] Selected Fact: India’s First Offshore Wind Farm Lies Off Chennai
+[14:24:45] Source URL: https://www.thehindu.com/news/cities/chennai/muttukadu-offshore-wind-farm-commissioned/article65873245.ece
+[14:24:45] ❌ [main.py] Duplicate topic rejected: '3MW Offshore Wind Farm Chennai! 😱 தெரியுமா?' / 'India’s First Offshore Wind Farm Lies Off Chennai'. Reason: Keyword overlap (did you know, tamil facts, tamil nadu) with story: 'தெண்கொட்டை செய்யும் மாயம்! 🤯 தெரியுமா?'
+[14:24:47] STEP 3 (Attempt 3/10): Multi-Agent Tanglish Script Generation...
+[14:25:39] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[14:25:39] 📊 Script length check passed: 93 words → ~42.2s estimated (bounds [25s - 55s])
+[14:25:39] Selected Fact: Kallankurichchi Holds India’s Oldest Dinosaur Footprints (150 Myr)
+[14:25:39] Source URL: https://www.ndtv.com/india-news/dinosaur-footprints-found-in-tamil-nadu-are-150-million-years-old-4269875
+[14:25:39] ❌ [main.py] Duplicate topic rejected: '150M Dinosaur Footprints இங்கே! தெரியுமா? 😱' / 'Kallankurichchi Holds India’s Oldest Dinosaur Footprints (150 Myr)'. Reason: Keyword overlap (did you know, tamil facts, tamil nadu) with story: 'தெண்கொட்டை செய்யும் மாயம்! 🤯 தெரியுமா?'
+[14:25:41] STEP 3 (Attempt 4/10): Multi-Agent Tanglish Script Generation...
+[14:25:49] ⚠️ [DYK] Did-You-Know generation failed this attempt. Falling back to standard script generator...
+[14:40:50] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[14:40:50] 📊 Script length check passed: 78 words → ~38.1s estimated (bounds [25s - 55s])
+[14:40:50] Selected Fact: How to Extend Android Battery Life
+[14:40:50] Source URL: https://support.google.com/android/answer/9041386
+[14:40:50] STEP 4: Generating Tamil cloned voiceover via ElevenLabs...
+[14:40:50] 🎙️ Synthesizing voiceover with ElevenLabs Voice ID: 9ebDuCWUuBE6opsuSrhG
+[14:40:51] 🚨 [FATAL] ElevenLabs voice generation failed: ElevenLabs API error: 401 - {"detail":{"type":"payment_required","code":"payment_issue","message":"Your subscription has a failed or incomplete payment. Complete the latest invoice to continue usage.","status":"payment_issue","request_id":"8c06437e0bda9e353653ff5f8f9ed470"}}
+[14:40:51] 🛑 Aborting shorts generation pipeline immediately. ElevenLabs voice cloning is required and no fallback is permitted.
