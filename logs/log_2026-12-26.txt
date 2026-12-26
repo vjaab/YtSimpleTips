@@ -1,0 +1,30 @@
+[09:07:26] === STARTING TAMIL SHORTS PIPELINE — SIMPLE TIPS BY VJ ===
+[09:07:26] 🎞️ Shorts format: தெரியுமா? / Did You Know (stock footage)
+[09:07:26] Output folder cleaned: /home/runner/work/YtSimpleTips/YtSimpleTips/output
+[09:07:26] STEP 1: Strategy Check -> Day: Sat, Slot: Slot B (Afternoon), Category: 🐾 Nature & Animal Oddities
+[09:07:26] STEP 2: Fetching facts using Search Grounding for '🐾 Nature & Animal Oddities'...
+[09:09:15] STEP 3 (Attempt 1/10): Multi-Agent Tanglish Script Generation...
+[09:10:12] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[09:10:12] 📊 Script length check passed: 86 words → ~39.5s estimated (bounds [25s - 55s])
+[09:10:12] Selected Fact: Octopuses Open Childproof Caps Using Suckers
+[09:10:12] Source URL: https://www.scientificamerican.com/article/octopus-uses-suckers-to-open-bottles/
+[09:10:12] ❌ [main.py] Duplicate topic rejected: 'https:// 8 வினாடிகளில் மருந்து பாட்டில் திறக்கிறது ஒக்டோபஸ் தெரியுமா? 🐙' / 'Octopuses Open Childproof Caps Using Suckers'. Reason: Keyword overlap (tamil facts, did you know) with story: '1.7M ஏக்கர் நீர்! 2000 ஆண்டு Anicut எப்படி செய்கிறது? 😱 தெரியுமா?'
+[09:10:14] STEP 3 (Attempt 2/10): Multi-Agent Tanglish Script Generation...
+[09:10:36] ⚠️ [DYK] Did-You-Know generation failed this attempt. Falling back to standard script generator...
+[09:18:23] ❌ Script generation failed. Retrying...
+[09:18:28] STEP 3 (Attempt 3/10): Multi-Agent Tanglish Script Generation...
+[09:19:06] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[09:19:06] 📊 Script length check passed: 86 words → ~41.0s estimated (bounds [25s - 55s])
+[09:19:06] Selected Fact: Mantis Shrimp Punch at 50 mph, Breaking Glass
+[09:19:06] Source URL: https://en.wikipedia.org/wiki/Mantis_shrimp#Striking_mechanism
+[09:19:06] ❌ [main.py] Duplicate topic rejected: 'd 50mph 🚨 தெரியுமா?' / 'Mantis Shrimp Punch at 50 mph, Breaking Glass'. Reason: Keyword overlap (tamil facts, did you know) with story: '1.7M ஏக்கர் நீர்! 2000 ஆண்டு Anicut எப்படி செய்கிறது? 😱 தெரியுமா?'
+[09:19:08] STEP 3 (Attempt 4/10): Multi-Agent Tanglish Script Generation...
+[09:19:08] ⚠️ [DYK] Did-You-Know generation failed this attempt. Falling back to standard script generator...
+[09:20:12] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[09:20:12] 📊 Script length check passed: 96 words → ~44.5s estimated (bounds [25s - 55s])
+[09:20:12] Selected Fact: Octopuses Use Coconut Shells as Portable Tools
+[09:20:12] Source URL: https://www.nationalgeographic.com/animals/invertebrates/facts/octopus-tool-use
+[09:20:12] STEP 4: Generating Tamil cloned voiceover via ElevenLabs...
+[09:20:12] 🎙️ Synthesizing voiceover with ElevenLabs Voice ID: 9ebDuCWUuBE6opsuSrhG
+[09:20:12] 🚨 [FATAL] ElevenLabs voice generation failed: ElevenLabs API error: 401 - {"detail":{"type":"payment_required","code":"payment_issue","message":"Your subscription has a failed or incomplete payment. Complete the latest invoice to continue usage.","status":"payment_issue","request_id":"e4db66007efcd494ac0ab7b7f5535801"}}
+[09:20:12] 🛑 Aborting shorts generation pipeline immediately. ElevenLabs voice cloning is required and no fallback is permitted.
