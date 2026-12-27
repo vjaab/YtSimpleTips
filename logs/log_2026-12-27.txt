@@ -36,3 +36,46 @@
 [10:22:05] 🎙️ Synthesizing voiceover with ElevenLabs Voice ID: 9ebDuCWUuBE6opsuSrhG
 [10:22:06] 🚨 [FATAL] ElevenLabs voice generation failed: ElevenLabs API error: 401 - {"detail":{"type":"payment_required","code":"payment_issue","message":"Your subscription has a failed or incomplete payment. Complete the latest invoice to continue usage.","status":"payment_issue","request_id":"7af03dc688fc516af47f9b816697213d"}}
 [10:22:06] 🛑 Aborting shorts generation pipeline immediately. ElevenLabs voice cloning is required and no fallback is permitted.
+[14:49:31] === STARTING TAMIL SHORTS PIPELINE — SIMPLE TIPS BY VJ ===
+[14:49:31] 🎞️ Shorts format: தெரியுமா? / Did You Know (stock footage)
+[14:49:31] Output folder cleaned: /home/runner/work/YtSimpleTips/YtSimpleTips/output
+[14:49:31] STEP 1: Strategy Check -> Day: Sun, Slot: Slot C (Evening), Category: 📱 Digital Safety, Phone Secrets & Scam Alerts
+[14:49:31] STEP 2: Fetching facts using Search Grounding for '📱 Digital Safety, Phone Secrets & Scam Alerts'...
+[14:49:47] STEP 3 (Attempt 1/10): Multi-Agent Tanglish Script Generation...
+[14:50:13] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[14:50:13] 📊 Script length check passed: 89 words → ~40.8s estimated (bounds [25s - 55s])
+[14:50:13] Selected Fact: Enable SIM PIN to Block OTP Hijacking
+[14:50:13] Source URL: https://en.wikipedia.org/wiki/SIM_lock
+[14:50:13] ❌ [main.py] Duplicate topic rejected: '5️⃣ SIM PIN வை அமைத்து OTP ஹைஜாக் தடுக்கிறீங்கா? தெரியுமா? 😱' / 'Enable SIM PIN to Block OTP Hijacking'. Reason: Keyword overlap (digital safety, did you know, tamil facts) with story: '*#21# & *#62# ரீடைரெக்ட்? 🔥 தெரியுமா?'
+[14:50:15] STEP 3 (Attempt 2/10): Multi-Agent Tanglish Script Generation...
+[14:50:44] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[14:50:44] 📊 Script length check passed: 88 words → ~40.3s estimated (bounds [25s - 55s])
+[14:50:44] Selected Fact: Android Verify Apps Stops 97% Malicious Installs
+[14:50:44] Source URL: https://support.google.com/googleplay/answer/2812853
+[14:50:44] ❌ [main.py] Duplicate topic rejected: '97% Apps Block ஆனா? 😱 தெரியுமா?' / 'Android Verify Apps Stops 97% Malicious Installs'. Reason: Keyword overlap (digital safety, did you know, tamil facts) with story: '*#21# & *#62# ரீடைரெக்ட்? 🔥 தெரியுமா?'
+[14:50:46] STEP 3 (Attempt 3/10): Multi-Agent Tanglish Script Generation...
+[14:51:25] ⚠️ [DYK] Did-You-Know generation failed this attempt. Falling back to standard script generator...
+[14:52:31] ❌ Script generation failed. Retrying...
+[14:52:36] STEP 3 (Attempt 4/10): Multi-Agent Tanglish Script Generation...
+[14:53:11] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[14:53:11] 📊 Script length check passed: 85 words → ~38.1s estimated (bounds [25s - 55s])
+[14:53:11] Selected Fact: Disable iOS Emergency SOS to Avoid Accidental Calls
+[14:53:11] Source URL: https://support.apple.com/en-us/HT208076
+[14:53:11] ❌ [main.py] Duplicate topic rejected: '❌ iOS‑ல் 911 அழைப்பு! 3 ரகசியம் தெரியுமா?' / 'Disable iOS Emergency SOS to Avoid Accidental Calls'. Reason: Keyword overlap (digital safety, did you know, tamil facts) with story: '*#21# & *#62# ரீடைரெக்ட்? 🔥 தெரியுமா?'
+[14:53:13] STEP 3 (Attempt 5/10): Multi-Agent Tanglish Script Generation...
+[14:53:21] ⚠️ [DYK] Did-You-Know generation failed this attempt. Falling back to standard script generator...
+[15:21:36] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[15:21:36] 📊 Script length check passed: 83 words → ~40.5s estimated (bounds [25s - 55s])
+[15:21:36] Selected Fact: Just Turn off Wi‑Fi Calling to prevent carrier spoofing
+[15:21:36] Source URL: https://support.apple.com/en-us/HT211834
+[15:21:36] ❌ [main.py] Duplicate topic rejected: 'No Signal? Call Via WiFi! 📱🔥 #TamilFacts' / 'Just Turn off Wi‑Fi Calling to prevent carrier spoofing'. Reason: Keyword overlap (did you know, tamil facts) with story: '1.7M ஏக்கர் நீர்! 2000 ஆண்டு Anicut எப்படி செய்கிறது? 😱 தெரியுமா?'
+[15:21:38] STEP 3 (Attempt 6/10): Multi-Agent Tanglish Script Generation...
+[15:21:38] ⚠️ [DYK] Did-You-Know generation failed this attempt. Falling back to standard script generator...
+[15:30:23] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[15:30:23] 📊 Script length check passed: 67 words → ~31.3s estimated (bounds [25s - 55s])
+[15:30:23] Selected Fact: Bluetooth Can Locate Your Phone in 5 Seconds
+[15:30:23] Source URL: https://www.theverge.com/2020/5/20/21263988/bluetooth-tracking-android-apple-privacy
+[15:30:23] STEP 4: Generating Tamil cloned voiceover via ElevenLabs...
+[15:30:23] 🎙️ Synthesizing voiceover with ElevenLabs Voice ID: 9ebDuCWUuBE6opsuSrhG
+[15:30:24] 🚨 [FATAL] ElevenLabs voice generation failed: ElevenLabs API error: 401 - {"detail":{"type":"payment_required","code":"payment_issue","message":"Your subscription has a failed or incomplete payment. Complete the latest invoice to continue usage.","status":"payment_issue","request_id":"85791b13b75dfaed5e79533044abc9f9"}}
+[15:30:24] 🛑 Aborting shorts generation pipeline immediately. ElevenLabs voice cloning is required and no fallback is permitted.
