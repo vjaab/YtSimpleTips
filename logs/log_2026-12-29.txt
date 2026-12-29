@@ -85,3 +85,37 @@
 [17:13:50] 🎙️ Synthesizing voiceover with ElevenLabs Voice ID: 9ebDuCWUuBE6opsuSrhG
 [17:13:51] 🚨 [FATAL] ElevenLabs voice generation failed: ElevenLabs API error: 401 - {"detail":{"type":"payment_required","code":"payment_issue","message":"Your subscription has a failed or incomplete payment. Complete the latest invoice to continue usage.","status":"payment_issue","request_id":"a08d3f326035c56753d974f585960c2c"}}
 [17:13:51] 🛑 Aborting shorts generation pipeline immediately. ElevenLabs voice cloning is required and no fallback is permitted.
+[20:25:25] === STARTING TAMIL SHORTS PIPELINE — SIMPLE TIPS BY VJ ===
+[20:25:25] 🎞️ Shorts format: தெரியுமா? / Did You Know (stock footage)
+[20:25:25] Output folder cleaned: /home/runner/work/YtSimpleTips/YtSimpleTips/output
+[20:25:25] STEP 1: Strategy Check -> Day: Wed, Slot: Slot A (Morning), Category: 🇮🇳 Tamil Nadu & India Did You Know
+[20:25:25] STEP 2: Fetching facts using Search Grounding for '🇮🇳 Tamil Nadu & India Did You Know'...
+[20:27:23] STEP 3 (Attempt 1/10): Multi-Agent Tanglish Script Generation...
+[20:28:23] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[20:28:23] 📊 Script length check passed: 104 words → ~48.4s estimated (bounds [25s - 55s])
+[20:28:23] Selected Fact: Tamil Nadu wind farms outproduce Indian nuclear plants
+[20:28:23] Source URL: https://en.wikipedia.org/wiki/Wind_power_in_India
+[20:28:23] ❌ [main.py] Duplicate topic rejected: '12GW காற்று மின் vs 6.8GW அணு ❌ தெரியுமா?' / 'Tamil Nadu wind farms outproduce Indian nuclear plants'. Reason: Keyword overlap (tamil facts, did you know, tamil nadu) with story: 'தெண்கொட்டை செய்யும் மாயம்! 🤯 தெரியுமா?'
+[20:28:25] STEP 3 (Attempt 2/10): Multi-Agent Tanglish Script Generation...
+[20:29:58] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[20:29:58] 📊 Script length check passed: 88 words → ~41.5s estimated (bounds [25s - 55s])
+[20:29:58] Selected Fact: Tamil is a language over 2,500 years old
+[20:29:58] Source URL: https://en.wikipedia.org/wiki/Tamil_language
+[20:29:58] ❌ [main.py] Duplicate topic rejected: '2500+ ஆண்டுகள் பழமையான தமிழ் தெரியுமா? 😱' / 'Tamil is a language over 2,500 years old'. Reason: Keyword overlap (history, tamil facts, did you know) with story: '1.7M ஏக்கர் நீர்! 2000 ஆண்டு Anicut எப்படி செய்கிறது? 😱 தெரியுமா?'
+[20:30:00] STEP 3 (Attempt 3/10): Multi-Agent Tanglish Script Generation...
+[20:30:00] ⚠️ [DYK] Did-You-Know generation failed this attempt. Falling back to standard script generator...
+[20:35:39] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[20:35:39] 📊 Script length check passed: 94 words → ~46.7s estimated (bounds [25s - 55s])
+[20:35:39] Selected Fact: Solar Phone Charger Saves $5 a Year
+[20:35:39] Source URL: https://www.energy.gov/eere/solar/articles/solar-chargers-are-cost-effective
+[20:35:39] ❌ [main.py] Duplicate topic rejected: 'போன் சீக்கிரம் பழுதாக காரணம் இதுதான்! 📱⚡' / 'Solar Phone Charger Saves $5 a Year'. Reason: Semantic match found (score 70.0): 'உங்கள் போன் பேட்டரி சீக்கிரம் தீருதா? 🔋 இந்த 1 ரகசியம் தெரியுமா?'
+[20:35:41] STEP 3 (Attempt 4/10): Multi-Agent Tanglish Script Generation...
+[20:35:41] ⚠️ [DYK] Did-You-Know generation failed this attempt. Falling back to standard script generator...
+[20:38:02] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[20:38:02] 📊 Script length check passed: 101 words → ~46.8s estimated (bounds [25s - 55s])
+[20:38:02] Selected Fact: Shop Grocery Tuesdays, Save Up To 20%
+[20:38:02] Source URL: https://www.theguardian.com/money/2021/jun/28/how-to-save-money-at-the-supermarket
+[20:38:02] STEP 4: Generating Tamil cloned voiceover via ElevenLabs...
+[20:38:02] 🎙️ Synthesizing voiceover with ElevenLabs Voice ID: 9ebDuCWUuBE6opsuSrhG
+[20:38:03] 🚨 [FATAL] ElevenLabs voice generation failed: ElevenLabs API error: 401 - {"detail":{"type":"payment_required","code":"payment_issue","message":"Your subscription has a failed or incomplete payment. Complete the latest invoice to continue usage.","status":"payment_issue","request_id":"12632239f0251d76c84b99ec728be45a"}}
+[20:38:03] 🛑 Aborting shorts generation pipeline immediately. ElevenLabs voice cloning is required and no fallback is permitted.
