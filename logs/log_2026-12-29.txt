@@ -24,3 +24,64 @@
 [10:11:55] 🎙️ Synthesizing voiceover with ElevenLabs Voice ID: 9ebDuCWUuBE6opsuSrhG
 [10:11:55] 🚨 [FATAL] ElevenLabs voice generation failed: ElevenLabs API error: 401 - {"detail":{"type":"payment_required","code":"payment_issue","message":"Your subscription has a failed or incomplete payment. Complete the latest invoice to continue usage.","status":"payment_issue","request_id":"b278e12050a79d8757b554bb03c7e0b3"}}
 [10:11:55] 🛑 Aborting shorts generation pipeline immediately. ElevenLabs voice cloning is required and no fallback is permitted.
+[15:57:10] === STARTING TAMIL SHORTS PIPELINE — SIMPLE TIPS BY VJ ===
+[15:57:10] 🎞️ Shorts format: தெரியுமா? / Did You Know (stock footage)
+[15:57:10] Output folder cleaned: /home/runner/work/YtSimpleTips/YtSimpleTips/output
+[15:57:10] STEP 1: Strategy Check -> Day: Tue, Slot: Slot C (Evening), Category: 📱 Digital Safety, Phone Secrets & Scam Alerts
+[15:57:10] STEP 2: Fetching facts using Search Grounding for '📱 Digital Safety, Phone Secrets & Scam Alerts'...
+[16:01:15] STEP 3 (Attempt 1/10): Multi-Agent Tanglish Script Generation...
+[16:02:04] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[16:02:04] 📊 Script length check passed: 81 words → ~35.9s estimated (bounds [25s - 55s])
+[16:02:04] Selected Fact: Locate lost iPhone offline using Find My network
+[16:02:04] Source URL: https://support.apple.com/en-us/HT210514
+[16:02:04] ❌ [main.py] Duplicate topic rejected: '⚡️5️⃣ iPhone கண்டுபிடிப்பு ரகசியம் தெரியுமா?' / 'Locate lost iPhone offline using Find My network'. Reason: Keyword overlap (did you know, tamil facts, digital safety) with story: '*#21# & *#62# ரீடைரெக்ட்? 🔥 தெரியுமா?'
+[16:02:06] STEP 3 (Attempt 2/10): Multi-Agent Tanglish Script Generation...
+[16:02:49] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[16:02:49] 📊 Script length check passed: 85 words → ~39.6s estimated (bounds [25s - 55s])
+[16:02:49] Selected Fact: Reveal hidden app battery drain with *#*#4636#*#* code
+[16:02:49] Source URL: https://www.xda-developers.com/4636-android-testing-menu/
+[16:02:49] ❌ [main.py] Duplicate topic rejected: '⚡️ 4636 டயல் பண்ணி Battery ரகசியம் தெரியுமா?' / 'Reveal hidden app battery drain with *#*#4636#*#* code'. Reason: Keyword overlap (did you know, tamil facts, digital safety) with story: '*#21# & *#62# ரீடைரெக்ட்? 🔥 தெரியுமா?'
+[16:02:51] STEP 3 (Attempt 3/10): Multi-Agent Tanglish Script Generation...
+[16:13:11] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[16:13:11] 📊 Script length check passed: 93 words → ~42.0s estimated (bounds [25s - 55s])
+[16:13:11] Selected Fact: Block SMS 2FA scams by switching to authenticator
+[16:13:11] Source URL: https://www.theverge.com/2022/9/14/23353120/google-sms-2fa-phishing-attacks
+[16:13:11] ❌ [main.py] Duplicate topic rejected: '30 நொடி SMS 2FA ஸ்காம்! ❌ தெரியுமா?' / 'Block SMS 2FA scams by switching to authenticator'. Reason: Keyword overlap (did you know, tamil facts, digital safety) with story: '*#21# & *#62# ரீடைரெக்ட்? 🔥 தெரியுமா?'
+[16:13:13] STEP 3 (Attempt 4/10): Multi-Agent Tanglish Script Generation...
+[16:13:44] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[16:13:44] 📊 Script length check passed: 101 words → ~45.9s estimated (bounds [25s - 55s])
+[16:13:44] Selected Fact: Stop malicious Chrome APKs by disabling unknown installs
+[16:13:44] Source URL: https://support.google.com/android/answer/2819582?hl=en
+[16:13:44] ❌ [main.py] Duplicate topic rejected: '3 வழிகள் Chrome-ல் APK-களை நிறுத்த! ❌ தெரியுமா?' / 'Stop malicious Chrome APKs by disabling unknown installs'. Reason: Keyword overlap (did you know, tamil facts, digital safety) with story: '*#21# & *#62# ரீடைரெக்ட்? 🔥 தெரியுமா?'
+[16:13:46] STEP 3 (Attempt 5/10): Multi-Agent Tanglish Script Generation...
+[16:13:47] ⚠️ [DYK] Did-You-Know generation failed this attempt. Falling back to standard script generator...
+[16:17:06] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[16:17:06] ⚠️ Script too short: ~17.9s estimated (38 words). Minimum is 25s (70+ words). Rejecting early.
+[16:17:06] STEP 3 (Attempt 6/10): Multi-Agent Tanglish Script Generation...
+[16:17:06] ⚠️ [DYK] Did-You-Know generation failed this attempt. Falling back to standard script generator...
+[16:31:18] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[16:31:18] ⚠️ Script too short: ~21.6s estimated (50 words). Minimum is 25s (70+ words). Rejecting early.
+[16:31:18] STEP 3 (Attempt 7/10): Multi-Agent Tanglish Script Generation...
+[16:31:18] ⚠️ [DYK] Did-You-Know generation failed this attempt. Falling back to standard script generator...
+[16:49:02] ❌ Script generation failed. Retrying...
+[16:49:07] STEP 3 (Attempt 8/10): Multi-Agent Tanglish Script Generation...
+[16:49:07] ⚠️ [DYK] Did-You-Know generation failed this attempt. Falling back to standard script generator...
+[16:49:53] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[16:49:53] ⚠️ Script too short: ~21.2s estimated (46 words). Minimum is 25s (70+ words). Rejecting early.
+[16:49:53] STEP 3 (Attempt 9/10): Multi-Agent Tanglish Script Generation...
+[16:49:53] ⚠️ [DYK] Did-You-Know generation failed this attempt. Falling back to standard script generator...
+[17:02:06] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[17:02:06] 📊 Script length check passed: 99 words → ~49.0s estimated (bounds [25s - 55s])
+[17:02:06] Selected Fact: Android SMS App Always Sends Location Data to Google
+[17:02:06] Source URL: https://www.androidcentral.com/android-sms-apps-privacy
+[17:02:06] ❌ [main.py] Duplicate topic rejected: '🚨 உங்க போன்ல இந்த 1 செட்டிங் இருக்கா? உடனே செக் பண்ணுங்க!' / 'Android SMS App Always Sends Location Data to Google'. Reason: Distinctive keywords (போன்ல, android, இருக்கா, செட்டிங்) overlap with: 'உங்க போன்ல இந்த 1 செட்டிங் இருக்கா? 📱'
+[17:02:08] STEP 3 (Attempt 10/10): Multi-Agent Tanglish Script Generation...
+[17:02:08] ⚠️ [DYK] Did-You-Know generation failed this attempt. Falling back to standard script generator...
+[17:13:50] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[17:13:50] 📊 Script length check passed: 61 words → ~27.5s estimated (bounds [25s - 55s])
+[17:13:50] Selected Fact: Android போன் இணையமில்லாமல் கண்டுபிடிக்கலாம்! Find My Device works offline via Bluetooth mesh
+[17:13:50] Source URL: https://support.google.com/android/answer/9048391
+[17:13:50] STEP 4: Generating Tamil cloned voiceover via ElevenLabs...
+[17:13:50] 🎙️ Synthesizing voiceover with ElevenLabs Voice ID: 9ebDuCWUuBE6opsuSrhG
+[17:13:51] 🚨 [FATAL] ElevenLabs voice generation failed: ElevenLabs API error: 401 - {"detail":{"type":"payment_required","code":"payment_issue","message":"Your subscription has a failed or incomplete payment. Complete the latest invoice to continue usage.","status":"payment_issue","request_id":"a08d3f326035c56753d974f585960c2c"}}
+[17:13:51] 🛑 Aborting shorts generation pipeline immediately. ElevenLabs voice cloning is required and no fallback is permitted.
