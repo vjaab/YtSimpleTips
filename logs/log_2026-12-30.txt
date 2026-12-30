@@ -48,3 +48,23 @@
 [10:38:36] 🎙️ Synthesizing voiceover with ElevenLabs Voice ID: 9ebDuCWUuBE6opsuSrhG
 [10:38:36] 🚨 [FATAL] ElevenLabs voice generation failed: ElevenLabs API error: 401 - {"detail":{"type":"payment_required","code":"payment_issue","message":"Your subscription has a failed or incomplete payment. Complete the latest invoice to continue usage.","status":"payment_issue","request_id":"eb31f367b1e3c4f4c37a9b8c2c36a055"}}
 [10:38:36] 🛑 Aborting shorts generation pipeline immediately. ElevenLabs voice cloning is required and no fallback is permitted.
+[15:19:30] === STARTING TAMIL SHORTS PIPELINE — SIMPLE TIPS BY VJ ===
+[15:19:30] 🎞️ Shorts format: தெரியுமா? / Did You Know (stock footage)
+[15:19:30] Output folder cleaned: /home/runner/work/YtSimpleTips/YtSimpleTips/output
+[15:19:30] STEP 1: Strategy Check -> Day: Wed, Slot: Slot C (Evening), Category: 🌍 Mysterious History & Culture Secrets
+[15:19:30] STEP 2: Fetching facts using Search Grounding for '🌍 Mysterious History & Culture Secrets'...
+[15:20:03] STEP 3 (Attempt 1/10): Multi-Agent Tanglish Script Generation...
+[15:25:33] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[15:25:33] 📊 Script length check passed: 85 words → ~39.6s estimated (bounds [25s - 55s])
+[15:25:33] Selected Fact: 1281 AD: A Tamil Shiva Temple Still Stands in China 🇨🇳
+[15:25:33] Source URL: https://en.wikipedia.org/wiki/Kaiyuan_Temple_(Quanzhou)
+[15:25:33] ❌ [main.py] Duplicate topic rejected: '1281 AD-ல் China-ல் சிவா கோவில்! 😱 தெரியுமா?' / '1281 AD: A Tamil Shiva Temple Still Stands in China 🇨🇳'. Reason: Keyword overlap (tamil facts, tamil history, did you know) with story: '2000 ஆண்டுகளுக்கு முன் தமிழ் வர்த்தகம் எகிப்தில்? 😱 தெரியுமா?'
+[15:25:35] STEP 3 (Attempt 2/10): Multi-Agent Tanglish Script Generation...
+[15:26:03] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[15:26:03] 📊 Script length check passed: 86 words → ~39.3s estimated (bounds [25s - 55s])
+[15:26:03] Selected Fact: 1806: India's REAL First War of Independence Was in Vellore ⚔️
+[15:26:03] Source URL: https://en.wikipedia.org/wiki/Vellore_mutiny
+[15:26:03] STEP 4: Generating Tamil cloned voiceover via ElevenLabs...
+[15:26:03] 🎙️ Synthesizing voiceover with ElevenLabs Voice ID: 9ebDuCWUuBE6opsuSrhG
+[15:26:04] 🚨 [FATAL] ElevenLabs voice generation failed: ElevenLabs API error: 401 - {"detail":{"type":"payment_required","code":"payment_issue","message":"Your subscription has a failed or incomplete payment. Complete the latest invoice to continue usage.","status":"payment_issue","request_id":"795a838d55541da94b7840edcea1800e"}}
+[15:26:04] 🛑 Aborting shorts generation pipeline immediately. ElevenLabs voice cloning is required and no fallback is permitted.
