@@ -24,3 +24,17 @@
 [10:05:53] 🎙️ Synthesizing voiceover with ElevenLabs Voice ID: 9ebDuCWUuBE6opsuSrhG
 [10:05:53] 🚨 [FATAL] ElevenLabs voice generation failed: ElevenLabs API error: 401 - {"detail":{"type":"payment_required","code":"payment_issue","message":"Your subscription has a failed or incomplete payment. Complete the latest invoice to continue usage.","status":"payment_issue","request_id":"fdb378392b9b4d6486e7e51476773167"}}
 [10:05:53] 🛑 Aborting shorts generation pipeline immediately. ElevenLabs voice cloning is required and no fallback is permitted.
+[15:29:47] === STARTING TAMIL SHORTS PIPELINE — SIMPLE TIPS BY VJ ===
+[15:29:47] 🎞️ Shorts format: தெரியுமா? / Did You Know (stock footage)
+[15:29:47] Output folder cleaned: /home/runner/work/YtSimpleTips/YtSimpleTips/output
+[15:29:47] STEP 1: Strategy Check -> Day: Thu, Slot: Slot C (Evening), Category: 🧠 Mind-Blowing Science Curiosities
+[15:29:47] STEP 2: Fetching facts using Search Grounding for '🧠 Mind-Blowing Science Curiosities'...
+[15:30:23] STEP 3 (Attempt 1/10): Multi-Agent Tanglish Script Generation...
+[15:33:46] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[15:33:46] 📊 Script length check passed: 90 words → ~41.3s estimated (bounds [25s - 55s])
+[15:33:46] Selected Fact: Wombats Are the Only Animals That Poop Perfect Cubes
+[15:33:46] Source URL: https://www.science.org/doi/10.1126/science.aba3309
+[15:33:46] STEP 4: Generating Tamil cloned voiceover via ElevenLabs...
+[15:33:46] 🎙️ Synthesizing voiceover with ElevenLabs Voice ID: 9ebDuCWUuBE6opsuSrhG
+[15:33:46] 🚨 [FATAL] ElevenLabs voice generation failed: ElevenLabs API error: 401 - {"detail":{"type":"payment_required","code":"payment_issue","message":"Your subscription has a failed or incomplete payment. Complete the latest invoice to continue usage.","status":"payment_issue","request_id":"04d2dd90129c039176d5c0d76d47bbc2"}}
+[15:33:46] 🛑 Aborting shorts generation pipeline immediately. ElevenLabs voice cloning is required and no fallback is permitted.
