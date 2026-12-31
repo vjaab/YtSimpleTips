@@ -38,3 +38,23 @@
 [15:33:46] 🎙️ Synthesizing voiceover with ElevenLabs Voice ID: 9ebDuCWUuBE6opsuSrhG
 [15:33:46] 🚨 [FATAL] ElevenLabs voice generation failed: ElevenLabs API error: 401 - {"detail":{"type":"payment_required","code":"payment_issue","message":"Your subscription has a failed or incomplete payment. Complete the latest invoice to continue usage.","status":"payment_issue","request_id":"04d2dd90129c039176d5c0d76d47bbc2"}}
 [15:33:46] 🛑 Aborting shorts generation pipeline immediately. ElevenLabs voice cloning is required and no fallback is permitted.
+[20:08:18] === STARTING TAMIL SHORTS PIPELINE — SIMPLE TIPS BY VJ ===
+[20:08:18] 🎞️ Shorts format: தெரியுமா? / Did You Know (stock footage)
+[20:08:18] Output folder cleaned: /home/runner/work/YtSimpleTips/YtSimpleTips/output
+[20:08:18] STEP 1: Strategy Check -> Day: Fri, Slot: Slot A (Morning), Category: 🌍 Mysterious History & Culture Secrets
+[20:08:18] STEP 2: Fetching facts using Search Grounding for '🌍 Mysterious History & Culture Secrets'...
+[20:08:55] STEP 3 (Attempt 1/10): Multi-Agent Tanglish Script Generation...
+[20:11:29] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[20:11:29] 📊 Script length check passed: 85 words → ~37.5s estimated (bounds [25s - 55s])
+[20:11:29] Selected Fact: 13th Century Tamil Shiva Temple Discovered in China
+[20:11:29] Source URL: https://en.wikipedia.org/wiki/Tamil_inscriptions_in_China
+[20:11:29] ❌ [main.py] Duplicate topic rejected: '13th Century Tamil Shiva Temple in China? தெரியுமா? 😱' / '13th Century Tamil Shiva Temple Discovered in China'. Reason: Keyword overlap (tamil history, tamil facts, did you know) with story: '2000 ஆண்டுகளுக்கு முன் தமிழ் வர்த்தகம் எகிப்தில்? 😱 தெரியுமா?'
+[20:11:31] STEP 3 (Attempt 2/10): Multi-Agent Tanglish Script Generation...
+[20:13:39] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[20:13:39] 📊 Script length check passed: 90 words → ~41.7s estimated (bounds [25s - 55s])
+[20:13:39] Selected Fact: Chola Navy Conquered Southeast Asia 1000 Years Ago
+[20:13:39] Source URL: https://en.wikipedia.org/wiki/Chola_navy
+[20:13:39] STEP 4: Generating Tamil cloned voiceover via ElevenLabs...
+[20:13:39] 🎙️ Synthesizing voiceover with ElevenLabs Voice ID: 9ebDuCWUuBE6opsuSrhG
+[20:13:40] 🚨 [FATAL] ElevenLabs voice generation failed: ElevenLabs API error: 401 - {"detail":{"type":"payment_required","code":"payment_issue","message":"Your subscription has a failed or incomplete payment. Complete the latest invoice to continue usage.","status":"payment_issue","request_id":"24789c66af7ce69687fe509f01739fb5"}}
+[20:13:40] 🛑 Aborting shorts generation pipeline immediately. ElevenLabs voice cloning is required and no fallback is permitted.
