@@ -29,3 +29,34 @@
 [16:26:53] 🎙️ Synthesizing voiceover with ElevenLabs Voice ID: 9ebDuCWUuBE6opsuSrhG
 [16:26:54] 🚨 [FATAL] ElevenLabs voice generation failed: ElevenLabs API error: 401 - {"detail":{"type":"payment_required","code":"payment_issue","message":"Your subscription has a failed or incomplete payment. Complete the latest invoice to continue usage.","status":"payment_issue","request_id":"5e5a94a292491adc9103d2a3d5f4eefb"}}
 [16:26:54] 🛑 Aborting shorts generation pipeline immediately. ElevenLabs voice cloning is required and no fallback is permitted.
+[20:20:21] === STARTING TAMIL SHORTS PIPELINE — SIMPLE TIPS BY VJ ===
+[20:20:21] 🎞️ Shorts format: தெரியுமா? / Did You Know (stock footage)
+[20:20:21] Output folder cleaned: /home/runner/work/YtSimpleTips/YtSimpleTips/output
+[20:20:21] STEP 1: Strategy Check -> Day: Sat, Slot: Slot A (Morning), Category: 🍳 Food, Health & Kitchen Science
+[20:20:21] STEP 2: Fetching facts using Search Grounding for '🍳 Food, Health & Kitchen Science'...
+[20:20:37] STEP 3 (Attempt 1/10): Multi-Agent Tanglish Script Generation...
+[20:22:10] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[20:22:10] 📊 Script length check passed: 95 words → ~43.2s estimated (bounds [25s - 55s])
+[20:22:10] Selected Fact: Lemon Juice Keeps Sliced Apples Crisp for 24 Hours
+[20:22:10] Source URL: https://www.nrcs.usda.gov/wps/portal/nrcs/detail/national/home/?cid=stelprdb1047547
+[20:22:10] ❌ [main.py] Duplicate topic rejected: '24 மணி நேரம்! ஆப்பிள் மொறுமொறு காக்கும் ரகசியம் தெரியுமா? 😱' / 'Lemon Juice Keeps Sliced Apples Crisp for 24 Hours'. Reason: Keyword overlap (did you know, tamil facts, food) with story: '❌ 3× அதிகம் Coffee Beans ஃப்ரீசில்? தெரியுமா?'
+[20:22:12] STEP 3 (Attempt 2/10): Multi-Agent Tanglish Script Generation...
+[20:22:13] ⚠️ [DYK] Did-You-Know generation failed this attempt. Falling back to standard script generator...
+[20:32:47] ❌ Script generation failed. Retrying...
+[20:32:52] STEP 3 (Attempt 3/10): Multi-Agent Tanglish Script Generation...
+[20:32:52] ⚠️ [DYK] Did-You-Know generation failed this attempt. Falling back to standard script generator...
+[20:35:25] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[20:35:25] 📊 Script length check passed: 95 words → ~44.4s estimated (bounds [25s - 55s])
+[20:35:25] Selected Fact: Chop Garlic and Wait 10 Minutes Before Cooking for Maximum Allicin
+[20:35:25] Source URL: https://en.wikipedia.org/wiki/Allicin
+[20:35:25] ❌ [main.py] Duplicate topic rejected: '❌ பூண்டை இப்படி நறுக்காதீர்கள்! 10 நிமிட காத்திருப்பு ரகசியம் 😱' / 'Chop Garlic and Wait 10 Minutes Before Cooking for Maximum Allicin'. Reason: Keyword overlap (did you know, tamil facts) with story: '1.7M ஏக்கர் நீர்! 2000 ஆண்டு Anicut எப்படி செய்கிறது? 😱 தெரியுமா?'
+[20:35:27] STEP 3 (Attempt 4/10): Multi-Agent Tanglish Script Generation...
+[20:35:27] ⚠️ [DYK] Did-You-Know generation failed this attempt. Falling back to standard script generator...
+[20:50:48] ℹ️ Calibrated pacing gate: 2.43 words/sec (VOICE_SPEED=1.0)
+[20:50:48] 📊 Script length check passed: 62 words → ~30.6s estimated (bounds [25s - 55s])
+[20:50:48] Selected Fact: New Study Confirms 20-80 Charging Extends Battery Life
+[20:50:48] Source URL: https://en.wikipedia.org/wiki/Lithium-ion_battery
+[20:50:48] STEP 4: Generating Tamil cloned voiceover via ElevenLabs...
+[20:50:48] 🎙️ Synthesizing voiceover with ElevenLabs Voice ID: 9ebDuCWUuBE6opsuSrhG
+[20:50:49] 🚨 [FATAL] ElevenLabs voice generation failed: ElevenLabs API error: 401 - {"detail":{"type":"payment_required","code":"payment_issue","message":"Your subscription has a failed or incomplete payment. Complete the latest invoice to continue usage.","status":"payment_issue","request_id":"3e9fd77012c3b85f764bdc5e9b5f9ecb"}}
+[20:50:49] 🛑 Aborting shorts generation pipeline immediately. ElevenLabs voice cloning is required and no fallback is permitted.
